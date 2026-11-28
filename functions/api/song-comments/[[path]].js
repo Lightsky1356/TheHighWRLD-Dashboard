@@ -212,6 +212,27 @@ export async function onRequest(context) {
       const id = ins && ins.meta && ins.meta.last_row_id ? Number(ins.meta.last_row_id) : 0;
       try { await awardXp(db, who.uid, parentId ? 10 : 15); } catch (_) {}
 
+      /* A brand-new song comment can notify the song's author so they know
+         someone talked about their upload. Replies already notify the parent
+         author below; this covers the top-level case only. */
+      if (!parentId) {
+        try {
+          const owner = await db.prepare(
+            "SELECT author_uid FROM playlist_tracks WHERE title = ? LIMIT 1"
+          ).bind(track).first();
+          if (owner && owner.author_uid && owner.author_uid !== who.uid) {
+            await createNotification(db, env, owner.author_uid, {
+              type: "song_comment",
+              actorUid: who.uid,
+              actorName: name,
+              message: name + " commented on " + String(track).slice(0, 60) + ": " + String(text).slice(0, 160),
+              trackId: track,
+              replyId: id,
+            }, context);
+          }
+        } catch (_) {}
+      }
+
       /* Someone replied to this comment - the Comment Replies bubble decides
          who hears about it. The track title rides in the message so the bell
          click can open the right song page. */

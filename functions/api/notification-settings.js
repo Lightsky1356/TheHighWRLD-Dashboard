@@ -44,6 +44,7 @@ const COLUMNS = [
   "announcements",
   "suggestions",
   "comment_replies",
+  "song_comments",
 ];
 
 export async function onRequest(context) {

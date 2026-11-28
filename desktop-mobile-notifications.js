@@ -16,9 +16,10 @@
     mentions: true,
     upvotes: true,
     friendRequests: true,
+    songComments: true,
     suggestionCards: true,
   };
-  var KEYS = ["show", "messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests"];
+  var KEYS = ["show", "messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests", "songComments"];
   var CATEGORY_MAP = {
     messages: ["message", "reply", "dm", "chat", "direct_message"],
     announcements: ["announcement", "news"],
@@ -28,6 +29,7 @@
     mentions: ["mention"],
     upvotes: ["upvote", "vote"],
     friendRequests: ["friend_request", "friend_accepted", "follow"],
+    songComments: ["song_comment"],
   };
 
   function get(k) {

@@ -12,7 +12,7 @@ const out = [];
 const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
 
 check("panel is loaded in Settings", html.includes("desktop-mobile-notifications.js") && html.includes('id="notifAppBlock"'));
-check("real notification categories are offered", ["show", "messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests"].every((k) => html.includes(`id="notifApp-${k}"`)) && !html.includes("notifApp-leaks") && !html.includes("notifApp-groupBuys") && !html.includes("notifApp-snippets"));
+check("real notification categories are offered", ["show", "messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests", "songComments"].every((k) => html.includes(`id="notifApp-${k}"`)) && !html.includes("notifApp-leaks") && !html.includes("notifApp-groupBuys") && !html.includes("notifApp-snippets"));
 check("test notification button exists", html.includes('id="notifAppTest"') && html.includes("Send a test notification"));
 check("preferences are saved locally", /wrldPlayerSettings\.set\(NS/.test(js) && /DEFAULTS/.test(js));
 check("delivers feedback on any device", /showToast\(msg/.test(js) && /api\/push-test/.test(js));
@@ -25,6 +25,8 @@ check("toggles filter real in-site notifications", /window\.thwNotifAppAllows/.t
 check("Messages and replies is grayed out when signed out", /notifApp-messagesRow/.test(html) && /signedIn\(\)/.test(js) && /is-disabled/.test(js) && /is-disabled/.test(css));
 check("replies and mentions always show a preview", /thwNotifAppPreview/.test(js) && /comment_reply|wanted_reply|mention/.test(js) && /item\.message/.test(js));
 check("account-only guest note is gone", !html.includes('id="notifGuestBlock"'));
+check("live banner shows replies mentions and song comments", /notification-banner\.js/.test(html) && /thw:notification/.test(readFileSync(join(ROOT, "notification-banner.js"), "utf8")) && /song_comment/.test(readFileSync(join(ROOT, "notification-banner.js"), "utf8")));
+check("song comment notifications are real", /song_comment/.test(readFileSync(join(ROOT, "functions/_lib/notifications.js"), "utf8")) && /song_comments/.test(readFileSync(join(ROOT, "functions/api/notification-settings.js"), "utf8")));
 
 console.log(out.join("\n"));
 if (out.some((l) => l.startsWith("FAIL"))) process.exit(1);

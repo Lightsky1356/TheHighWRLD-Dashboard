@@ -359,7 +359,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <link rel="stylesheet" href="./mobile.css?v=thw-v2">
 <link rel="stylesheet" href="./desktop-polish.css?v=thw-v3">
 <link rel="stylesheet" href="./mobile-overhaul.css?v=thw-v7">
-<link rel="stylesheet" href="./design-system.css?v=thw-v26">
+<link rel="stylesheet" href="./design-system.css?v=thw-v27">
 <style>
   body.night-light::before { content:''; position:fixed; inset:0; background:rgba(120,60,0,.18); pointer-events:none; z-index:99999; }
   body.night-light::after { content:''; position:fixed; inset:0; background:rgba(180,100,20,.08); pointer-events:none; z-index:99999; mix-blend-mode:multiply; }
@@ -393,7 +393,8 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./script.js?v=thw-v134" defer=""></script>
 <script src="./palette-picker.js?v=thw-v9" defer></script>
 <script src="./favorites-layout.js?v=thw-v3" defer></script>
-<script src="./desktop-mobile-notifications.js?v=thw-v5" defer></script>
+<script src="./desktop-mobile-notifications.js?v=thw-v6" defer></script>
+<script src="./notification-banner.js?v=thw-v2" defer></script>
 <script src="./cover-artists.js?v=thw-v95" defer></script>
 <script src="./credits-wall.js?v=thw-v17" defer></script>
 <script src="./suggestions.js?v=thw-v3" defer=""></script>
@@ -978,6 +979,10 @@ TheHighWRLD.Dashboard-1.0.5.AppImage          A3410D57965F2C54A94AB4368EA843AD19
         <label class="toggle-row notif-app-category">
           <span style="min-width:0"><span class="toggle-label">Friend requests</span><span class="toggle-sub">Members asking to follow you.</span></span>
           <span class="switch"><input type="checkbox" id="notifApp-friendRequests" checked><span class="slider"></span></span>
+        </label>
+        <label class="toggle-row notif-app-category">
+          <span style="min-width:0"><span class="toggle-label">Song comments</span><span class="toggle-sub">Comments on songs you shared.</span></span>
+          <span class="switch"><input type="checkbox" id="notifApp-songComments" checked><span class="slider"></span></span>
         </label>
         <div class="app-notif-test">
           <button type="button" class="btn btn-ghost btn-sm" id="notifAppTest">Send a test notification</button>

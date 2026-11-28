@@ -76,6 +76,7 @@ const PUSH_SUMMARY = {
   drop: { title: "Drop alert", body: "A drop you follow is happening." },
   suggestion: { title: "Suggestion", body: "There is an update on your suggestion." },
   comment_reply: { title: "Comment reply", body: "Someone replied to your comment." },
+  song_comment: { title: "Song comment", body: "Someone commented on a song." },
   wanted: { title: "Wanted Vault", body: "Someone replied to your nomination." },
   announcement: { title: "Announcement", body: "There is a new announcement." },
   moderation: { title: "Moderation notice", body: "There is a moderation notice for your account." },
@@ -333,6 +334,7 @@ const TYPE_CATEGORY = {
   announcement: "announcements",
   suggestion: "suggestions",
   comment_reply: "comment_replies",
+  song_comment: "song_comments",
 };
 
 /* Types covered by the partial unique index in migration 0037. Only these are
@@ -359,6 +361,7 @@ export async function notificationPrefs(db, uid) {
     announcements: 1,
     suggestions: 1,
     comment_replies: 1,
+    song_comments: 1,
   };
   if (!uid) return defaults;
   try {

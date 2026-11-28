@@ -258,7 +258,7 @@ if (dupes.length) {
   const apiKeys = colsM ? [...colsM[1].matchAll(/"([a-z_]+)"/g)].map((x) => x[1]) : [];
   const jsKeys = pairs.map((p) => p.key);
   /* The four bubble categories are saved on tap, outside the Save handler. */
-  const NOTIF_BUBBLE_FIELDS = ["announcements", "wanted_replies", "suggestions", "comment_replies"];
+  const NOTIF_BUBBLE_FIELDS = ["announcements", "wanted_replies", "suggestions", "comment_replies", "song_comments"];
 
   // The switch ids in the page, minus the Save button, the result line and the
   // wrapper block, which share the prefix but are not switches.
@@ -278,7 +278,7 @@ if (dupes.length) {
     } else {
       const drift = allKeys.filter((k) => !apiKeys.includes(k)).concat(apiKeys.filter((k) => !allKeys.includes(k)));
       if (drift.length) structureFail(`the page and the server name different categories: ${drift.join(", ")}`);
-      else structureOk("the page and the server name the same twelve categories");
+      else structureOk("the page and the server name the same categories");
     }
     const missingIds = jsIds.filter((id) => !pageIds.includes(id));
     const strayIds = pageIds.filter((id) => !jsIds.includes(id));
