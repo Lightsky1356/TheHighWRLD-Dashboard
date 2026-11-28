@@ -9,12 +9,9 @@
   var DEFAULTS = {
     show: true,
     messages: false,
-    leaks: true,
-    groupBuys: true,
-    snippets: true,
     suggestionCards: true,
   };
-  var KEYS = ["show", "messages", "leaks", "groupBuys", "snippets"];
+  var KEYS = ["show", "messages"];
 
   function get(k) {
     try {
@@ -39,9 +36,6 @@
     var type = String((item && (item.type || item.category || item.kind)) || "").toLowerCase();
     if (!type) return true;
     if (/message|reply|dm|chat/.test(type)) return get("messages");
-    if (/leak|session|drop/.test(type)) return get("leaks");
-    if (/group|buy/.test(type)) return get("groupBuys");
-    if (/snippet|clip/.test(type)) return get("snippets");
     return true;
   };
 
@@ -72,6 +66,28 @@
     if (test) test.disabled = !get("show");
   }
 
+  /* Guest delivery: the page itself shows the notification, so anyone can
+     press the button without an account or a push subscription. */
+  function showLocal(payload) {
+    try {
+      if (navigator.serviceWorker) {
+        navigator.serviceWorker.ready.then(function (reg) {
+          if (reg.showNotification) reg.showNotification(payload.title, { body: payload.body, tag: "thw-test" });
+          else fallback(payload);
+        }).catch(function () { fallback(payload); });
+        return;
+      }
+    } catch (e) {}
+    fallback(payload);
+  }
+  function fallback(payload) {
+    try { if (typeof Notification === "function" && Notification.permission === "granted") {
+      new Notification(payload.title, { body: payload.body });
+      return;
+    } } catch (e) {}
+    if (window.showToast) window.showToast(payload.title + " — " + payload.body, "info", 3600);
+  }
+
   /* A real push, sent to this account's subscribed devices. */
   function sendTest(btn) {
     if (!btn || btn.disabled) return;
@@ -88,7 +104,11 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: "http_" + r.status }; }); })
       .then(function (d) {
         if (d && d.ok && d.sent) return "Test push sent to this device.";
-        if (d && d.skipped) return "No device is subscribed here yet — enable push on this device first.";
+        if (d && d.ok && d.guest) {
+          showLocal(d);
+          return "Test notification sent to this browser — no sign-in needed.";
+        }
+        if (d && d.skipped) return "Just tested — give it a moment.";
         return "Test push could not be sent" + (d && d.error ? ": " + d.error : "") + ".";
       })
       .catch(function (e) { return "Test push failed: " + (e && e.message ? e.message : "network error"); })

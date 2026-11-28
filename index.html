@@ -393,7 +393,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./script.js?v=thw-v134" defer=""></script>
 <script src="./palette-picker.js?v=thw-v9" defer></script>
 <script src="./favorites-layout.js?v=thw-v3" defer></script>
-<script src="./desktop-mobile-notifications.js?v=thw-v2" defer></script>
+<script src="./desktop-mobile-notifications.js?v=thw-v3" defer></script>
 <script src="./cover-artists.js?v=thw-v95" defer></script>
 <script src="./credits-wall.js?v=thw-v17" defer></script>
 <script src="./suggestions.js?v=thw-v3" defer=""></script>
@@ -951,18 +951,6 @@ TheHighWRLD.Dashboard-1.0.5.AppImage          A3410D57965F2C54A94AB4368EA843AD19
           <span style="min-width:0"><span class="toggle-label">Messages and replies</span><span class="toggle-sub">Sign in to get your messages and replies.</span></span>
           <span class="switch"><input type="checkbox" id="notifApp-messages"><span class="slider"></span></span>
         </label>
-        <label class="toggle-row notif-app-category">
-          <span style="min-width:0"><span class="toggle-label">New leaks</span><span class="toggle-sub">Songs as they leak.</span></span>
-          <span class="switch"><input type="checkbox" id="notifApp-leaks" checked><span class="slider"></span></span>
-        </label>
-        <label class="toggle-row notif-app-category">
-          <span style="min-width:0"><span class="toggle-label">Group buys</span><span class="toggle-sub">A group buy as it starts.</span></span>
-          <span class="switch"><input type="checkbox" id="notifApp-groupBuys" checked><span class="slider"></span></span>
-        </label>
-        <label class="toggle-row notif-app-category">
-          <span style="min-width:0"><span class="toggle-label">New snippets</span><span class="toggle-sub">Snippets as they're added.</span></span>
-          <span class="switch"><input type="checkbox" id="notifApp-snippets" checked><span class="slider"></span></span>
-        </label>
         <div class="app-notif-test">
           <button type="button" class="btn btn-ghost btn-sm" id="notifAppTest">Send a test notification</button>
           <span id="notifAppTestNote">Sent. It shows at the corner of your screen, or in the notification list while Do not disturb is on.</span>
@@ -998,13 +986,6 @@ TheHighWRLD.Dashboard-1.0.5.AppImage          A3410D57965F2C54A94AB4368EA843AD19
         </button>
       </div>
       <p class="set-note">Tap a bubble to turn it off or on. These follow your account to every device.</p>
-    </div>
-    <div class="set-block set-block--divided" id="notifGuestBlock">
-      <div class="toggle-row guest-note thw-notif-guest" style="padding:10px 4px;border-bottom:none">
-        <i class="fas fa-circle-info" aria-hidden="true"></i>
-        <span style="min-width:0"><span class="toggle-label">Bubbles &amp; replies need an account</span><span class="toggle-sub">Announcements, Wanted Vault replies, Suggestions and Comment Replies follow the account. Sign in to switch them on and off.</span></span>
-        <button type="button" class="btn btn-gold btn-sm" style="margin-left:auto;flex-shrink:0" onclick="if(window.switchAppPage)window.switchAppPage('login')">Sign in</button>
-      </div>
     </div>
     <div class="set-block set-block--divided">
       <div class="toggle-row" style="border-bottom:none">

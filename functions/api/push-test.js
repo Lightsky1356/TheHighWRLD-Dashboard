@@ -53,15 +53,24 @@ export async function onRequest(context) {
   const db = context.env.wanted_vault;
   if (!db) return json({ ok: false, error: "database_unavailable" }, 503);
 
-  let me;
-  try {
-    me = await getSessionUser(db, request);
-  } catch (_) {
-    return json({ ok: false, error: "session_lookup_failed" }, 401);
+  let body = {};
+  try { body = await request.json(); } catch (_) {}
+  let me = null;
+  try { me = await getSessionUser(db, request); } catch (_) {}
+
+  /* A guest has no account subscriptions, so a guest test is delivered by the
+     page itself through its service worker. There is no target field: nobody can
+     use this route to send a push to somebody else's device. */
+  if (!me || !me.uid) {
+    return json({
+      ok: true,
+      sent: 0,
+      guest: true,
+      title: "TheHighWRLD",
+      body: "Test notification. If you can read this, notifications are working.",
+      url: TEST_URL,
+    });
   }
-  // Same reasoning as the subscription routes: with no account there is nothing
-  // to send to, and reporting success would be a lie the client acts on.
-  if (!me || !me.uid) return json({ ok: false, error: "sign_in_required" }, 401);
 
   const rejected = await banRejection(db, me.uid);
   if (rejected) return rejected.response;
