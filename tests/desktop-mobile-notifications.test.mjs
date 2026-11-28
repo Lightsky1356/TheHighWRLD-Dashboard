@@ -23,6 +23,7 @@ check("old push block is gone", !html.includes('id="thw-push-section"'));
 check("test button sends a real push for anyone", /fetch\("\/api\/push-test"/.test(js) && /d\.guest/.test(js) && /showLocal/.test(js) && /sign_in_required/.test(readFileSync(join(ROOT, "functions/api/push-test.js"), "utf8")) === false);
 check("toggles filter real in-site notifications", /window\.thwNotifAppAllows/.test(js) && /CATEGORY_MAP/.test(js) && /wanted_reply/.test(js) && /comment_reply/.test(js));
 check("Messages and replies is grayed out when signed out", /notifApp-messagesRow/.test(html) && /signedIn\(\)/.test(js) && /is-disabled/.test(js) && /is-disabled/.test(css));
+check("replies and mentions always show a preview", /thwNotifAppPreview/.test(js) && /comment_reply|wanted_reply|mention/.test(js) && /item\.message/.test(js));
 check("account-only guest note is gone", !html.includes('id="notifGuestBlock"'));
 
 console.log(out.join("\n"));

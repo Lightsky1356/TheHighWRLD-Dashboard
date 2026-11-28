@@ -47,6 +47,21 @@
     try { window.dispatchEvent(new CustomEvent("thw:notif-app-changed")); } catch (e) {}
   }
 
+  /* Message replies and mentions always show the sender's own words when their
+     preview setting is on. The bell uses this; it never manufactures text. */
+  window.thwNotifAppPreview = function (item, text) {
+    if (!item) return String(text || "");
+    var type = String(item.type || "").toLowerCase();
+    var isChat = /^(reply|comment_reply|wanted_reply|mention|dm_mention|dm_message)$/.test(type);
+    if (!isChat) return String(text || "");
+    var previews = true;
+    try {
+      var s = window.wrldPlayerSettings && window.wrldPlayerSettings.get(NS);
+      if (s && s.messagePreviews === false) previews = false;
+    } catch (e) {}
+    return previews ? String(text || item.message || "") : String(item.message || text || "");
+  };
+
   /* The bell panel uses this to decide whether an item reaches the user. */
   window.thwNotifAppAllows = function (item) {
     if (!get("show")) return false;
