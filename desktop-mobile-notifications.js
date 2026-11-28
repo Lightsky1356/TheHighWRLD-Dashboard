@@ -1,7 +1,7 @@
-/* Desktop & mobile notification panel.
-   Lives in Settings and uses the local settings store, so it works signed in
-   or out, on desktop and on mobile. The test button sends a real notification
-   through the browser's Notification API (or a native EXE one when present). */
+/* Desktop & mobile notification panel in Settings.
+   Every switch is read by the in-site notification list, so it changes what
+   actually appears in the bell. The test button sends a real push through the
+   same /api/push-test endpoint the push panel uses. */
 (function () {
   "use strict";
 
@@ -14,14 +14,7 @@
     snippets: true,
     suggestionCards: true,
   };
-  var KEYS = {
-    show: "show",
-    messages: "messages",
-    leaks: "leaks",
-    groupBuys: "groupBuys",
-    snippets: "snippets",
-    suggestionCards: "suggestionCards",
-  };
+  var KEYS = ["show", "messages", "leaks", "groupBuys", "snippets"];
 
   function get(k) {
     try {
@@ -37,24 +30,27 @@
       s[k] = !!v;
       window.wrldPlayerSettings.set(NS, s);
     } catch (e) {}
+    try { window.dispatchEvent(new CustomEvent("thw:notif-app-changed")); } catch (e) {}
   }
 
-  function notify(title, body) {
-    try {
-      if (window.highwrld && typeof window.highwrld.notify === "function") {
-        window.highwrld.notify(title, body);
-        return;
-      }
-      if (typeof Notification === "function" && Notification.permission === "granted") {
-        new Notification(title, { body: body });
-        return;
-      }
-    } catch (e) {}
-    if (window.showToast) window.showToast(title + " — " + body, "info", 2600);
+  /* The bell panel uses this to decide whether an item reaches the user. */
+  window.thwNotifAppAllows = function (item) {
+    if (!get("show")) return false;
+    var type = String((item && (item.type || item.category || item.kind)) || "").toLowerCase();
+    if (!type) return true;
+    if (/message|reply|dm|chat/.test(type)) return get("messages");
+    if (/leak|session|drop/.test(type)) return get("leaks");
+    if (/group|buy/.test(type)) return get("groupBuys");
+    if (/snippet|clip/.test(type)) return get("snippets");
+    return true;
+  };
+
+  function blocked() {
+    try { return typeof Notification === "function" && Notification.permission === "denied"; } catch (e) { return false; }
   }
 
   function paint() {
-    ["show", "messages", "leaks", "groupBuys", "snippets"].forEach(function (k) {
+    KEYS.forEach(function (k) {
       var el = document.getElementById("notifApp-" + k);
       if (el) {
         var on = get(k);
@@ -62,18 +58,51 @@
         if (el.closest(".toggle-row")) el.closest(".toggle-row").classList.toggle("is-off", !on);
       }
     });
+    var body = document.querySelector(".app-notif-body");
+    if (body) body.dataset.off = get("show") ? "false" : "true";
     var pill = document.getElementById("notifAppPill");
     if (pill) {
       var on = get("show");
       pill.textContent = on ? "Notifications On" : "Notifications Disabled";
       pill.className = "thw-push-pill " + (on ? "" : "thw-push-pill--off");
     }
+    var warn = document.getElementById("notifAppBlocked");
+    if (warn) warn.hidden = !blocked();
     var test = document.getElementById("notifAppTest");
     if (test) test.disabled = !get("show");
   }
 
+  /* A real push, sent to this account's subscribed devices. */
+  function sendTest(btn) {
+    if (!btn || btn.disabled) return;
+    var old = btn.textContent;
+    btn.disabled = true;
+    btn.textContent = "Sending…";
+    fetch("/api/push-test", {
+      method: "POST",
+      cache: "no-store",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    })
+      .then(function (r) { return r.json().catch(function () { return { ok: false, error: "http_" + r.status }; }); })
+      .then(function (d) {
+        if (d && d.ok && d.sent) return "Test push sent to this device.";
+        if (d && d.skipped) return "No device is subscribed here yet — enable push on this device first.";
+        return "Test push could not be sent" + (d && d.error ? ": " + d.error : "") + ".";
+      })
+      .catch(function (e) { return "Test push failed: " + (e && e.message ? e.message : "network error"); })
+      .then(function (msg) {
+        btn.disabled = false;
+        btn.textContent = old;
+        if (window.showToast) window.showToast(msg, "info", 3600);
+        var note = document.getElementById("notifAppTestNote");
+        if (note) note.textContent = msg;
+      });
+  }
+
   function bind() {
-    ["show", "messages", "leaks", "groupBuys", "snippets"].forEach(function (k) {
+    KEYS.forEach(function (k) {
       var el = document.getElementById("notifApp-" + k);
       if (!el || el.dataset.bound) return;
       el.dataset.bound = "1";
@@ -85,9 +114,7 @@
     var test = document.getElementById("notifAppTest");
     if (test && !test.dataset.bound) {
       test.dataset.bound = "1";
-      test.addEventListener("click", function () {
-        notify("TheHighWRLD Dashboard", "Sent. It shows at the corner of your screen, or in the notification list while Do not disturb is on.");
-      });
+      test.addEventListener("click", function () { sendTest(test); });
     }
   }
 
@@ -104,5 +131,5 @@
   if (typeof MutationObserver === "function") {
     new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
   }
-  window.addEventListener("thw:notification-test", function () { notify("TheHighWRLD Dashboard", "Test notification"); });
+  window.addEventListener("thw:notif-app-changed", paint);
 })();

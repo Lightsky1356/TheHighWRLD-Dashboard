@@ -15,8 +15,13 @@ check("panel is loaded in Settings", html.includes("desktop-mobile-notifications
 check("all toggles from the screenshot exist", ["show", "messages", "leaks", "groupBuys", "snippets"].every((k) => html.includes(`id="notifApp-${k}"`)));
 check("test notification button exists", html.includes('id="notifAppTest"') && html.includes("Send a test notification"));
 check("preferences are saved locally", /wrldPlayerSettings\.set\(NS/.test(js) && /DEFAULTS/.test(js));
-check("shows real notifications where supported", /highwrld\.notify|new Notification\(/.test(js) && /showToast/.test(js));
+check("delivers feedback on any device", /showToast\(msg/.test(js) && /api\/push-test/.test(js));
 check("panel is styled for mobile and desktop", /\.app-notif-body/.test(css) && /\.app-notif-test/.test(css));
+check("master switch hides the category rows", html.includes('class="toggle-row notif-app-category"') && /\[data-off="true"\] \.notif-app-category\{display:none!important/.test(css));
+check("blocked warning is above Show notifications and conditional", html.indexOf('id="notifAppBlocked"') < html.indexOf('id="notifApp-show"') && /warn\.hidden = !blocked\(\)/.test(js));
+check("old push block is gone", !html.includes('id="thw-push-section"'));
+check("test button sends a real push", /fetch\("\/api\/push-test"/.test(js) && /d\.sent/.test(js));
+check("toggles filter real in-site notifications", /window\.thwNotifAppAllows/.test(js) && /get\("messages"\)/.test(js) && /get\("leaks"\)/.test(js) && /get\("groupBuys"\)/.test(js) && /get\("snippets"\)/.test(js));
 
 console.log(out.join("\n"));
 if (out.some((l) => l.startsWith("FAIL"))) process.exit(1);
