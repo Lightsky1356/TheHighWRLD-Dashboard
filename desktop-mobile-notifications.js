@@ -9,9 +9,26 @@
   var DEFAULTS = {
     show: true,
     messages: false,
+    announcements: true,
+    wantedReplies: true,
+    suggestions: true,
+    commentReplies: true,
+    mentions: true,
+    upvotes: true,
+    friendRequests: true,
     suggestionCards: true,
   };
-  var KEYS = ["show", "messages"];
+  var KEYS = ["show", "messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests"];
+  var CATEGORY_MAP = {
+    messages: ["message", "reply", "dm", "chat", "direct_message"],
+    announcements: ["announcement", "news"],
+    wantedReplies: ["wanted_reply", "wanted"],
+    suggestions: ["suggestion"],
+    commentReplies: ["comment_reply", "comment"],
+    mentions: ["mention"],
+    upvotes: ["upvote", "vote"],
+    friendRequests: ["friend_request", "friend_accepted", "follow"],
+  };
 
   function get(k) {
     try {
@@ -35,12 +52,22 @@
     if (!get("show")) return false;
     var type = String((item && (item.type || item.category || item.kind)) || "").toLowerCase();
     if (!type) return true;
-    if (/message|reply|dm|chat/.test(type)) return get("messages");
+    for (var key in CATEGORY_MAP) {
+      if (!Object.prototype.hasOwnProperty.call(CATEGORY_MAP, key)) continue;
+      var names = CATEGORY_MAP[key];
+      for (var i = 0; i < names.length; i++) {
+        if (type === names[i] || type.indexOf(names[i]) === 0) return get(key);
+      }
+    }
     return true;
   };
 
   function blocked() {
     try { return typeof Notification === "function" && Notification.permission === "denied"; } catch (e) { return false; }
+  }
+
+  function signedIn() {
+    try { return !!localStorage.getItem("wantedAuthUser"); } catch (e) { return false; }
   }
 
   function paint() {
@@ -64,6 +91,10 @@
     if (warn) warn.hidden = !blocked();
     var test = document.getElementById("notifAppTest");
     if (test) test.disabled = !get("show");
+    var messagesRow = document.getElementById("notifApp-messagesRow");
+    if (messagesRow) messagesRow.classList.toggle("is-disabled", !signedIn());
+    var messages = document.getElementById("notifApp-messages");
+    if (messages) messages.disabled = !signedIn();
   }
 
   /* Guest delivery: the page itself shows the notification, so anyone can

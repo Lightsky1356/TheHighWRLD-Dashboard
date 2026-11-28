@@ -113,6 +113,8 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
 .app-notif-body .toggle-label{font-size:12px}
 .app-notif-body .toggle-sub{font-size:10.5px}
 .toggle-row.is-off .toggle-label,.toggle-row.is-off .toggle-sub{opacity:.55}
+.toggle-row.is-disabled .toggle-label,.toggle-row.is-disabled .toggle-sub,.toggle-row.is-disabled .switch{opacity:.35;pointer-events:none}
+.toggle-row.is-disabled{cursor:not-allowed}
 .app-notif-test{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 4px;font-size:10.5px;color:var(--ds-muted)}
 .app-notif-test .btn{flex:0 0 auto}
 

@@ -12,7 +12,7 @@ const out = [];
 const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
 
 check("panel is loaded in Settings", html.includes("desktop-mobile-notifications.js") && html.includes('id="notifAppBlock"'));
-check("only real categories are offered", ["show", "messages"].every((k) => html.includes(`id="notifApp-${k}"`)) && !html.includes("notifApp-leaks") && !html.includes("notifApp-groupBuys") && !html.includes("notifApp-snippets"));
+check("real notification categories are offered", ["show", "messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests"].every((k) => html.includes(`id="notifApp-${k}"`)) && !html.includes("notifApp-leaks") && !html.includes("notifApp-groupBuys") && !html.includes("notifApp-snippets"));
 check("test notification button exists", html.includes('id="notifAppTest"') && html.includes("Send a test notification"));
 check("preferences are saved locally", /wrldPlayerSettings\.set\(NS/.test(js) && /DEFAULTS/.test(js));
 check("delivers feedback on any device", /showToast\(msg/.test(js) && /api\/push-test/.test(js));
@@ -21,7 +21,8 @@ check("master switch hides the category rows", html.includes('class="toggle-row 
 check("blocked warning is above Show notifications and conditional", html.indexOf('id="notifAppBlocked"') < html.indexOf('id="notifApp-show"') && /warn\.hidden = !blocked\(\)/.test(js));
 check("old push block is gone", !html.includes('id="thw-push-section"'));
 check("test button sends a real push for anyone", /fetch\("\/api\/push-test"/.test(js) && /d\.guest/.test(js) && /showLocal/.test(js) && /sign_in_required/.test(readFileSync(join(ROOT, "functions/api/push-test.js"), "utf8")) === false);
-check("toggles filter real in-site notifications", /window\.thwNotifAppAllows/.test(js) && /get\("messages"\)/.test(js));
+check("toggles filter real in-site notifications", /window\.thwNotifAppAllows/.test(js) && /CATEGORY_MAP/.test(js) && /wanted_reply/.test(js) && /comment_reply/.test(js));
+check("Messages and replies is grayed out when signed out", /notifApp-messagesRow/.test(html) && /signedIn\(\)/.test(js) && /is-disabled/.test(js) && /is-disabled/.test(css));
 check("account-only guest note is gone", !html.includes('id="notifGuestBlock"'));
 
 console.log(out.join("\n"));

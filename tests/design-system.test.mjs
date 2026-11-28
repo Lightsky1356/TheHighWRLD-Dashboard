@@ -11,7 +11,7 @@ const sw = read("sw.js");
 const out = [];
 const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
 
-check("design system is loaded last and precached", /design-system\.css\?v=thw-v25/.test(html) && /'\.\/design-system\.css\?v=thw-v25'/.test(sw));
+check("design system is loaded last and precached", /design-system\.css\?v=thw-v26/.test(html) && /'\.\/design-system\.css\?v=thw-v26'/.test(sw));
 check("favorites can switch between Grid and Compact", /favorites-layout\.js/.test(html) && /fav-layout-btn/.test(css) && /\.cmp-fav-grid\.fav-compact/.test(css) && /minmax\(104px,1fr\)/.test(css) && /pv2Fav/.test(readFileSync(join(ROOT, "favorites-layout.js"), "utf8")) && /#pv2Fav\.fav-compact/.test(css));
 check("both favorite layouts are sized", /\.cmp-fav-grid:not\(\.fav-compact\)\{grid-template-columns:repeat\(auto-fill,minmax\(185px,1fr\)\)/.test(css) && /#pv2Fav:not\(\.fav-compact\) \.pv2-collage\{grid-template-columns:repeat\(auto-fill,minmax\(135px,1fr\)\)/.test(css));
 check("rules scrollbar is contained like Comps", /lobby-panel-rules > div\.flex-grow\{max-height:460px !important/.test(css) && /lobby-panel-rules > div\.flex-grow::-webkit-scrollbar\{width:6px\}/.test(css));
