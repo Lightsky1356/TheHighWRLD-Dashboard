@@ -144,6 +144,17 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
 #features-section .lobby-panel-rules b,
 #features-section .lobby-panel-rules strong{color:#c4b5fd}
 
+/* Comps: keep every entry inside the panel instead of letting long names wrap
+   across two or three lines. One line per comp, with an ellipsis only when a
+   name is genuinely too long for the card. */
+#features-section #comps-list li{
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  font-size:11px;
+  line-height:1.6;
+}
+
 /* Transport icons stay white and glow with the current cover's colours.
    cover-pref.js paints --thw-cover-c1 / -c2 from the playing song. */
 #deck-shuffle-btn i,#deck-repeat-btn i,#deck-play i,
