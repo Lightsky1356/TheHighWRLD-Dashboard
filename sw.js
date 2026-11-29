@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v666';
+const VERSION = 'thw-v667';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -124,7 +124,7 @@ const PRECACHE = [
   './icons/apple-touch-icon.png',
 
   /* --- page stylesheets --- */
-  './roadmap.css?v=thw-v25',
+  './roadmap.css?v=thw-v26',
   './failed-projects.css?v=thw-v5',
   './legal-info.css?v=thw-v5',
   './simple-toast.css?v=thw-v4',
@@ -135,7 +135,7 @@ const PRECACHE = [
   './user-relations.js?v=thw-v3',
   './user-menu.js?v=thw-v7',
   './player-settings.js?v=thw-v22',
-  './profile.js?v=thw-v65',
+  './profile.js?v=thw-v66',
   './profile.css?v=thw-v32',
   './cover-pref.js?v=thw-v15',
   './assets/settings-era/JUTE.webp',

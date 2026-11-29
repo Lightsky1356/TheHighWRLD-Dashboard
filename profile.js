@@ -136,6 +136,11 @@
   function profileKey() {
     try { return window.profilePathKey ? window.profilePathKey() : ""; } catch (e) { return ""; }
   }
+  function signedInNow() {
+    try { if (typeof window.__thwAuthSignedIn === "boolean") return window.__thwAuthSignedIn; } catch (e) {}
+    var wrap = document.getElementById("nav-account-wrap");
+    return !!(wrap && wrap.style.display !== "none");
+  }
   function loadData() {
     var self = isSelfView(), key = profileKey();
     /* The account session is the truth when it exists: wantedUserId in
@@ -508,18 +513,24 @@
     html += '<p class="pv2-card-note" style="margin-top:10px">' + unlockedCount + ' of ' + MILESTONES.length + ' unlocked &middot; <a class="pv2-xp-link" href="#" id="pv2AchHow">How to unlock <i class="fas fa-arrow-right" style="font-size:9px"></i></a></p>';
     return html;
   }
-  function collageHTML(favorites, editable) {
+  function collageHTML(favorites, editable, signedIn) {
     if (!favorites || !favorites.length) return '<p class="pv2-none">No favourites yet.</p>';
     var picks = favorites.slice(0, 8).map(function (f) { return f && f.title; }).filter(Boolean);
     return '<div class="pv2-collage">' + picks.map(function (title) {
       var cover = coverForId(title);
+      /* Info is useful to everybody, signed in or not. The heart belongs to the
+         viewer's own account, so guests never get one. Both appear on hover
+         (or focus) via the existing .pv2-fav-item rules. */
+      var info = '<button type="button" class="pv2-fav-info" data-fav-info="' + esc2(title) + '" aria-label="Info for ' + esc2(title) + '"><i class="fas fa-circle-info" aria-hidden="true"></i></button>';
+      var heart = "";
+      if (editable) {
+        heart = '<button type="button" class="pv2-fav-heart" data-unfav="' + esc2(title) + '" aria-label="Remove ' + esc2(title) + ' from favourites"><i class="fas fa-heart-circle-xmark" aria-hidden="true"></i></button>';
+      } else if (signedIn) {
+        heart = '<button type="button" class="pv2-fav-heart" data-toggle-fav="' + esc2(title) + '" aria-label="Toggle ' + esc2(title) + ' in your favourites"><i class="far fa-heart" aria-hidden="true"></i></button>';
+      }
       return '<div class="pv2-fav-item" role="button" tabindex="0" data-fav-title="' + esc2(title) + '" aria-label="Play ' + esc2(title) + '">' +
         '<img src="' + esc2(cover) + '" alt="" loading="lazy" decoding="async" onerror="this.onerror=null;this.src=\'AlbumArt/999.jpg\'">' +
-        '<span class="pv2-fav-name">' + esc2(title) + '</span>' +
-        (editable
-          ? '<button type="button" class="pv2-fav-info" data-fav-info="' + esc2(title) + '" aria-label="Info for ' + esc2(title) + '"><i class="fas fa-circle-info" aria-hidden="true"></i></button>' +
-            '<button type="button" class="pv2-fav-heart" data-unfav="' + esc2(title) + '" aria-label="Remove ' + esc2(title) + ' from favourites"><i class="fas fa-heart-circle-xmark" aria-hidden="true"></i></button>'
-          : '') + '</div>';
+        '<span class="pv2-fav-name">' + esc2(title) + '</span>' + info + heart + '</div>';
     }).join("") + '</div>';
   }
 
@@ -678,7 +689,7 @@
         : '<p class="pv2-none">No public playlists yet.</p>') + '</div>';
 
     /* Favourites — always present, even when empty, and refreshed live. */
-    html += '<div class="pv2-card" style="margin-top:16px"><div class="pv2-card-h"><h2 class="pv2-card-title"><i class="fas fa-heart"></i>Favourites</h2><span class="pv2-card-note" id="pv2FavCount">' + favs.length + ' saved</span></div><div id="pv2Fav">' + collageHTML(favs, isMe) + '</div></div>';
+    html += '<div class="pv2-card" style="margin-top:16px"><div class="pv2-card-h"><h2 class="pv2-card-title"><i class="fas fa-heart"></i>Favourites</h2><span class="pv2-card-note" id="pv2FavCount">' + favs.length + ' saved</span></div><div id="pv2Fav">' + collageHTML(favs, isMe, signedInNow()) + '</div></div>';
 
     return html;
   }
@@ -789,7 +800,7 @@
           favs = Object.keys(map).filter(function (k) { return !!map[k]; }).map(function (k) { return { title: k }; });
         } catch (e) {}
       }
-      host.innerHTML = collageHTML(favs, isSelfView());
+      host.innerHTML = collageHTML(favs, isSelfView(), signedInNow());
       var note = document.getElementById("pv2FavCount");
       if (note) note.textContent = favs.length + " saved";
       if (!host.__pv2FavWired) {
@@ -807,6 +818,24 @@
               if (window.showInfoPanel) window.showInfoPanel();
               if (ii >= 0 && typeof refreshInfoPanel === "function") refreshInfoPanel(ii);
             } catch (err) {}
+            return;
+          }
+          /* On somebody else's profile the heart still acts on the viewer's
+             own favourites, never on the profile being looked at. */
+          var addHeart = e.target.closest ? e.target.closest("[data-toggle-fav]") : null;
+          if (addHeart) {
+            e.preventDefault();
+            e.stopPropagation();
+            var tv = addHeart.getAttribute("data-toggle-fav") || "";
+            var uv = sessionUidCache || "";
+            try { uv = uv || localStorage.getItem("wantedUserId") || ""; } catch (err) {}
+            fetch("/api/account", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ action: "toggleFavorite", title: tv, user: uv }),
+            }).then(function (r) { return r.json().catch(function () { return {} }); })
+              .then(function (d) { if (d && d.ok) fillFavourites(); })
+              .catch(function () {});
             return;
           }
           var heart = e.target.closest ? e.target.closest("[data-unfav]") : null;
