@@ -339,7 +339,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
   content-visibility:auto;
   contain-intrinsic-size:auto 132px;
 }</style>
-<link rel="stylesheet" href="player-settings.css?v=thw-v237" media="print" onload="this.media='all';this.onload=null"><link rel="stylesheet" href="./roadmap.css?v=thw-v25" media="print" onload="this.media='all';this.onload=null"><link rel="stylesheet" href="./about.css?v=thw-v6" media="print" onload="this.media='all';this.onload=null"><link rel="stylesheet" href="./wrldlog.css?v=thw-v3" media="print" onload="this.media='all';this.onload=null">
+<link rel="stylesheet" href="player-settings.css?v=thw-v238" media="print" onload="this.media='all';this.onload=null"><link rel="stylesheet" href="./roadmap.css?v=thw-v25" media="print" onload="this.media='all';this.onload=null"><link rel="stylesheet" href="./about.css?v=thw-v6" media="print" onload="this.media='all';this.onload=null"><link rel="stylesheet" href="./wrldlog.css?v=thw-v3" media="print" onload="this.media='all';this.onload=null">
   <link rel="stylesheet" href="./failed-projects.css?v=thw-v5" media="print" onload="this.media='all';this.onload=null"><link rel="stylesheet" href="./community-themes.css?v=thw-v2" media="print" onload="this.media='all';this.onload=null"><script>
 /* The account and profile pages are styled by a stylesheet that is not in
    front of the first paint, because most people never open them. Somebody
@@ -2211,16 +2211,41 @@ TheHighWRLD.Dashboard-1.0.5.AppImage          A3410D57965F2C54A94AB4368EA843AD19
 <div id="page-section-era" class="app-page"></div><div id="page-section-stats" class="app-page"><section class="stats-page"><div class="stats-header"><h1 class="stats-title">Stats</h1><p class="stats-updated" id="stats-updated">Updated from the vault · all counts computed live</p></div><div class="stats-hero"><div class="stats-stat"><b class="stats-num" id="st-songs">0</b><span class="stats-label">songs in the vault</span></div><div class="stats-stat"><b class="stats-num" id="st-minutes">0m</b><span class="stats-label">of music</span></div><div class="stats-stat"><b class="stats-num" id="st-distinct">0</b><span class="stats-label">distinct songs</span></div><div class="stats-stat"><b class="stats-num" id="st-producers">0</b><span class="stats-label">credited producers</span></div></div><div class="stats-grid"><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-code-branch" aria-hidden="true"></i>Versions</h2><p class="stats-panel-note">Songs with more than one take in the catalogue.</p><div id="st-versions" class="stats-panel-body"></div></section><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-chart-pie" aria-hidden="true"></i>What the vault holds</h2><p class="stats-panel-note">Category split across all tracks.</p><div id="st-cats" class="stats-panel-body"></div></section><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-record-vinyl" aria-hidden="true"></i>By era</h2><p class="stats-panel-note">Tracks per era, most first.</p><div id="st-eras" class="stats-panel-body"></div></section><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-microphone" aria-hidden="true"></i>Most credited producers</h2><p class="stats-panel-note">Tracks with a producer field.</p><div id="st-producers-list" class="stats-panel-body"></div></section></div></section></div><div id="page-section-updates" class="app-page"><section class="updates-page"><div class="updates-header"><h1 class="updates-title">Updates</h1><p class="updates-sub">Every release we shipped, newest first.</p><p class="updates-count" id="updates-count">0 releases</p></div><div id="updates-list" class="updates-list"></div></section></div><div id="page-section-tracker" class="app-page"><section class="tracker-page"><div class="tracker-header"><h1 class="tracker-title">The Tracker</h1><p class="tracker-sub" id="tracker-sub">…</p><p class="tracker-count" id="tracker-count"></p><p class="tracker-summary" id="tracker-summary"></p></div><div class="tracker-statsline"><p class="tracker-eras" id="tracker-eras"></p><div class="tracker-actions"><button type="button" class="tracker-iconbtn" id="tracker-shuffle" title="Play a random track from the filter" aria-label="Shuffle"><i class="fas fa-shuffle" aria-hidden="true"></i></button><button type="button" class="tracker-playbtn" id="tracker-playall"><i class="fas fa-play" aria-hidden="true"></i>Play</button></div></div><div class="tracker-controls"><label class="tracker-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="tracker-search" placeholder="Search titles, tags, producers, eras, years…" aria-label="Search the vault" autocomplete="off"><kbd class="tracker-kbd">/</kbd><button type="button" class="tracker-helpbtn" id="tracker-help" aria-label="Keyboard shortcuts">?</button></label><select id="tracker-sort" aria-label="Sort the list"><option value="year-desc">Newest first</option><option value="year-asc">Oldest first</option><option value="title">Title A–Z</option><option value="duration">Longest first</option></select></div><div class="tracker-filters" id="tracker-filters" role="group" aria-label="Filter by category"></div><div id="tracker-list" class="tracker-list" role="list"></div></section></div><div id="page-section-songs" class="app-page"><section class="songs-page"><div class="songs-header"><h1 class="songs-title">All Songs</h1><p class="songs-sub">The vault's complete catalogue. Search, sort, and tap any track to open it.</p><div class="songs-controls"><label class="songs-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="songs-search" placeholder="Search titles, eras, producers..." aria-label="Search songs" autocomplete="off"></label><div class="songs-filters" id="songs-filters" role="group" aria-label="Filter by category"></div></div></div><div class="songs-table-wrap" role="region" aria-label="All songs" tabindex="0"><table class="songs-table" aria-live="polite"><thead><tr><th scope="col" class="th-cover"></th><th scope="col" class="th-title" data-sort="title">Title <i class="fas fa-sort" aria-hidden="true"></i></th><th scope="col" class="th-era" data-sort="era">Era <i class="fas fa-sort" aria-hidden="true"></i></th><th scope="col" class="th-category" data-sort="category">Category <i class="fas fa-sort" aria-hidden="true"></i></th><th scope="col" class="th-duration" data-sort="duration">Length <i class="fas fa-sort" aria-hidden="true"></i></th></tr></thead><tbody id="songs-tbody"></tbody></table><div class="songs-empty" id="songs-empty" hidden><i class="fas fa-compact-disc" aria-hidden="true"></i><b>Nothing matches that search.</b><span>Try a different title, era or producer.</span></div></div></section></div>
 
 <div id="partner-dialog" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="partner-dialog-title" aria-describedby="partner-dialog-body" style="display:none">
-  <div class="modal-panel hub-panel p-5 max-w-md w-full mx-4">
+  <div class="modal-panel hub-panel w-full mx-4">
     <p class="text-[10px] text-gray-500 mb-3 font-mono uppercase tracking-widest">Partnership</p>
     <h2 id="partner-dialog-title" class="text-xl font-extrabold vault-text mb-3">Partner with TheHighWRLD</h2>
     <p id="partner-dialog-body" class="text-xs text-gray-300 leading-relaxed mb-3">Thanks for wanting to work together. If you&rsquo;re a label, an artist, a store, or anyone with an idea that fits the dashboard, get in touch with me directly and tell me what you have in mind. I read everything that comes in and I&rsquo;ll get back to you as soon as I can.</p>
-    <p class="text-[10px] text-gray-500 mb-2">The quickest ways to reach me:</p>
+    <div class="partner-dialog-note mb-5">
+      <i class="fas fa-circle-info" aria-hidden="true"></i>
+      <p>Partnership ended on 1/21/26. To be a partnership contact @gabrielthegoatlmao on all socials to have your site or business advertised. Prices may vary.</p>
+    </div>
+    <p class="text-[10px] text-gray-500 mb-2">All my socials</p>
     <ul class="abp-socials mb-4">
+      <li>
+        <a class="abp-social" href="https://www.tiktok.com/@lightsky1356" target="_blank" rel="noopener noreferrer">
+          <span class="abp-social-ico"><i class="fab fa-tiktok" aria-hidden="true"></i></span>
+          <span class="abp-social-main"><span class="abp-social-name">TikTok</span><span class="abp-handle">@lightsky1356</span></span>
+          <i class="fas fa-arrow-up-right-from-square abp-external" aria-hidden="true"></i>
+        </a>
+      </li>
+      <li>
+        <a class="abp-social" href="https://www.instagram.com/lightsky1356/" target="_blank" rel="noopener noreferrer">
+          <span class="abp-social-ico"><i class="fab fa-instagram" aria-hidden="true"></i></span>
+          <span class="abp-social-main"><span class="abp-social-name">Instagram</span><span class="abp-handle">@lightsky1356</span></span>
+          <i class="fas fa-arrow-up-right-from-square abp-external" aria-hidden="true"></i>
+        </a>
+      </li>
       <li>
         <a class="abp-social" href="https://x.com/lightsky1356" target="_blank" rel="noopener noreferrer">
           <span class="abp-social-ico"><i class="fab fa-x-twitter" aria-hidden="true"></i></span>
           <span class="abp-social-main"><span class="abp-social-name">Twitter / X</span><span class="abp-handle">@lightsky1356</span></span>
+          <i class="fas fa-arrow-up-right-from-square abp-external" aria-hidden="true"></i>
+        </a>
+      </li>
+      <li>
+        <a class="abp-social" href="https://www.reddit.com/user/LightSky1356/" target="_blank" rel="noopener noreferrer">
+          <span class="abp-social-ico"><i class="fab fa-reddit-alien" aria-hidden="true"></i></span>
+          <span class="abp-social-main"><span class="abp-social-name">Reddit</span><span class="abp-handle">u/LightSky1356</span></span>
           <i class="fas fa-arrow-up-right-from-square abp-external" aria-hidden="true"></i>
         </a>
       </li>

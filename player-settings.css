@@ -4487,6 +4487,31 @@ body:has(#editProfileModal.open) #deck-handle{display:none!important}
    the account page, so profile modals locked scrolling while staying hidden. */
 .modal-overlay.open{display:flex}
 
+/* The partnership dialog deliberately uses the same footprint as the WRLD
+   Player's info panel, so it reads as a real panel rather than a small toast. */
+#partner-dialog .modal-panel{
+  width:min(860px,92vw);
+  max-width:min(860px,92vw);
+  max-height:min(88vh,780px);
+  border-radius:26px;
+  border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 0 1px rgba(34,211,238,.05),inset 0 1px 0 rgba(255,255,255,.1);
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:26px 30px 22px;
+}
+.partner-dialog-note{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  border:1px solid rgba(168,85,247,.22);
+  border-radius:12px;
+  background:rgba(168,85,247,.07);
+  padding:12px 14px;
+}
+.partner-dialog-note i{color:#c084fc;font-size:13px;margin-top:2px}
+.partner-dialog-note p{margin:0;font-size:12px;line-height:1.6;color:rgba(255,255,255,.8)}
+
 /* Mobile era pages get a real Back to the era overview. */
 .era-back{display:none}
 @media (max-width:767px){
