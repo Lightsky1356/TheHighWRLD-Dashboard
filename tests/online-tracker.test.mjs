@@ -17,8 +17,8 @@ check("Leaderboard tab is gone from Online panel", !presence.includes(">Leaderbo
 check("Online rows show level and song", /online-now-level">Level /.test(presence) && /online-now-song/.test(presence) && /m\.listening/.test(presence));
 check("Online API supplies real listening rows", /friend_activity/.test(api) && /type = 'listening'/.test(api) && /listening = \{/.test(api) && /listening \}/.test(api));
 check("song label is styled", /\.online-now-song\{/.test(read("design-system.css")));
-check("Player entry opens the Tracker page", /id="page-nav-player"[^>]*switchAppPage\(&#39;tracker&#39;\)/.test(html) || /onclick="switchAppPage\(&#39;tracker&#39;\)" id="page-nav-player"/.test(html));
-check("mobile nav opens the Tracker", /data-page="tracker"/.test(html) && /onclick="switchAppPage\(&#39;tracker&#39;\)" class="mbn-item" data-page="tracker"/.test(html));
+check("Player entry opens the WRLD Player page", /switchAppPage\(&#39;player&#39;\)" id="page-nav-player"/.test(html));
+check("mobile nav opens the Player", /data-page="player"/.test(html) && /onclick="switchAppPage\(&#39;player&#39;\)" class="mbn-item" data-page="player"/.test(html));
 check("Tracker still reads its own section", /page-section-tracker/.test(tracker));
 check("labels stay honest", /player:"WRLD Player"/.test(script) && /tracker:"The Tracker"/.test(script));
 
