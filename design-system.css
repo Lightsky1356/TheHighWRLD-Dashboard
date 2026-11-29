@@ -311,7 +311,9 @@ html[data-blobs="off"] .th-blob{display:none!important}
 @media (max-width:767px){
   /* The Top button must never cover the profile sheet or the WRLD Deck. */
   body:has(#mobile-profile-popup:not(.hidden)) #scrollTopBtn{display:none!important}
-  body:has(#deck-player:not(.hidden):not(.deck-away)) #scrollTopBtn{bottom:calc(var(--mbn-h,54px) + 128px)!important}
+  /* Keep the Top button BELOW the Night Light toggle (which sits at
+     --mbn-h + 148px). At +96px there is a clear gap and no overlap. */
+  body:has(#deck-player:not(.hidden):not(.deck-away)) #scrollTopBtn{bottom:calc(var(--mbn-h,54px) + 96px)!important}
 }
 
 @media (max-width:767px){
