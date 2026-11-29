@@ -311,7 +311,7 @@ html[data-blobs="off"] .th-blob{display:none!important}
 @media (max-width:767px){
   /* The Top button must never cover the profile sheet or the WRLD Deck. */
   body:has(#mobile-profile-popup:not(.hidden)) #scrollTopBtn{display:none!important}
-  body:has(#deck-player:not(.hidden):not(.deck-away)) #scrollTopBtn{bottom:calc(var(--mbn-h,54px) + 134px)!important}
+  body:has(#deck-player:not(.hidden):not(.deck-away)) #scrollTopBtn{bottom:calc(var(--mbn-h,54px) + 128px)!important}
 }
 
 @media (max-width:767px){
