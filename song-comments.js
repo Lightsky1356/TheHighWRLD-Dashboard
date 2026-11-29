@@ -137,6 +137,10 @@
      the same way juicewrld.io's composer moves with the moment. No thread
      re-render, just the two labels. */
   function paintMomentLabels() {
+    /* These labels live inside the comments panel. Writing them once a second
+       while the panel is closed (and on every audio timeupdate) was pure DOM
+       churn. The panel paints them itself when it opens. */
+    if (!state.open) return;
     var m = nowMoment();
     var wholeSong = state.mode === "song";
     var input = document.getElementById("song-comments-input");

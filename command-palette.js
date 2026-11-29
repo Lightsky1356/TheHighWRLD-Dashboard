@@ -405,12 +405,17 @@
     /* Ctrl+K, or the command key on a Mac. */
     if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
       e.preventDefault();
+      /* Capture phase: stop the bubble handlers too. Without this, pressing
+         Ctrl+K also opened the global-search panel (and focused the Tracker
+         search), leaving two search UIs fighting over focus. */
+      e.stopPropagation();
       if (state.open) close(); else open();
       return;
     }
     /* The slash, when it is not being typed into something. */
     if (e.key === "/" && !state.open && !inAField(e) && !e.metaKey && !e.ctrlKey && !e.altKey) {
       e.preventDefault();
+      e.stopPropagation();
       open();
     }
   }, true);

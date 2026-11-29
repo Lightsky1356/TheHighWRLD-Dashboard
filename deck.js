@@ -655,6 +655,7 @@
     }
 
     setInterval(function () {
+      if (document.hidden) return;
       syncForPage();
       removeOnPhones();
       syncNoTrack();

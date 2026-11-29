@@ -829,7 +829,7 @@
      The <audio> element's own play event is used too when it fires. The
      placeholder deck (nothing selected yet) is not a play, so it is skipped. */
   function watchTick() {
-    if (currentIndex() < 0) return;
+    if (document.hidden || currentIndex() < 0) return;
     var now = currentTitle();
     if (!now || now === "Nothing playing") return;
     if (lastWatchTitle && lastWatchTitle !== now) pushHistory(lastWatchTitle);

@@ -302,10 +302,20 @@
        the deck already knows how to switch tracks on its own (shuffle, next at
        the end) - anything event-sourced would drift the moment the queue
        advanced itself. */
-    function paintEraPlayState() {
+    var eraPlaySig = null;
+    function paintEraPlayState(force) {
       try {
+        /* Only the visible era page needs its rows repainted. The interval used
+           to keep walking every row forever, even after navigating away. */
+        var pane = document.getElementById("page-section-era");
+        if (!force && (document.hidden || !pane || !pane.classList.contains("active"))) return;
         var cur = typeof currentTrackIndex === "number" ? currentTrackIndex : -1;
         var playing = typeof isPlaying !== "undefined" && !!isPlaying;
+        /* Nothing about the rows changes until the playing track does. Skip the
+           whole walk on the usual tick where the signature is unchanged. */
+        var sig = cur + "|" + (playing ? 1 : 0);
+        if (!force && sig === eraPlaySig) return;
+        eraPlaySig = sig;
         var rows = listEl.querySelectorAll(".era-row");
         for (var i = 0; i < rows.length; i++) {
           var isThis = playing && cur === Number(rows[i].dataset.trackIdx);
@@ -319,8 +329,8 @@
       } catch (e) {}
     }
     if (window.__eraPlaySync) { clearInterval(window.__eraPlaySync); window.__eraPlaySync = null; }
-    window.__eraPlaySync = setInterval(paintEraPlayState, 1000);
-    paintEraPlayState();
+    window.__eraPlaySync = setInterval(function () { paintEraPlayState(false); }, 1000);
+    paintEraPlayState(true);
 
     /* most played */
     var most = document.getElementById("era-most-list");

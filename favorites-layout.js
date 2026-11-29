@@ -61,7 +61,30 @@
 
   if (document.readyState !== "loading") mount();
   else document.addEventListener("DOMContentLoaded", mount);
+  /* The old observer called mount() - two whole-document querySelectorAll
+     scans - on EVERY inserted node, including the virtual playlist rows added
+     on each scroll frame. Only react to nodes that could contain a Favorites
+     panel, and coalesce a burst into one frame. */
   if (typeof MutationObserver === "function") {
-    new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
+    var FAV_SEL = '.cmp-sec-card[data-pnl="favorites"], .cmp-sec-title, .pv2-card-h';
+    function favRelevant(node) {
+      if (!node || node.nodeType !== 1) return false;
+      if (node.matches && node.matches(FAV_SEL)) return true;
+      return !!(node.querySelector && node.querySelector(FAV_SEL));
+    }
+    var mountQueued = false;
+    new MutationObserver(function (records) {
+      if (mountQueued || document.hidden) return;
+      for (var i = 0; i < records.length; i++) {
+        var added = records[i].addedNodes;
+        for (var j = 0; j < added.length; j++) {
+          if (favRelevant(added[j])) {
+            mountQueued = true;
+            requestAnimationFrame(function () { mountQueued = false; mount(); });
+            return;
+          }
+        }
+      }
+    }).observe(document.body, { childList: true, subtree: true });
   }
 })();

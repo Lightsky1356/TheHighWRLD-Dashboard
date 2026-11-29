@@ -124,7 +124,9 @@
       return c || empty();
     });
   }
-  document.addEventListener('storage', function (ev) {
+  /* Storage events fire on window, not document - a document listener never
+     sees them, so a block or mute made in another tab stayed stale here. */
+  window.addEventListener('storage', function (ev) {
     if (!ev || ev.key !== storageKey() || ev.newValue === LAST_SNAPSHOT) return;
     onForeground();
   });

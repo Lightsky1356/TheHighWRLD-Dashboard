@@ -1382,6 +1382,7 @@ html.scroll-locked,html.scroll-locked body{overflow:hidden}
 html.is-scrolling #bg-motion,
 html.is-scrolling #bg-motion *,
 html.is-scrolling .th-blob,
+html.is-scrolling body::before,
 html.is-scrolling::before,
 html.is-scrolling::after,
 html.is-scrolling .player-lightning,
@@ -1390,6 +1391,8 @@ html.is-scrolling .player-sun,
 html.is-scrolling .player-sun *,
 html.is-scrolling .join-bg-gradient,
 html.is-scrolling .ap-ambient,
+html.is-scrolling .thw-fx,
+html.is-scrolling .thw-fx *,
 html.is-scrolling .bm-el{
   animation-play-state:paused !important;
 }
@@ -1803,6 +1806,9 @@ html.wrldlog-scrolllock,html.wrldlog-scrolllock body{overflow:hidden!important}
    nobody is looking at. */
 html.is-idle #bg-motion,
 html.is-idle #bg-motion *,
+html.is-idle body::before,
+html.is-idle .thw-fx,
+html.is-idle .thw-fx *,
 html.is-idle::before,
 html.is-idle::after,
 html.is-idle .player-lightning,
@@ -3233,6 +3239,10 @@ footer .hub-panel{display:none}
    ========================================================================== */
 html.tab-hidden::before,
 html.tab-hidden::after,
+html.tab-hidden body::before,
+html.tab-hidden .th-blob,
+html.tab-hidden .thw-fx,
+html.tab-hidden .thw-fx *,
 html.tab-hidden #bg-motion,
 html.tab-hidden #bg-motion *{
   animation-play-state:paused !important;

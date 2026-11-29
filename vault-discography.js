@@ -90,6 +90,21 @@
     return view;
   }
   function init() {
+    /* The dedicated Discography page uses the same real release data as The
+       Vault's biography tab. Build it first so the page is never empty, even if
+       that tab is absent. */
+    var dedicated = document.getElementById("discography-page-host");
+    if (dedicated && !dedicated.dataset.discographyReady) {
+      dedicated.dataset.discographyReady = "1";
+      var pageView = buildView();
+      pageView.hidden = false;
+      pageView.removeAttribute("hidden");
+      /* Inside the biography tab this scrolls inside a small panel; on its own
+         page it should use the height the content needs. */
+      pageView.style.maxHeight = "none";
+      pageView.style.overflow = "visible";
+      dedicated.appendChild(pageView);
+    }
     var root = document.getElementById("community-updates");
     if (!root || root.dataset.discographyReady) return;
     var bio = root.querySelector(".juice-bio-top");

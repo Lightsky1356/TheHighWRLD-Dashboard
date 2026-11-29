@@ -206,8 +206,18 @@
 
   if (document.readyState !== "loading") mount();
   else document.addEventListener("DOMContentLoaded", mount);
+  /* Once the notification block is bound there is nothing left to watch, so
+     stop observing instead of waking on every playlist row insertion. */
   if (typeof MutationObserver === "function") {
-    new MutationObserver(mount).observe(document.body, { childList: true, subtree: true });
+    var notifObserver = new MutationObserver(function () {
+      mount();
+      var host = document.getElementById("notifAppBlock");
+      if (host && host.dataset.bound && notifObserver) {
+        notifObserver.disconnect();
+        notifObserver = null;
+      }
+    });
+    notifObserver.observe(document.body, { childList: true, subtree: true });
   }
   window.addEventListener("thw:notif-app-changed", paint);
 })();

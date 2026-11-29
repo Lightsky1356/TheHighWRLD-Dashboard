@@ -29,9 +29,26 @@
   function isMobile() { return !(window.matchMedia && window.matchMedia("(min-width: 681px)").matches); }
 
   function sync() {
+    /* Hidden tabs do not need reconciling, and the browser will not paint the
+       result anyway. */
+    if (document.hidden) return;
     var h = document.documentElement;
     var body = document.body;
     if (!h || !body) return;
+
+    /* PERFORMANCE: this used to read computed styles and bounding boxes on nine
+       overlays every 400ms, forever - two and a half forced layout passes a
+       second while the page was perfectly still. When no lock is present there
+       is nothing to reconcile, so leave before reading any layout at all. A
+       lock that appears is picked up on the next tick (or by the focus/visibility
+       listeners below), then cleared, and the next tick is cheap again. */
+    var locked = h.classList.contains("wrldlog-scrolllock") ||
+      h.classList.contains("wrldlog-vh-scrolllock") ||
+      h.classList.contains("dpl-scrolllock") ||
+      h.classList.contains("thw-social-scrolllock") ||
+      h.classList.contains("thw-scroll-locked") ||
+      body.style.overflow === "hidden";
+    if (!locked) return;
 
     var splash = document.getElementById("wrldlog-overlay");
     var history = document.getElementById("wrldlog-vh-overlay");

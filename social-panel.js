@@ -3255,7 +3255,17 @@
     renderMessages();
     api("/conversations/" + encodeURIComponent(state.conversation.id) + "/messages", {
       method: "POST",
-      body: { body: message.body, replyToId: null, track: message.track || null }
+      /* Resend everything the failed message carried. The old retry only sent
+         the body, so a sticker-only message came back as blank text. */
+      body: {
+        body: message.body,
+        sticker: message.sticker || null,
+        replyToId: message.replyToId || null,
+        track: message.track || null,
+        attachments: (message.attachments || []).map(function (a) {
+          return { kind: a.kind, name: a.name, mime: a.mime, data: a.data, width: a.width, height: a.height, artist: a.artist || "", title: a.title || "", album: a.album || "" };
+        })
+      }
     }).then(function (data) {
       state.messages.push(data.message);
       renderMessages();
@@ -3267,7 +3277,6 @@
       showStatus(describeError(error), "error");
       renderMessages();
     });
-    return input;
   }
 
   function runAction(node) {

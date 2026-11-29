@@ -1190,7 +1190,7 @@
   }
   function secs(x) { x = Math.max(0, Number(x) || 0); var m = Math.floor(x / 60), s = Math.floor(x % 60); return m + ":" + (s < 10 ? "0" : "") + s; }
   function presenceTick() {
-    if (!presenceState || !presenceState.title) return;
+    if (document.hidden || !presenceState || !presenceState.title) return;
     var now = Date.now();
     var pos = presenceState.anchorMs;
     if (presenceState.playing) pos += now - presenceState.anchorAt;
@@ -1434,11 +1434,20 @@
   };
 
   /* Kick off live bits once the page has rendered. */
+  var presencePublishTimer = null;
   function afterMount() {
     paintLevelBadge(_profileStats.level || 1);
     startHeadPoll();
     publishPresence();
-    setInterval(publishPresence, 8000);
+    /* afterMount runs on every visit to the profile page. Without clearing the
+       previous timer each visit left another 8-second publisher running for the
+       life of the tab - a growing flood of requests. Keep exactly one, and let
+       a hidden tab rest. */
+    if (presencePublishTimer) clearInterval(presencePublishTimer);
+    presencePublishTimer = setInterval(function () {
+      if (document.hidden) return;
+      publishPresence();
+    }, 8000);
     /* Position/anchor publishes for the viewer watching from anywhere: stay
        smooth without a flood of requests while still landing every seek. */
     var a = document.querySelector("audio");
@@ -1476,12 +1485,41 @@
       if (el.parentNode) el.parentNode.removeChild(el);
     });
   }
+  /* PERFORMANCE: this used to sweep the whole profile body on EVERY DOM change
+     anywhere in the page (the observer had subtree:true) and on a 500ms timer
+     besides. The virtualized playlist adds rows on every scroll frame, so the
+     sweep was running at frame rate even though the profile page was closed.
+
+     Only react to inserted nodes that could actually be a legacy block, and
+     batch the sweep into one animation frame. Ignore removals entirely: the
+     sweep's own removals would otherwise feed the observer again. */
   try {
     if (!window.__pv2LegacyPurge) {
       window.__pv2LegacyPurge = true;
-      var legacyObserver = new MutationObserver(purgeLegacyProfileBlocks);
+      var LEGACY_SEL = ".pv-block, .ws-block, .pp-shelf, .cmp-head, .cmp-sec-card";
+      function legacyHit(node) {
+        if (!node || node.nodeType !== 1) return false;
+        if (node.matches && node.matches(LEGACY_SEL)) return true;
+        return !!(node.querySelector && node.querySelector(LEGACY_SEL));
+      }
+      var legacyQueued = false;
+      var legacyObserver = new MutationObserver(function (records) {
+        if (legacyQueued || document.hidden) return;
+        for (var i = 0; i < records.length; i++) {
+          var added = records[i].addedNodes;
+          for (var j = 0; j < added.length; j++) {
+            if (legacyHit(added[j])) {
+              legacyQueued = true;
+              requestAnimationFrame(function () {
+                legacyQueued = false;
+                purgeLegacyProfileBlocks();
+              });
+              return;
+            }
+          }
+        }
+      });
       legacyObserver.observe(document.documentElement, { childList: true, subtree: true });
-      setInterval(purgeLegacyProfileBlocks, 500);
     }
   } catch (e) {}
   purgeLegacyProfileBlocks();
@@ -1523,8 +1561,23 @@
       document.documentElement.classList.toggle("thw-scroll-locked", !!locked);
     }
     function queueSync() { if (!lockQueued) { lockQueued = true; requestAnimationFrame(syncScrollLock); } }
-    var observer = new MutationObserver(queueSync);
-    observer.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class", "style"] });
+    /* PERFORMANCE: watching "style" across the whole subtree meant every
+       per-frame style write from the drifting background woke this observer,
+       scheduled a frame, and ran getComputedStyle. Only three targets can
+       actually change the lock: <html> itself, the boot splash and the WRLD
+       Log splash. Watch class only, and ignore everything else. */
+    function lockRelevant(node) {
+      if (!node || node.nodeType !== 1) return false;
+      return node === document.documentElement || node.id === "app-boot" ||
+        node.id === "wrldlog-overlay" ||
+        (!!node.classList && node.classList.contains("modal-overlay"));
+    }
+    var observer = new MutationObserver(function (records) {
+      for (var i = 0; i < records.length; i++) {
+        if (lockRelevant(records[i].target)) { queueSync(); return; }
+      }
+    });
+    observer.observe(document.documentElement, { subtree: true, attributes: true, attributeFilter: ["class"] });
     syncScrollLock();
     /* The boot splash transitions in after load; make sure the class settles. */
     setTimeout(syncScrollLock, 500);
