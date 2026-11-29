@@ -4025,6 +4025,9 @@ html.foot-in-view #scrollTopBtn{
   max-height:min(78vh,720px);
   overflow-y:auto;
   overscroll-behavior:contain;
+  /* Still scrollable on short screens, but no visible scrollbar in the menu. */
+  scrollbar-width:none;
+  -ms-overflow-style:none;
   background:rgba(16,14,32,.97);
   border:1px solid rgba(255,255,255,.14);
   border-radius:20px;
@@ -4042,6 +4045,7 @@ html.foot-in-view #scrollTopBtn{
   z-index:90;
 }
 .nav-more-wrap.open .nav-more-menu{opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0)}
+.nav-more-menu::-webkit-scrollbar{display:none;width:0;height:0}
 .nav-more-group{display:flex;flex-direction:column;gap:1px}
 .nav-more-group-title{display:flex;align-items:center;gap:8px;padding:0 12px 9px;margin-bottom:2px;font-size:10px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.4);border-bottom:1px solid rgba(255,255,255,.07)}
 .nav-more-group-title i{font-size:11px}
