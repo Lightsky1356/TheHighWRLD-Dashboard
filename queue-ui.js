@@ -57,6 +57,38 @@
   var containers = [];
   var heads = [];
 
+  /* ---- Era suggestions ----
+     If a song carries an era in its tag, queue more songs from that same era.
+     Only real catalogue tracks are used, and anything already queued or the
+     song currently playing is skipped. */
+  var ERA_RE = /\((999|GB&GR|WOD|DRFL|JW3|POST|OUT|AF|ND|BDM|HIH|SoundCloud)\)/i;
+  function eraCodeOf(index) {
+    var tag = String((trackList[index] || {}).tag || "").replace(/\[?\d+m/g, "");
+    var m = tag.match(ERA_RE);
+    return m ? m[1].toUpperCase() : "";
+  }
+  window.thwSuggestEraIntoQueue = function () {
+    var code = eraCodeOf(currentTrackIndex);
+    if (!code) {
+      if (window.showToast) window.showToast("This song has no era on record", "info", 2200);
+      return 0;
+    }
+    var added = 0;
+    for (var i = 0; i < trackList.length && added < 12; i++) {
+      if (i === currentTrackIndex || trackQueue.indexOf(i) !== -1) continue;
+      if (eraCodeOf(i) !== code) continue;
+      trackQueue.push(i);
+      added++;
+    }
+    if (added) {
+      renderQueueUI(); renderQueueDropdown(); updateQueueBadge();
+      if (window.showToast) window.showToast("Queued " + added + " " + code + " track" + (added === 1 ? "" : "s"), "success", 2200);
+    } else if (window.showToast) {
+      window.showToast("No more " + code + " tracks to add", "info", 2200);
+    }
+    return added;
+  };
+
   /* ------------------------------------------------------------ select mode -- */
 
   /* A select mode over the queue, so several queued tracks can be binned in one
@@ -647,9 +679,13 @@
         '<span class="queue-head-count" hidden></span>' +
         '<button type="button" class="queue-head-btn queue-bin-btn" hidden title="Remove selected"><i class="fas fa-trash"></i></button>' +
         '<button type="button" class="queue-head-btn queue-cancel-btn" hidden title="Cancel selecting" aria-label="Cancel selecting"><i class="fas fa-arrow-left"></i></button>' +
+        '<button type="button" class="queue-head-btn queue-suggest-btn" title="Suggest tracks from this song\'s era" aria-label="Suggest tracks from this era"><i class="fas fa-wand-magic-sparkles"></i></button>' +
         '<button type="button" class="queue-head-btn queue-select-btn" title="Select tracks"><i class="fas fa-list-check"></i></button>' +
         '<button type="button" class="queue-head-btn queue-close-btn" title="Close queue" aria-label="Close queue"><i class="fas fa-xmark"></i></button>'
       );
+      h.querySelector(".queue-suggest-btn").addEventListener("click", function () {
+        if (window.thwSuggestEraIntoQueue) window.thwSuggestEraIntoQueue();
+      });
       h.querySelector(".queue-select-btn").addEventListener("click", function () { setSelectMode(true); });
       h.querySelector(".queue-bin-btn").addEventListener("click", function () { binSelected(); });
       h.querySelector(".queue-cancel-btn").addEventListener("click", function () { setSelectMode(false); });

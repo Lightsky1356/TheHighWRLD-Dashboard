@@ -2115,6 +2115,7 @@
               '</div>' +
             '</div>' +
             '<div class="mp2-qp-hrow"><p class="mp2-qp-h">Up next<span class="mp2-qp-count" data-mp="qp-count"></span></p>' +
+              '<button type="button" class="mp2-qp-clear" data-mp="qp-suggest-era" title="Suggest tracks from this era">Suggest era</button>' +
               '<button type="button" class="mp2-qp-clear" data-mp="qp-clear-queue">Clear</button></div>' +
             '<div class="mp2-qp-list" data-mp="qp-list"></div>' +
             '<div class="mp2-qp-hrow"><p class="mp2-qp-h">Played earlier</p>' +
@@ -2477,6 +2478,9 @@
           close();
           if (window.viewMyProfile) window.viewMyProfile();
           else if (typeof window.switchAppPage === "function") window.switchAppPage("profile");
+        } else if (action === "qp-suggest-era") {
+          if (window.thwSuggestEraIntoQueue) window.thwSuggestEraIntoQueue();
+          paintQueuePage(ov, true);
         } else if (action === "qp-clear-queue") {
           try { if (typeof clearQueue === "function") clearQueue(); } catch (e) {}
           paintQueuePage(ov, true);
