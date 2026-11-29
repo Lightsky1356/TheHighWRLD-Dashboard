@@ -474,9 +474,10 @@ html[data-theme] .th-blob{transition:opacity .45s ease}
    and night light (100), or the sheet reads as cut off behind them. */
 #online-now-sheet-wash{position:fixed;inset:0;z-index:119;background:rgba(4,3,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
 #online-now-sheet-wash.show{opacity:1;visibility:visible}
-.online-now.is-sheet{top:auto;bottom:0;left:0;right:0;width:100%;max-height:75vh;z-index:120;border-radius:20px 20px 0 0;border-bottom:0;animation:thwOnlineSheetIn .22s ease-out}
+.online-now.is-sheet{inset:0;top:0;right:0;bottom:0;left:0;width:100%;height:100vh;height:100dvh;max-height:none;z-index:120;border-radius:0;border:0;animation:thwOnlineSheetIn .22s ease-out}
+.online-now.is-sheet .online-now-head{padding-top:calc(15px + env(safe-area-inset-top,0px))}
 .online-now.is-sheet .online-now-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
-@keyframes thwOnlineSheetIn{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+@keyframes thwOnlineSheetIn{from{transform:translateY(100%);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.online-now.is-sheet{animation:none}}
 
 /* The panel is part leaderboard: a tab pair switches between who is on the
