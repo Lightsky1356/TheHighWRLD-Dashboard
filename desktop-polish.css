@@ -70,8 +70,14 @@
 
   /* The More menu used to run off the right edge at 1024-1279px. */
   @media (max-width:1279px){
-    .nav-more-menu{left:auto;right:0;transform:translateY(-8px);min-width:min(600px,calc(100vw - 32px))}
+    .nav-more-menu{left:auto;right:0;transform:translateY(-8px);width:min(600px,calc(100vw - 32px));min-width:0}
     .nav-more-wrap.open .nav-more-menu{transform:translateY(0)}
+  }
+  /* Two columns on narrower desktops and tablets, with the Project group
+     spanning the full menu so its items never get squeezed. */
+  @media (max-width:1100px){
+    .nav-more-menu{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .nav-more-group:last-child{grid-column:1 / -1}
   }
 }
 
