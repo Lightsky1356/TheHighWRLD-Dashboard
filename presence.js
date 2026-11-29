@@ -337,11 +337,34 @@
     } catch (_) {}
   }
 
+  function smallScreen() {
+    try { return !!window.matchMedia && window.matchMedia('(max-width:900px)').matches; }
+    catch (e) { return false; }
+  }
+  function sheetWash() {
+    var wash = document.getElementById('online-now-sheet-wash');
+    if (!wash) {
+      wash = document.createElement('div');
+      wash.id = 'online-now-sheet-wash';
+      wash.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(wash);
+      wash.addEventListener('click', function () { setPopOpen(false); });
+    }
+    return wash;
+  }
   function setPopOpen(open) {
     popOpen = open;
     var panel = panelEl();
     var badge = badgeEl();
-    if (panel) panel.hidden = !open;
+    if (panel) {
+      panel.hidden = !open;
+      /* Below the desktop breakpoint the same roster presents as a bottom
+         sheet, with a wash behind it that closes on tap. */
+      panel.classList.toggle('is-sheet', open && smallScreen());
+    }
+    var wash = document.getElementById('online-now-sheet-wash');
+    if (wash) wash.classList.toggle('show', !!(open && smallScreen()));
+    else if (open && smallScreen()) sheetWash().classList.add('show');
     if (badge) badge.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (popTimer) { clearInterval(popTimer); popTimer = null; }
     if (open) {
@@ -349,6 +372,16 @@
       popTimer = setInterval(refreshPanel, 30000);
     }
   }
+
+  /* Rotating a phone or resizing across the breakpoint swaps the presentation
+     without closing the roster. */
+  window.addEventListener('resize', function () {
+    if (!popOpen) return;
+    var panel = panelEl();
+    if (panel) panel.classList.toggle('is-sheet', smallScreen());
+    var wash = document.getElementById('online-now-sheet-wash');
+    if (wash) wash.classList.toggle('show', smallScreen());
+  });
 
   document.addEventListener('click', function (e) {
     var badge = badgeEl();

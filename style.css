@@ -468,6 +468,13 @@ html[data-theme] .th-blob{transition:opacity .45s ease}
 .online-now-leaderboard:hover,.online-now-leaderboard:focus-visible{color:#e9d5ff;outline:none}
 .online-now-leaderboard i{font-size:10px}
 @media (max-width:900px){.online-now{top:auto;right:12px;bottom:calc(var(--mbn-h,54px) + 78px);width:calc(100vw - 24px);max-height:60vh}}
+/* When opened from the mobile profile sheet, the roster becomes a real sheet:
+   full-width, pinned to the bottom, with a wash that closes it on tap. */
+#online-now-sheet-wash{position:fixed;inset:0;z-index:90;background:rgba(4,3,10,.62);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s ease}
+#online-now-sheet-wash.show{opacity:1;visibility:visible}
+.online-now.is-sheet{top:auto;bottom:0;left:0;right:0;width:100%;max-height:75vh;border-radius:20px 20px 0 0;border-bottom:0;animation:thwOnlineSheetIn .22s ease-out}
+@keyframes thwOnlineSheetIn{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.online-now.is-sheet{animation:none}}
 
 /* The panel is part leaderboard: a tab pair switches between who is on the
    site right now and who is on the board. */
