@@ -838,7 +838,7 @@ html.scroll-locked,html.scroll-locked body{overflow:hidden}
   /* Top scroll button sits just above the nav (tracks nav height + safe area), below Night Light toggle */
   #scrollTopBtn{
     position:fixed !important;
-    bottom:calc(var(--mbn-h) + 8px) !important;
+    bottom:calc(var(--mbn-h) + 4px) !important;
     right:16px !important;
     z-index:99 !important;
   }
@@ -3895,7 +3895,7 @@ html.foot-in-view #scrollTopBtn{
     bottom:calc(var(--mbn-h,54px) + 124px) !important;
   }
   body:has(#deck-player:not(.hidden):not(.deck-away)) #scrollTopBtn{
-    bottom:calc(var(--mbn-h,54px) + 90px) !important;
+    bottom:calc(var(--mbn-h,54px) + 84px) !important;
   }
   body:has(#deck-player:not(.hidden):not(.deck-away)) #nightLightToggle{
     /* Clear the deck bar with room to spare on a phone. */
@@ -3922,7 +3922,7 @@ html.foot-in-view #scrollTopBtn{
   /* Deck closed: the floating chrome comes back down to its resting spots
      instead of hovering over the empty space where the bar used to be. */
   body.deck-hidden:has(#deck-player) #scrollTopBtn{
-    bottom:calc(var(--mbn-h,54px) + 8px) !important;
+    bottom:calc(var(--mbn-h,54px) + 4px) !important;
   }
   body.deck-hidden:has(#deck-player) #nightLightToggle{
     bottom:calc(var(--mbn-h,54px) + 52px) !important;
