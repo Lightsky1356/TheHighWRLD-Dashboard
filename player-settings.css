@@ -3443,6 +3443,37 @@ body.deck-hidden{
   color:rgba(255,255,255,.38);
   letter-spacing:.04em;
 }
+/* The maker's own links sit directly under the Made By line. */
+.foot-brand-socials{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.foot-brand-socials a{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  border:1px solid rgba(255,255,255,.12);
+  background:rgba(255,255,255,.05);
+  color:rgba(255,255,255,.62);
+  font-size:12px;
+  text-decoration:none;
+  transition:background .18s ease,color .18s ease,border-color .18s ease;
+}
+.foot-brand-socials a:hover{
+  background:rgba(168,85,247,.16);
+  border-color:rgba(168,85,247,.4);
+  color:#fff;
+}
+.foot-brand-socials a:focus-visible{
+  outline:2px solid #a855f7;
+  outline-offset:2px;
+}
 .foot-legal-btn{
   border:1px solid rgba(255,255,255,.12);
   background:rgba(255,255,255,.05);

@@ -349,21 +349,6 @@
   font-weight: 700;
 }
 
-/* ===== maker credit, directly above the socials ===== */
-
-.abp-made-by {
-  margin: 26px 0 0;
-  padding: 14px 16px;
-  border: 1px solid var(--abp-border, rgba(255,255,255,.09));
-  border-radius: 10px;
-  background: rgba(255,255,255,.025);
-  font-size: .82rem;
-  font-weight: 800;
-  letter-spacing: .06em;
-  text-align: center;
-  color: var(--abp-text, #fff);
-}
-
 /* ===== social row ===== */
 
 .abp-socials-label {

@@ -195,8 +195,7 @@ if (!curAbout || (baseline.ok && !baseAbout)) {
      has to move the number here rather than quietly reshaping the page. */
   const expectedDelta = [
     ['<section class="abp-sec"', 0],
-    /* The maker's own page (paa.ge/LightSky1356) joins the About socials. */
-    ['class="abp-social"', 1],
+    ['class="abp-social"', 0],
     /* The desktop links moved to the v1.0.5 release; the retired Intel .dmg
        and .deb links were dropped, leaving three current installers. */
     ['releases/download/v1\\.0\\.1', -5],
