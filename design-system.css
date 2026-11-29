@@ -109,14 +109,20 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
 .online-now-song i{color:#c4b5fd;margin-right:3px}
 
 /* Live Discord-style banner while signed in on this tab. */
-.thw-live-banner{position:fixed;top:92px;right:20px;z-index:100010;display:none;align-items:center;gap:11px;max-width:min(380px,calc(100vw - 32px));padding:11px 13px;border:1px solid rgba(167,139,250,.35);border-radius:12px;background:rgba(16,14,28,.96);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f4f2ff;font:12px system-ui}
+.thw-live-banner{position:fixed;top:92px;right:20px;z-index:100010;display:none;align-items:flex-start;gap:11px;max-width:min(420px,calc(100vw - 24px));padding:12px 13px;border:1px solid rgba(167,139,250,.35);border-radius:12px;background:rgba(16,14,28,.96);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f4f2ff;font:12px system-ui}
 .thw-live-banner.show{display:flex;animation:thwBannerIn .22s ease-out}
 @keyframes thwBannerIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-.thw-lb-ico{width:32px;height:32px;flex:0 0 32px;border-radius:9px;background:rgba(167,139,250,.18);color:#c4b5fd;display:flex;align-items:center;justify-content:center}
-.thw-lb-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-.thw-lb-text b{font-size:11px;color:#c4b5fd}
-.thw-lb-text span{font-size:12px;overflow-wrap:anywhere;max-height:3.2em;overflow:hidden}
-.thw-lb-x{margin-left:auto;border:0;background:transparent;color:rgba(255,255,255,.5);cursor:pointer;font-size:13px}
+.thw-lb-pfp{width:36px;height:36px;flex:0 0 36px;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,#7c3aed,#22d3ee);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:14px}
+.thw-lb-pfp img{width:100%;height:100%;object-fit:cover;display:block}
+.thw-lb-text{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.thw-lb-meta{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.thw-lb-user{font-size:12px;color:#fff}
+.thw-lb-cat{font-size:10px;color:#c4b5fd;display:inline-flex;align-items:center;gap:4px}
+.thw-lb-cat i{font-size:10px}
+.thw-lb-time{font-size:10px;color:rgba(255,255,255,.45);margin-left:auto}
+.thw-lb-title{font-size:10px;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em}
+.thw-lb-msg{font-size:12px;color:#f4f2ff;overflow-wrap:anywhere;max-height:3.2em;overflow:hidden}
+.thw-lb-x{margin-left:2px;border:0;background:transparent;color:rgba(255,255,255,.5);cursor:pointer;font-size:13px}
 @media(max-width:767px){.thw-live-banner{top:72px;right:12px}}
 
 /* The home-screen suggestion uses the notification popup shell, with room for
