@@ -3881,17 +3881,23 @@ window.profileSectionShown = function () {
     if (document.getElementById("thwSuggestCard")) return;
     var card = document.createElement("div");
     card.id = "thwSuggestCard";
-    card.className = "thw-suggest-card";
+    /* Shown as a site notification popup in the same style as the live
+       notification banner, rather than a card sitting in the page footer. */
+    card.className = "thw-live-banner show";
     card.innerHTML =
-      '<span class="thw-suggest-copy"><b>' + esc("Put TheHighWRLD Dashboard on your home screen") + '</b>' +
-      '<span>' + esc("TheHighWRLD Dashboard opens up as an app, with no address bar getting in the way.") + '</span></span>' +
+      '<span class="thw-lb-ico"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></span>' +
+      '<span class="thw-lb-text"><b>' + esc("Put TheHighWRLD Dashboard on your home screen") + '</b>' +
+      '<span>' + esc("TheHighWRLD Dashboard opens up as an app, with no address bar getting in the way.") + '</span>' +
       '<span class="thw-suggest-actions">' +
         '<button type="button" class="thw-suggest-never">' + esc("Not now") + '</button>' +
         '<button type="button" class="thw-suggest-yes">' + esc("Show me") + '</button>' +
-      '</span>';
-    card.querySelector(".thw-suggest-never").addEventListener("click", function () {
-      try { localStorage.setItem("wrldSuggestCardAt", String(Date.now())); } catch (e) {}
-      removeSuggestionCard();
+      '</span></span>' +
+      '<button type="button" class="thw-lb-x thw-suggest-never" aria-label="Dismiss"><i class="fas fa-xmark" aria-hidden="true"></i></button>';
+    Array.prototype.forEach.call(card.querySelectorAll(".thw-suggest-never"), function (btn) {
+      btn.addEventListener("click", function () {
+        try { localStorage.setItem("wrldSuggestCardAt", String(Date.now())); } catch (e) {}
+        removeSuggestionCard();
+      });
     });
     card.querySelector(".thw-suggest-yes").addEventListener("click", function () {
       removeSuggestionCard();

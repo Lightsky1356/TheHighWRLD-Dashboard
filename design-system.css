@@ -119,6 +119,14 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
 .thw-lb-x{margin-left:auto;border:0;background:transparent;color:rgba(255,255,255,.5);cursor:pointer;font-size:13px}
 @media(max-width:767px){.thw-live-banner{top:72px;right:12px}}
 
+/* The home-screen suggestion uses the notification popup shell, with room for
+   its two actions and the full sentence. */
+#thwSuggestCard{max-width:min(430px,calc(100vw - 24px));gap:12px;top:92px;right:20px}
+#thwSuggestCard .thw-lb-text span{max-height:none;overflow:visible}
+#thwSuggestCard .thw-suggest-actions{display:flex;gap:8px;margin-top:8px}
+#thwSuggestCard .thw-lb-x{align-self:flex-start}
+@media(max-width:767px){#thwSuggestCard{top:72px;right:12px}}
+
 /* Desktop & mobile notification panel. */
 #notifAppBlocked{margin:8px 0 2px}
 .app-notif-body{margin-top:4px}
