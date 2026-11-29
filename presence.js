@@ -320,8 +320,10 @@
         : '<i class="fas fa-user" aria-hidden="true"></i>';
       return '<div class="online-now-row" role="listitem">' +
         '<span class="online-now-avatar">' + avatar + '</span>' +
-        '<span class="online-now-meta"><button type="button" class="online-now-name" data-online-profile="' + escapeHtml(m.uid || '') + '" title="View ' + escapeHtml(m.name) + '&#39;s profile">' + escapeHtml(m.name) + '</button></span>' +
-        '<span class="online-now-level">Lv ' + (m.level || 1) + '</span>' +
+        '<span class="online-now-meta"><button type="button" class="online-now-name" data-online-profile="' + escapeHtml(m.uid || '') + '" title="View ' + escapeHtml(m.name) + '&#39;s profile">' + escapeHtml(m.name) + '</button>' +
+          (m.listening && m.listening.title ? '<span class="online-now-song"><i class="fas fa-music" aria-hidden="true"></i> ' + escapeHtml(m.listening.title) + '</span>' : '') +
+        '</span>' +
+        '<span class="online-now-level">Level ' + (m.level || 1) + '</span>' +
       '</div>';
     }).join('');
   }
@@ -372,11 +374,7 @@
   });
   var closeBtn = closeEl();
   if (closeBtn) closeBtn.addEventListener('click', function () { setPopOpen(false); });
-  var lb = document.getElementById('online-now-leaderboard');
-  if (lb) lb.addEventListener('click', function () {
-    setPopOpen(false);
-    try { if (typeof window.switchAppPage === 'function') window.switchAppPage('leaderboard'); } catch (_) {}
-  });
+
 
   /* =====================================================================
      The panel is part leaderboard: a tab pair switches between who is on
@@ -391,8 +389,7 @@
       tabsEl.className = 'online-now-tabs';
       tabsEl.setAttribute('role', 'tablist');
       tabsEl.innerHTML =
-        '<button type="button" class="online-now-tab is-active" data-tab="online" role="tab" aria-selected="true">Online</button>' +
-        '<button type="button" class="online-now-tab" data-tab="board" role="tab" aria-selected="false">Leaderboard</button>';
+        '<button type="button" class="online-now-tab is-active" data-tab="online" role="tab" aria-selected="true">Online</button>';
       headEl.parentNode.insertBefore(tabsEl, listEl);
 
       var boardEl = document.createElement('div');

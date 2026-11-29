@@ -60,6 +60,7 @@ const GROUPS = [
   { name: "palette-speeds", file: "./palette-speeds.test.mjs", needsServer: false },
   { name: "site-modes", file: "./site-modes.test.mjs", needsServer: false },
   { name: "desktop-mobile-notifications", file: "./desktop-mobile-notifications.test.mjs", needsServer: false },
+  { name: "online-tracker", file: "./online-tracker.test.mjs", needsServer: false },
   { name: "social-modal", file: "./social-modal.test.mjs", needsServer: false },
   { name: "signin-window", file: "./signin-window.test.mjs", needsServer: false },
   { name: "profile-routing", file: "./profile-routing.test.mjs", needsServer: false },

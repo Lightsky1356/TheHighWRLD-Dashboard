@@ -63,7 +63,19 @@ export async function onRequestGet(context) {
         const x = await db.prepare("SELECT xp, level FROM xp WHERE user_id = ?").bind(uid).first();
         if (x) { xp = x.xp || 0; level = x.level || levelFor(xp); }
       } catch (_) { /* the xp table may not exist yet - level 1 for everyone */ }
-      members.push({ uid, handle: String(handle || name).slice(0, 64), name: String(name).slice(0, 64), avatar: String(avatar || "").slice(0, 512), level, xp });
+      /* What they are listening to right now, from the same live activity row
+         the friends panel uses. A stale or missing row means no song, never a
+         made-up one. */
+      let listening = null;
+      try {
+        const a = await db.prepare(
+          "SELECT title, artist, artwork FROM friend_activity " +
+          "WHERE uid = ? AND type = 'listening' AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')) " +
+          "ORDER BY created_at DESC LIMIT 1"
+        ).bind(uid).first();
+        if (a && a.title) listening = { title: String(a.title).slice(0, 120), artist: String(a.artist || "").slice(0, 120) };
+      } catch (_) {}
+      members.push({ uid, handle: String(handle || name).slice(0, 64), name: String(name).slice(0, 64), avatar: String(avatar || "").slice(0, 512), level, xp, listening });
     }
 
     /* Most level first, like the tracker. */

@@ -104,6 +104,10 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
 
 /* Server Rules uses the same full panel width as the Comps card, with
    readable copy instead of a narrow 11px column. */
+/* Online now: show the song each member is listening to under their name. */
+.online-now-song{display:block;margin-top:2px;font-size:10px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:180px}
+.online-now-song i{color:#c4b5fd;margin-right:3px}
+
 /* Live Discord-style banner while signed in on this tab. */
 .thw-live-banner{position:fixed;top:92px;right:20px;z-index:100010;display:none;align-items:center;gap:11px;max-width:min(380px,calc(100vw - 32px));padding:11px 13px;border:1px solid rgba(167,139,250,.35);border-radius:12px;background:rgba(16,14,28,.96);box-shadow:0 18px 50px rgba(0,0,0,.5);color:#f4f2ff;font:12px system-ui}
 .thw-live-banner.show{display:flex;animation:thwBannerIn .22s ease-out}
