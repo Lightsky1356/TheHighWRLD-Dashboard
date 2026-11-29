@@ -67,10 +67,10 @@
     var m = tag.match(ERA_RE);
     return m ? m[1].toUpperCase() : "";
   }
-  window.thwSuggestEraIntoQueue = function () {
+  window.thwSuggestEraIntoQueue = function (silent) {
     var code = eraCodeOf(currentTrackIndex);
     if (!code) {
-      if (window.showToast) window.showToast("This song has no era on record", "info", 2200);
+      if (!silent && window.showToast) window.showToast("This song has no era on record", "info", 2200);
       return 0;
     }
     var added = 0;
@@ -82,12 +82,28 @@
     }
     if (added) {
       renderQueueUI(); renderQueueDropdown(); updateQueueBadge();
-      if (window.showToast) window.showToast("Queued " + added + " " + code + " track" + (added === 1 ? "" : "s"), "success", 2200);
-    } else if (window.showToast) {
+      if (!silent && window.showToast) window.showToast("Queued " + added + " " + code + " track" + (added === 1 ? "" : "s"), "success", 2200);
+    } else if (!silent && window.showToast) {
       window.showToast("No more " + code + " tracks to add", "info", 2200);
     }
     return added;
   };
+
+  /* Automatic: whenever a song loads and nothing is queued, fill the queue from
+     that song's era. Skip shuffle, where the random order is the point. */
+  function autoSuggestEra() {
+    try { if (typeof shuffleMode !== "undefined" && shuffleMode > 0) return; } catch (e) {}
+    if (trackQueue.length) return;
+    window.thwSuggestEraIntoQueue(true);
+  }
+  var baseLoadTrack = window.loadTrack;
+  if (typeof baseLoadTrack === "function") {
+    window.loadTrack = function () {
+      var result = baseLoadTrack.apply(this, arguments);
+      setTimeout(autoSuggestEra, 0);
+      return result;
+    };
+  }
 
   /* ------------------------------------------------------------ select mode -- */
 
@@ -625,22 +641,13 @@
   var dropdownLocked = false;
 
   function toggleQueuePanel() {
-    var dd = document.getElementById("queue-dropdown");
-    if (!dd) return;
-    var opening = dd.classList.contains("hidden");
-    dd.classList.toggle("hidden");
-    var sc = document.getElementById("shortcuts-dropdown");
-    if (sc) sc.classList.add("hidden");
-    if (opening) {
-      renderQueueDropdown();
-      if (coarsePointer()) {
-        dropdownLocked = true;
-        if (typeof _lockScroll === "function") _lockScroll();
-      }
-    } else if (dropdownLocked) {
-      dropdownLocked = false;
-      if (typeof _unlockScroll === "function") _unlockScroll();
-    }
+    /* The floating dropdown is gone; the queue lives in the player's own
+       inline Up Next panel now. */
+    var panel = document.getElementById("queue-panel");
+    if (!panel) return;
+    var opening = panel.classList.contains("hidden");
+    panel.classList.toggle("hidden");
+    if (opening) renderQueueUI();
   }
 
   /* Any of these closing the dropdown has to give the scroll lock back, or the
@@ -697,8 +704,8 @@
   /* Escape and the header's close button both come through here, so the scroll
      lock can never be left held by a panel that is no longer on screen. */
   function closeQueuePanel() {
-    var dd = document.getElementById("queue-dropdown");
-    if (!dd || dd.classList.contains("hidden")) return;
+    var panel = document.getElementById("queue-panel");
+    if (!panel || panel.classList.contains("hidden")) return;
     if (typeof toggleQueuePanel === "function") toggleQueuePanel();
   }
 
