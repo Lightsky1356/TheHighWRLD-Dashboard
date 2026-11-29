@@ -126,6 +126,7 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
 .toggle-row.is-off .toggle-label,.toggle-row.is-off .toggle-sub{opacity:.55}
 .toggle-row.is-disabled .toggle-label,.toggle-row.is-disabled .toggle-sub,.toggle-row.is-disabled .switch{opacity:.35;pointer-events:none}
 .toggle-row.is-disabled{cursor:not-allowed}
+.notif-app-guest-note{margin:8px 0 0;padding:9px 11px;border:1px solid rgba(245,158,11,.25);border-radius:10px;background:rgba(245,158,11,.07);color:#e8cfa0;font-size:10.5px;line-height:1.5}
 .app-notif-test{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 4px;font-size:10.5px;color:var(--ds-muted)}
 .app-notif-test .btn{flex:0 0 auto}
 

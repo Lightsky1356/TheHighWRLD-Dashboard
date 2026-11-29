@@ -20,6 +20,10 @@
     suggestionCards: true,
   };
   var KEYS = ["show", "messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests", "songComments"];
+  /* Every per-category preference lives on the account. A guest cannot reply,
+     message, comment or vote, so none of these switches can do anything until
+     they sign in - they are shown disabled rather than pretending to work. */
+  var ACCOUNT_ONLY = ["messages", "announcements", "wantedReplies", "suggestions", "commentReplies", "mentions", "upvotes", "friendRequests", "songComments"];
   var CATEGORY_MAP = {
     messages: ["message", "reply", "dm", "chat", "direct_message"],
     announcements: ["announcement", "news"],
@@ -108,10 +112,16 @@
     if (warn) warn.hidden = !blocked();
     var test = document.getElementById("notifAppTest");
     if (test) test.disabled = !get("show");
-    var messagesRow = document.getElementById("notifApp-messagesRow");
-    if (messagesRow) messagesRow.classList.toggle("is-disabled", !signedIn());
-    var messages = document.getElementById("notifApp-messages");
-    if (messages) messages.disabled = !signedIn();
+    var guest = !signedIn();
+    ACCOUNT_ONLY.forEach(function (k) {
+      var el = document.getElementById("notifApp-" + k);
+      if (el) {
+        el.disabled = guest;
+        if (el.closest(".toggle-row")) el.closest(".toggle-row").classList.toggle("is-disabled", guest);
+      }
+    });
+    var note = document.getElementById("notifAppGuestNote");
+    if (note) note.hidden = !guest;
   }
 
   /* Guest delivery: the page itself shows the notification, so anyone can
