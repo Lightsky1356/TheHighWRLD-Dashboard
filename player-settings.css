@@ -3481,6 +3481,13 @@ body.deck-hidden{
   border-color:rgba(168,85,247,.4);
   color:#fff;
 }
+/* Each maker link gets its own accent on hover. */
+.foot-brand-socials a:nth-child(1):hover{background:rgba(34,211,238,.16);border-color:rgba(34,211,238,.5);color:#67e8f9}
+.foot-brand-socials a:nth-child(2):hover{background:rgba(236,72,153,.16);border-color:rgba(236,72,153,.5);color:#f9a8d4}
+.foot-brand-socials a:nth-child(3):hover{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.5);color:#fff}
+.foot-brand-socials a:nth-child(4):hover{background:rgba(251,146,60,.16);border-color:rgba(251,146,60,.5);color:#fdba74}
+.foot-brand-socials a:nth-child(5):hover{background:rgba(192,38,211,.18);border-color:rgba(192,38,211,.5);color:#e9d5ff}
+.foot-brand-socials a:nth-child(6):hover{background:rgba(96,165,250,.18);border-color:rgba(96,165,250,.5);color:#bfdbfe}
 .foot-brand-socials a:focus-visible{
   outline:2px solid #a855f7;
   outline-offset:2px;
@@ -3891,7 +3898,8 @@ html.foot-in-view #scrollTopBtn{
     bottom:calc(var(--mbn-h,54px) + 90px) !important;
   }
   body:has(#deck-player:not(.hidden):not(.deck-away)) #nightLightToggle{
-    bottom:calc(var(--mbn-h,54px) + 124px) !important;
+    /* Clear the deck bar with room to spare on a phone. */
+    bottom:calc(var(--mbn-h,54px) + 148px) !important;
   }
   body:has(#deck-player:not(.hidden):not(.deck-away)) #thw-social-fab{
     bottom:calc(var(--mbn-h,54px) + 168px) !important;
