@@ -409,7 +409,8 @@
       ".chip-cat-leaks{background:rgba(248,113,113,.16);color:#fca5a5;border:1px solid rgba(248,113,113,.3)}" +
       ".chip-cat-sessions{background:rgba(34,211,238,.13);color:#67e8f9;border:1px solid rgba(34,211,238,.3)}" +
       ".chip-cat-halloween{background:rgba(192,132,252,.15);color:#d8b4fe;border:1px solid rgba(192,132,252,.3)}" +
-      ".chip-era{background:rgba(255,255,255,.07);color:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.1)}" +
+      ".chip-era{background:rgba(255,255,255,.07);color:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.1);font-family:inherit;cursor:pointer}" +
+      ".chip-era:hover,.chip-era:focus-visible{background:rgba(168,85,247,.2);border-color:rgba(168,85,247,.5);color:#fff;outline:none}" +
       ".chip-snippet{background:transparent;color:#67e8f9;border:1px solid rgba(34,211,238,.4)}" +
       ".mp2-chip-actions{display:flex;align-items:center;gap:8px;margin-left:auto;flex-shrink:0}" +
       ".mp2-chipact{background:none;border:none;color:rgba(255,255,255,.72);width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;font-size:19px;cursor:pointer;border-radius:12px}" +
@@ -2079,7 +2080,7 @@
             '<p class="mp2-artist" data-mp="artist">' + esc(a) + '</p>' +
             '<div class="mp2-chiprow">' +
               '<span class="mp2-chip chip-cat-sessions" data-mp="chip-cat"></span>' +
-              '<span class="mp2-chip chip-era" data-mp="chip-era"></span>' +
+              '<button type="button" class="mp2-chip chip-era" data-mp="chip-era" aria-label="Open era page"></button>' +
               '<span class="mp2-chip chip-snippet" data-mp="chip-snippet" style="display:none">Snippet</span>' +
               '<div class="mp2-chip-actions">' +
                 '<button type="button" class="mp2-chipact" data-mp="favhero" aria-label="Favourite" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i></button>' +
@@ -2257,6 +2258,17 @@
 
       var closeBtn = target.closest ? target.closest("[data-mp-close]") : null;
       if (closeBtn) { close(); return; }
+
+      /* The era chip is a real route into that era's page. */
+      var eraChip = target.closest ? target.closest("[data-mp='chip-era']") : null;
+      if (eraChip) {
+        var eraCode = String(eraChip.textContent || "").trim() || eraCodeOf(currentTrack());
+        e.preventDefault();
+        e.stopPropagation();
+        close();
+        if (eraCode && typeof window.openEraPage === "function") window.openEraPage(eraCode);
+        return;
+      }
 
       var moreBtn = target.closest ? target.closest("[data-mp-more]") : null;
       if (moreBtn) {

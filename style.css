@@ -478,8 +478,11 @@ html[data-theme] .th-blob{transition:opacity .45s ease}
    the lifetime of the full-screen roster instead. */
 body:has(#online-now-panel.is-sheet:not([hidden])) #deck-player,
 body:has(#online-now-panel.is-sheet:not([hidden])) .deck-handle{display:none !important}
-.online-now.is-sheet{inset:0;top:0;right:0;bottom:0;left:0;width:100vw;height:100vh;height:100dvh;max-height:none;z-index:120;border-radius:0;border:0;animation:thwOnlineSheetIn .22s ease-out}
-.online-now.is-sheet .online-now-head{padding-top:calc(15px + env(safe-area-inset-top,0px))}
+/* The Online sheet: a grabber-topped sheet that fills most of the screen but
+   leaves the status bar and a strip of the page visible above it. */
+.online-now.is-sheet{inset:auto 0 0 0;top:calc(env(safe-area-inset-top,0px) + 104px);width:100vw;height:auto;max-height:calc(100dvh - env(safe-area-inset-top,0px) - 104px);z-index:120;border-radius:22px 22px 0 0;border-bottom:0;animation:thwOnlineSheetIn .22s ease-out}
+.online-now.is-sheet::before{content:"";position:absolute;top:8px;left:50%;transform:translateX(-50%);width:46px;height:5px;border-radius:999px;background:rgba(255,255,255,.32)}
+.online-now.is-sheet .online-now-head{padding-top:calc(26px + env(safe-area-inset-top,0px))}
 .online-now.is-sheet .online-now-foot{padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
 @keyframes thwOnlineSheetIn{from{transform:translateY(100%);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion:reduce){.online-now.is-sheet{animation:none}}
