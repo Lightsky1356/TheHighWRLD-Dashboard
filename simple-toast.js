@@ -45,10 +45,26 @@
    * @param {boolean}[opts.sticky]  true to stay until closed (or Escape).
    * @param {boolean}[opts.closeButton] false to omit the close button (default true).
    */
+  function isPhone() {
+    try { return !!window.matchMedia && window.matchMedia("(max-width:767px)").matches; }
+    catch (e) { return false; }
+  }
+  function signedOut() {
+    try { if (typeof window.__thwAuthSignedIn === "boolean") return !window.__thwAuthSignedIn; } catch (e) {}
+    try { return !window.localStorage.getItem("wantedAuthUser"); } catch (e) { return false; }
+  }
+  /* Messages about accounts, playlists, favourites, follows and comments are
+     the ones a guest cannot act on. Give those a direct way in. */
+  function needsSignIn(text) {
+    return /sign in|playlist|favou?rite|follow|comment|save this|create/i.test(text);
+  }
+
   function showToastSimple(message, opts) {
     opts = opts || {};
     var text = String(message == null ? "" : message);
     if (!text) return null;
+    /* Phones get their state inline in the controls - no floating toasts. */
+    if (isPhone()) return null;
 
     var duration = typeof opts.duration === "number" ? opts.duration : 3200;
     var sticky = !!opts.sticky;
@@ -86,6 +102,23 @@
       timer.className = "gtoast-timer";
       timer.setAttribute("aria-hidden", "true");
       node.appendChild(timer);
+    }
+
+    /* A guest who tried something account-only gets a real way to sign in,
+       right on the toast, instead of a message they cannot act on. */
+    if (opts.signIn !== false && needsSignIn(text) && signedOut()) {
+      var sign = document.createElement("button");
+      sign.type = "button";
+      sign.className = "gtoast-action";
+      sign.textContent = "Sign in";
+      sign.addEventListener("click", function () {
+        dismiss();
+        try {
+          if (typeof window.showAuthPage === "function") window.showAuthPage("login");
+          else if (typeof window.switchAppPage === "function") window.switchAppPage("login");
+        } catch (e) {}
+      });
+      node.insertBefore(sign, node.firstChild);
     }
 
     document.body.appendChild(node);

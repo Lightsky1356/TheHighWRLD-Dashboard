@@ -87,6 +87,25 @@
   outline-offset: 1px;
 }
 
+/* An account-only action gets a direct way to sign in on desktop toasts. */
+.gtoast-action {
+  flex: 0 0 auto;
+  pointer-events: auto;
+  padding: 7px 12px;
+  border: 1px solid rgba(56, 189, 248, .45);
+  border-radius: 8px;
+  background: rgba(56, 189, 248, .16);
+  color: #e0f2fe;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: background .15s ease, border-color .15s ease;
+}
+.gtoast-action:hover { background: rgba(56, 189, 248, .3); border-color: #38bdf8; }
+.gtoast-action:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+
 /* --- dwell indicator -----------------------------------------------------
    A hairline along the bottom that drains over the toast's lifetime, so the
    time remaining is visible rather than a surprise. --gtoast-dwell is set to
@@ -127,6 +146,12 @@
 @media (prefers-reduced-motion: reduce) {
   .gtoast { transition: opacity .01s linear; transform: translate(-50%, 0); }
   .gtoast-timer { animation: none; opacity: .2; }
+}
+
+/* Phones never get floating toasts: the inline control tells the person what
+   happened. This also catches any legacy toast that bypasses showToastSimple. */
+@media (max-width: 767px) {
+  .gtoast, .player-toast, .deck-toast, #toasts-site { display: none !important; }
 }
 
 /* --- small screens ------------------------------------------------------- */

@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v679';
+const VERSION = 'thw-v680';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -127,7 +127,7 @@ const PRECACHE = [
   './roadmap.css?v=thw-v26',
   './failed-projects.css?v=thw-v5',
   './legal-info.css?v=thw-v5',
-  './simple-toast.css?v=thw-v4',
+  './simple-toast.css?v=thw-v5',
   './ban-screen.css?v=thw-v1',
   './cover-preview.css?v=thw-v5',
 
@@ -153,7 +153,7 @@ const PRECACHE = [
   './owner-vault-sync.js?v=thw-v4',
   './owner-live.js?v=thw-v2',
   './player-performance.js?v=thw-v13',
-    './queue-ui.js?v=thw-v23',
+    './queue-ui.js?v=thw-v24',
   './vault-discography.js?v=thw-v5',
   './global-search.js?v=thw-v7',
   './about-tabs.js?v=thw-v6',
@@ -200,7 +200,7 @@ const PRECACHE = [
   './emoji-data.js?v=thw-v1',
   './social-panel.js?v=thw-v74',
   './push-client.js?v=thw-v31',
-  './simple-toast.js?v=thw-v5',
+  './simple-toast.js?v=thw-v6',
   './catalogue-watch.js?v=thw-v2',
   './scroll-lock-sync.js?v=thw-v2',
   './cover-preview.js?v=thw-v7',

@@ -61,7 +61,9 @@
      If a song carries an era in its tag, queue more songs from that same era.
      Only real catalogue tracks are used, and anything already queued or the
      song currently playing is skipped. */
-  var ERA_RE = /\((999|GB&GR|WOD|DRFL|JW3|POST|OUT|AF|ND|BDM|HIH|SoundCloud)\)/i;
+  /* Every era the vault files music under, including the older names that
+     appear alongside a song's alternate titles. */
+  var ERA_RE = /\((999|JW999|JTK|JUTE|GB&GR|WOD|DRFL|JW3|POST|OUT|AF|ND|BDM|HIH|SoundCloud)\)/i;
   function eraCodeOf(index) {
     var tag = String((trackList[index] || {}).tag || "").replace(/\[?\d+m/g, "");
     var m = tag.match(ERA_RE);
