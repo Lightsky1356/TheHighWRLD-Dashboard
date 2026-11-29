@@ -1832,6 +1832,17 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 .app-page{content-visibility:auto;contain-intrinsic-size:auto 900px}
 .app-page.active{content-visibility:visible}
 
+/* The Support tab is a link, not a page switch - give it the same footprint as
+   the other nav tabs and a small warm accent so it reads as a support action. */
+#nav-kofi-btn{
+  text-decoration:none;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  color:rgba(245,194,231,.85);
+}
+#nav-kofi-btn:hover{color:#fff;text-decoration:none}
+
 /* ===== Batch 28: the Discord button in the nav ===== */
 .nav-discord-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(88,101,242,.4);background:rgba(88,101,242,.14);color:#8b9bff;text-decoration:none;transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease}
 .nav-discord-btn:hover{background:rgba(88,101,242,.3);color:#fff;border-color:rgba(88,101,242,.7);transform:scale(1.07)}
