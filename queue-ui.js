@@ -118,19 +118,13 @@
     lastEra = code;
     if (added) { renderQueueUI(); renderQueueDropdown(); updateQueueBadge(); }
   }
+  var autoTimer = 0;
   var baseLoadTrack = window.loadTrack;
   if (typeof baseLoadTrack === "function") {
     window.loadTrack = function () {
       var result = baseLoadTrack.apply(this, arguments);
-      setTimeout(autoSuggestEra, 0);
-      return result;
-    };
-  }
-  var baseClearQueue = window.clearQueue;
-  if (typeof baseClearQueue === "function") {
-    window.clearQueue = function () {
-      var result = baseClearQueue.apply(this, arguments);
-      autoAdded = []; lastEra = "";
+      if (autoTimer) clearTimeout(autoTimer);
+      autoTimer = setTimeout(function () { autoTimer = 0; autoSuggestEra(); }, 0);
       return result;
     };
   }
@@ -439,7 +433,12 @@
       return;
     }
     var n = trackQueue.length;
+    /* Cancel any suggestion timer from a just-finished load, or it would fire
+       immediately after this and put the tracks straight back. */
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
     trackQueue = [];
+    autoAdded = [];
+    lastEra = "";
     commit();
     notify("Cleared " + n + (n === 1 ? " track" : " tracks") + " from the queue", "success");
   }

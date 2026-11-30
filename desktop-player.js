@@ -703,8 +703,12 @@
               '<div class="dpl-pl-hrow"><span class="dpl-pl-h">Your playlists</span>' +
                 '<button type="button" class="dpl-clear" data-dpl="pl-refresh" title="Refresh"><i class="fas fa-rotate-right" aria-hidden="true"></i></button></div>' +
               '<div data-dpl="pl-list"></div>' +
-              '<button type="button" class="dpl-pl-newrow" data-dpl="pl-new"><i class="fas fa-plus" aria-hidden="true"></i>New playlist<small>opens your profile</small></button>' +
-              '<p class="dpl-pl-manage"><a data-dpl="pl-manage" style="cursor:pointer">Manage your playlists in your profile</a></p>' +
+              /* Guests have no playlists to create or manage - hide both
+                 controls rather than offering a link into an empty account. */
+              (signedInDpl()
+                ? '<button type="button" class="dpl-pl-newrow" data-dpl="pl-new"><i class="fas fa-plus" aria-hidden="true"></i>New playlist<small>opens your profile</small></button>' +
+                  '<p class="dpl-pl-manage"><a data-dpl="pl-manage" style="cursor:pointer">Manage your playlists in your profile</a></p>'
+                : '') +
             '</div>' +
             '<div data-dpl="pl-detail-view" hidden>' +
               '<div class="dpl-pl-dhead">' +
