@@ -249,11 +249,7 @@ body.drp-desktop #ps-nav-drp{display:inline-flex}
    min() rather than a fixed px so it adapts to a short window instead of
    overflowing it, and overscroll-behavior:contain stops the scroll chaining out
    to the page once the list reaches its end. */
-.vault-discography-view{box-sizing:border-box;border-radius:0!important;margin:0;min-width:0;padding:24px;width:100%;max-height:min(72vh,640px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.4) transparent}
-.vault-discography-view::-webkit-scrollbar{width:8px}
-.vault-discography-view::-webkit-scrollbar-track{background:transparent}
-.vault-discography-view::-webkit-scrollbar-thumb{background:rgba(148,163,184,.34);border-radius:8px}
-.vault-discography-view::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.55)}
+.vault-discography-view{box-sizing:border-box;border-radius:0!important;margin:0;min-width:0;padding:24px;width:100%;max-height:min(72vh,640px);overflow-y:auto;overscroll-behavior:contain;}
 .vault-discography-intro{border-bottom:1px solid rgba(255,255,255,.09);margin-bottom:18px;padding:0 2px 14px}
 .vault-discography-intro span{color:#67e8f9;font:700 10px/1.2 monospace;letter-spacing:.2em}
 .vault-discography-intro h2{color:rgba(255,255,255,.94);font-size:clamp(1.2rem,2.5vw,1.65rem);margin:6px 0 3px}

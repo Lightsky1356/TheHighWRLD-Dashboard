@@ -120,11 +120,7 @@
 .thw-social-thread-placeholder .thw-social-empty-text{max-width:190px}
 /* Thin scrollbars: the default Chrome bar is wide and grey, and these lists are
    narrow, so it crowded out the content. */
-.thw-social-list,.thw-social-convos,.thw-social-rules-body{scrollbar-width:thin;scrollbar-color:rgba(148,163,184,.28) transparent}
-.thw-social-list::-webkit-scrollbar,.thw-social-convos::-webkit-scrollbar,.thw-social-rules-body::-webkit-scrollbar{width:7px;height:7px}
-.thw-social-list::-webkit-scrollbar-thumb,.thw-social-convos::-webkit-scrollbar-thumb,.thw-social-rules-body::-webkit-scrollbar-thumb{background:rgba(148,163,184,.26);border-radius:99px}
-.thw-social-list::-webkit-scrollbar-thumb:hover,.thw-social-convos::-webkit-scrollbar-thumb:hover,.thw-social-rules-body::-webkit-scrollbar-thumb:hover{background:rgba(148,163,184,.42)}
-.thw-social-list::-webkit-scrollbar-track,.thw-social-convos::-webkit-scrollbar-track,.thw-social-rules-body::-webkit-scrollbar-track{background:transparent}
+.thw-social-list,.thw-social-convos,.thw-social-rules-body{}
 .thw-social-status:empty,.thw-social-freshness:empty{display:none}
 /* House rules: a quiet link that earns attention only when asked for. */
 .thw-social-jump[hidden]{display:none}
@@ -160,7 +156,7 @@
 .thw-social-group-label{color:#718096;font:800 9px/1 system-ui;letter-spacing:.14em;text-transform:uppercase}
 .thw-social-group-name{border:1px solid rgba(148,163,184,.2);border-radius:11px;background:rgba(255,255,255,.055);color:#f8fafc;padding:10px 12px;font:500 12px system-ui;outline:none}
 .thw-social-group-name:focus{border-color:rgba(34,211,238,.56);box-shadow:0 0 0 3px rgba(34,211,238,.09)}
-.thw-social-group-people{display:flex;flex-direction:column;gap:2px;min-height:0;max-height:34vh;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.thw-social-group-people{display:flex;flex-direction:column;gap:2px;min-height:0;max-height:34vh;overflow-y:auto;overscroll-behavior:contain;}
 .thw-social-group-person{display:flex;align-items:center;gap:9px;padding:7px;border-radius:11px;cursor:pointer}
 .thw-social-group-person:hover{background:rgba(255,255,255,.05)}
 .thw-social-group-check{accent-color:#22d3ee;cursor:pointer}
@@ -241,7 +237,7 @@ html.thw-social-open #shortcuts-toast{z-index:110!important}
 .thw-social-search{padding:10px 13px}
 .thw-social-search input,.thw-social-composer textarea{width:100%;box-sizing:border-box;border:1px solid rgba(148,163,184,.2);border-radius:11px;background:rgba(255,255,255,.055);color:#f8fafc;padding:10px 12px;font:500 12px system-ui;outline:none}
 .thw-social-search input:focus,.thw-social-composer textarea:focus{border-color:rgba(34,211,238,.56);box-shadow:0 0 0 3px rgba(34,211,238,.09)}
-.thw-social-list{min-height:0;overflow:auto;padding:0 10px 14px;overscroll-behavior:contain;scrollbar-width:thin}
+.thw-social-list{min-height:0;overflow:auto;padding:0 10px 14px;overscroll-behavior:contain;}
 .thw-social-section-label{margin:8px 5px;color:#718096;font:800 9px system-ui;letter-spacing:.14em;text-transform:uppercase}
 .thw-social-row{display:flex;align-items:center;gap:9px;padding:9px 7px;border-radius:12px}
 .thw-social-row:hover,.thw-social-convo:hover{background:rgba(255,255,255,.045)}

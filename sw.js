@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v688';
+const VERSION = 'thw-v689';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -47,7 +47,7 @@ const PRECACHE = [
   './script.js?v=thw-v136',
   './palette-picker.js?v=thw-v9',
   './favorites-layout.js?v=thw-v4',
-  './desktop-mobile-notifications.js?v=thw-v8',
+  './desktop-mobile-notifications.js?v=thw-v9',
   './notification-banner.js?v=thw-v3',
   './suggestions.js?v=thw-v3',
   './submission-rules-ui.js?v=thw-v2',
@@ -73,15 +73,15 @@ const PRECACHE = [
   './tracker.js?v=thw-v4',
   './song-page.js?v=thw-v8',
   './all.min.css?v=thw-v2',
-  './account.css?v=thw-v31',
+  './account.css?v=thw-v32',
   './account-shared.css?v=thw-v6',
-  './player-settings.css?v=thw-v245',
-  './style.css?v=thw-v61',
+  './player-settings.css?v=thw-v246',
+  './style.css?v=thw-v62',
   './site-mode.css?v=thw-v10',
   './mobile.css?v=thw-v2',
   './desktop-polish.css?v=thw-v4',
   './mobile-overhaul.css?v=thw-v7',
-  './design-system.css?v=thw-v39',
+  './design-system.css?v=thw-v40',
   './tailwind.css?v=thw-v2',
   './themes.css?v=thw-v24',
   './css2.css?v=thw-v2',
@@ -136,7 +136,7 @@ const PRECACHE = [
   './user-menu.js?v=thw-v7',
   './player-settings.js?v=thw-v23',
   './profile.js?v=thw-v66',
-  './profile.css?v=thw-v32',
+  './profile.css?v=thw-v33',
   './cover-pref.js?v=thw-v15',
   './assets/settings-era/JUTE.webp',
   './assets/settings-era/AFF.webp',
@@ -198,7 +198,7 @@ const PRECACHE = [
   './partner-dialog.js?v=thw-v1',
   './grammar-check.js?v=thw-v2',
   './emoji-data.js?v=thw-v1',
-  './social-panel.js?v=thw-v74',
+  './social-panel.js?v=thw-v75',
   './push-client.js?v=thw-v31',
   './simple-toast.js?v=thw-v6',
   './catalogue-watch.js?v=thw-v2',

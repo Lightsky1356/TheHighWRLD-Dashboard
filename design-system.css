@@ -158,8 +158,6 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
    neighbouring cards so the panel keeps its own height and the bar fits. */
 #features-section .lobby-panel-rules{display:flex;flex-direction:column}
 #features-section .lobby-panel-rules > div.flex-grow{max-height:460px !important;padding-right:6px !important;flex:1 1 auto;overflow-y:auto}
-#features-section .lobby-panel-rules > div.flex-grow::-webkit-scrollbar{width:6px}
-#features-section .lobby-panel-rules > div.flex-grow::-webkit-scrollbar-thumb{border-radius:6px;background:rgba(52,211,153,.4)}
 #features-section .lobby-panel-rules p{font-size:12px !important;line-height:1.6 !important}
 #features-section .lobby-panel-rules b,
 #features-section .lobby-panel-rules strong{color:#c4b5fd}

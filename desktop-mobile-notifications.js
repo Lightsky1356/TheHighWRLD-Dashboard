@@ -161,12 +161,16 @@
     })
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: "http_" + r.status }; }); })
       .then(function (d) {
-        if (d && d.ok && d.sent) return "Test push sent to this device.";
-        if (d && d.ok && d.guest) {
-          showLocal(d);
-          return "Test notification sent to this browser — no sign-in needed.";
-        }
         if (d && d.skipped) return "Just tested — give it a moment.";
+        if (d && d.ok && d.sent) return "Test push sent to this device.";
+        /* Signed in with no subscription, or signed out: the page shows exactly
+           one local notification so the button always does something visible. */
+        if (d && d.ok) {
+          showLocal(d);
+          return d.guest
+            ? "Test notification sent to this browser — no sign-in needed."
+            : "Test notification sent to this browser.";
+        }
         return "Test push could not be sent" + (d && d.error ? ": " + d.error : "") + ".";
       })
       .catch(function (e) { return "Test push failed: " + (e && e.message ? e.message : "network error"); })

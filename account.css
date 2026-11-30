@@ -1116,9 +1116,6 @@
 #owner-panel .owner-day-older .owner-day-num{color:rgba(255,255,255,.55)}
 #owner-panel .owner-login-row input:focus{border-color:rgba(251,191,36,.6);box-shadow:0 0 0 3px rgba(251,191,36,.14)}
 #owner-panel .owner-login-row button{box-shadow:0 6px 20px rgba(245,158,11,.3)}
-#owner-panel::-webkit-scrollbar{width:10px}
-#owner-panel::-webkit-scrollbar-thumb{background:rgba(251,191,36,.25);border-radius:99px;border:2px solid transparent;background-clip:content-box}
-#owner-panel::-webkit-scrollbar-track{background:transparent}
 body:has(#owner-backdrop.show)>*:not(#mini-player):not(#mini-shortcuts):not(#owner-panel):not(#owner-backdrop):not(#toasts):not(#gate-modal-overlay):not(script):not(style):not(link):not(meta):not(audio):not(noscript):not(template){filter:blur(8px) brightness(.62)}
 #owner-panel.owner-active .owner-stat:nth-child(4){border-color:rgba(34,211,238,.3)}
 #owner-panel.owner-active .owner-stat:nth-child(4) .owner-stat-num{background:linear-gradient(135deg,#a5f3fc,#22d3ee);-webkit-background-clip:text;background-clip:text}

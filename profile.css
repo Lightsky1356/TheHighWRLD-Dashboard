@@ -171,8 +171,6 @@ a.pv2-song:hover{background:rgba(255,255,255,.06);border-color:var(--pv-border-s
 
 /* ---------- recently played ---------- */
 .pv2-recent{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
-.pv2-recent::-webkit-scrollbar{height:6px}
-.pv2-recent::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:99px}
 .pv2-recent-item{flex:0 0 118px;scroll-snap-align:start;text-align:center;color:var(--pv-text);text-decoration:none}
 .pv2-recent-art{width:118px;height:118px;border-radius:14px;object-fit:cover;border:1px solid var(--pv-border-soft);background:#0f0f1e}
 .pv2-recent-t{margin-top:7px;font-size:11px;font-weight:700;line-height:1.3;color:rgba(244,242,255,.8);height:2.6em;overflow:hidden}
@@ -242,7 +240,7 @@ a.pv2-song:hover{background:rgba(255,255,255,.06);border-color:var(--pv-border-s
 .editpf-public-note{margin:0;border-top:1px solid rgba(255,255,255,.09);padding:11px 14px;font-size:10px;line-height:1.5;color:rgba(255,255,255,.55)}
 
 /* ---------- right form (borderless, like the reference) ---------- */
-.editpf-form{overflow-y:auto;min-height:0;padding:2px 2px 8px 0;display:flex;flex-direction:column;gap:16px;scrollbar-width:thin}
+.editpf-form{overflow-y:auto;min-height:0;padding:2px 2px 8px 0;display:flex;flex-direction:column;gap:16px;}
 .editpf-field{display:flex;flex-direction:column;gap:7px}
 .editpf-field-flat{gap:7px}
 .editpf-label{font-size:11px;font-weight:600;color:#e8e8ec;letter-spacing:0;text-transform:none}
@@ -383,7 +381,7 @@ a.pv2-song:hover{background:rgba(255,255,255,.06);border-color:var(--pv-border-s
 .rank-title{font-size:14px;font-weight:700;color:#fff}
 .rank-close{width:32px;height:32px;border-radius:9px;border:1px solid rgba(96,165,250,.55);background:rgba(59,130,246,.14);color:#93c5fd;font-size:14px;cursor:pointer;transition:background .15s,color .15s}
 .rank-close:hover{background:rgba(59,130,246,.24);color:#bfdbfe}
-.rank-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 18px 18px;scrollbar-width:thin}
+.rank-scroll{flex:1 1 auto;min-height:0;overflow-y:auto;padding:2px 18px 18px;}
 
 /* progress block */
 .rank-progress{flex:0 0 auto;border-bottom:1px solid rgba(255,255,255,.07);padding-bottom:13px;margin-bottom:13px}
