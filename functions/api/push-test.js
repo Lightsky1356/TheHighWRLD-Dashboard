@@ -66,7 +66,7 @@ export async function onRequest(context) {
       ok: true,
       sent: 0,
       guest: true,
-      title: "TheHighWRLD",
+      title: "TheHighWRLD Dashboard",
       body: "Test notification. If you can read this, notifications are working.",
       url: TEST_URL,
     });
@@ -88,7 +88,7 @@ export async function onRequest(context) {
   LAST_SENT.set(me.uid, now);
 
   const result = await sendPushToUser(context.env, db, me.uid, {
-    title: "TheHighWRLD",
+    title: "TheHighWRLD Dashboard",
     body: "Test notification. If you can read this, push is working.",
     tag: "thw-test",
     type: "test",
