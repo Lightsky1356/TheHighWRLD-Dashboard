@@ -4902,3 +4902,20 @@ body:has(#editProfileModal.open) #deck-handle{display:none!important}
 .thw-sheet-item:focus-visible>i{color:#c4b5fd}
 .thw-sheet-item:hover .thw-sheet-item-s,
 .thw-sheet-item:focus-visible .thw-sheet-item-s{color:rgba(255,255,255,.6)}
+
+/* ---- footer spacing on phones ----
+   The old deck rule added ~120px of body padding even when the deck was put
+   away, leaving a visible empty band under the footer. Only reserve that room
+   while the deck is actually on screen. */
+@media (max-width:767px){
+  body:not(.deck-hidden):has(#deck-player:not(.hidden):not(.deck-away)){
+    padding-bottom:calc(var(--mbn-h,54px) + 64px) !important;
+  }
+  body.deck-hidden{padding-bottom:calc(var(--mbn-h,54px) + 12px) !important}
+  /* At the footer the Top button sat on top of the language picker and date.
+     Lift it clear of that bar instead. */
+  html.foot-in-view #scrollTopBtn{
+    bottom:calc(var(--mbn-h,55px) + 128px) !important;
+    right:14px !important;
+  }
+}
