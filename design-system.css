@@ -183,9 +183,12 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
   color:#fff !important;
   filter:drop-shadow(0 0 5px var(--thw-cover-c1,#a78bfa));
 }
-#deck-play,#dplayer-ov [data-dpl="play"]{
+/* The desktop player's big play button stays flat - its white disc already
+   marks it clearly, and the coloured halo made the controls look lit up. */
+#deck-play{
   box-shadow:0 0 18px var(--thw-cover-c1,#a78bfa) !important;
 }
+#dplayer-ov [data-dpl="play"]{box-shadow:none !important}
 /* OFF: dim, no glow, flat button. ON: white icon with the cover-coloured glow
    and a tinted button so the state is unmistakable at a glance. */
 #deck-shuffle-btn i.text-white\/40,
