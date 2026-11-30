@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, globalShortcut, Tray, Notification } = require("electron");
+const { app, BrowserWindow, Menu, shell, ipcMain, globalShortcut, Tray, Notification, screen } = require("electron");
 const path = require("path");
 
 /* ------------------------------------------------------------------ CONFIG
@@ -381,8 +381,25 @@ function injectTitlebar() {
   mainWindow.webContents.executeJavaScript(code).catch(function () {});
 }
 
+/* Open centred on the primary display's work area. On a laptop with one
+   monitor this is the only screen there is, so the window can never appear off
+   to the side or behind a phantom display. */
+function primaryPosition(width, height) {
+  try {
+    const area = screen.getPrimaryDisplay().workArea;
+    return {
+      x: Math.round(area.x + (area.width - width) / 2),
+      y: Math.round(area.y + (area.height - height) / 2),
+    };
+  } catch (e) {
+    return {};
+  }
+}
+
 function createWindow() {
+  const pos = primaryPosition(1280, 820);
   mainWindow = new BrowserWindow({
+    ...pos,
     width: 1280,
     height: 820,
     minWidth: 960,
@@ -408,17 +425,44 @@ function createWindow() {
   mainWindow.setMinimizable(true);
   mainWindow.setMaximizable(true);
 
+  /* The dashboard has a lot of decorative motion. The desktop app is a music
+     player, not a screensaver: honour reduced motion so the animations stop and
+     the window stays responsive. */
+  try {
+    mainWindow.webContents.emulateMediaFeatures([
+      { name: "prefers-reduced-motion", value: "reduce" },
+    ]);
+  } catch (e) { /* older Electron: the page still respects the OS setting */ }
+
+  let loaded = false;
+  /* A slow first load used to leave show:false forever - no window at all.
+     Show it shortly after launch even if the remote page has not settled. */
+  let shown = false;
+  function showOnce() {
+    if (shown || !mainWindow || mainWindow.isDestroyed()) return;
+    shown = true;
+    mainWindow.show();
+  }
+
   /* the page may ask about the presence before it has finished booting */
   mainWindow.webContents.on("did-finish-load", function () {
+    loaded = true;
+    clearTimeout(loadFallback);
     try {
       mainWindow.webContents.send("highwrld:status", status());
     } catch (e) { /* nothing listening yet */ }
     injectTitlebar();
   });
 
-  mainWindow.once("ready-to-show", function () {
-    mainWindow.show();
-  });
+  mainWindow.once("ready-to-show", showOnce);
+  setTimeout(showOnce, 2500);
+
+  /* If the site never answers, fall back to the bundled offline page instead
+     of sitting on a blank window. */
+  const loadFallback = setTimeout(function () {
+    if (loaded || !mainWindow || mainWindow.isDestroyed()) return;
+    mainWindow.loadFile(path.join(__dirname, "offline.html"));
+  }, 20000);
 
   /* A window hidden in the tray must not keep painting gradients and blob
      positions - that was the bulk of the CPU/memory load while "closed". */

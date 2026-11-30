@@ -96,7 +96,13 @@
      first; anything the listener queued themselves is left alone. */
   var autoAdded = [];
   var lastEra = "";
+  function autoEraEnabled() {
+    try {
+      return !window.wrldPlayerSettings || window.wrldPlayerSettings.get("autoQueueEra") !== false;
+    } catch (e) { return true; }
+  }
   function autoSuggestEra() {
+    if (!autoEraEnabled()) return;
     var code = eraCodeOf(currentTrackIndex);
     if (!code) { autoAdded = []; lastEra = ""; return; }
     if (code === lastEra) {
@@ -118,6 +124,21 @@
     lastEra = code;
     if (added) { renderQueueUI(); renderQueueDropdown(); updateQueueBadge(); }
   }
+  /* The Settings switch calls this: turning the feature off clears the
+     suggestions it had already added; turning it on fills them again. */
+  window.thwRefreshAutoEra = function () {
+    if (autoTimer) { clearTimeout(autoTimer); autoTimer = 0; }
+    if (!autoEraEnabled()) {
+      if (autoAdded.length) {
+        trackQueue = trackQueue.filter(function (i) { return autoAdded.indexOf(i) === -1; });
+        autoAdded = [];
+        commit();
+      }
+      lastEra = "";
+      return;
+    }
+    autoSuggestEra();
+  };
   var autoTimer = 0;
   var baseLoadTrack = window.loadTrack;
   if (typeof baseLoadTrack === "function") {

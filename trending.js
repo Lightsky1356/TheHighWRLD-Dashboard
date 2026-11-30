@@ -69,7 +69,12 @@ function _smallCoverTrending(src) {
       ".trending-range{margin-left:auto;font-size:10px;color:rgba(255,255,255,.4);font-family:monospace}" +
       ".trending-shuffle{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.1);color:#fbbf24;border-radius:9999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease}" +
       ".trending-shuffle:hover{background:rgba(251,191,36,.22);color:#fff}" +
+      ".trending-scroller{position:relative}" +
       ".trending-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}" +
+      ".trending-arrow{position:absolute;top:calc(50% - 3px);transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(12,10,22,.9);color:rgba(255,255,255,.85);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5)}" +
+      ".trending-scroller:hover .trending-arrow,.trending-arrow:focus-visible{display:flex}" +
+      ".trending-arrow:hover{color:#fff;border-color:rgba(251,191,36,.5);background:rgba(60,40,10,.9)}" +
+      ".trending-prev{left:-8px}.trending-next{right:-8px}" +
       ".trending-card{position:relative;flex:0 0 auto;width:152px;text-align:left;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-radius:14px;padding:0;cursor:pointer;color:#fff;overflow:hidden;scroll-snap-align:start;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}" +
       ".trending-card:hover{transform:translateY(-3px);border-color:rgba(251,191,36,.5);box-shadow:0 10px 28px rgba(0,0,0,.45)}" +
       ".trending-cover{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#1c1530;overflow:hidden}" +
@@ -141,7 +146,12 @@ function _smallCoverTrending(src) {
     sec = document.createElement("section");
     sec.id = "trending-sec";
     sec.className = "trending-sec";
-    sec.innerHTML = headHTML(7, 0) + '<div class="trending-row" id="trending-row">' + skelHTML() + '</div>';
+    sec.innerHTML = headHTML(7, 0) +
+      '<div class="trending-scroller">' +
+        '<button type="button" class="trending-arrow trending-prev" aria-label="Scroll trending tracks left"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>' +
+        '<div class="trending-row" id="trending-row">' + skelHTML() + '</div>' +
+        '<button type="button" class="trending-arrow trending-next" aria-label="Scroll trending tracks right"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>' +
+      '</div>';
     /* Dock under the WRLD Player playlist; fall back to the Lobby. */
     var plist = document.getElementById("playlist-panel");
     if (plist && plist.parentNode) {
@@ -160,6 +170,16 @@ function _smallCoverTrending(src) {
       }
     }
     sec.addEventListener("click", function (e) {
+      var prev = e.target.closest ? e.target.closest(".trending-prev") : null;
+      var next = e.target.closest ? e.target.closest(".trending-next") : null;
+      if (prev || next) {
+        var strip = sec.querySelector("#trending-row");
+        if (strip) {
+          try { strip.scrollBy({ left: (prev ? -1 : 1) * (strip.clientWidth || 320), behavior: "smooth" }); }
+          catch (err) { strip.scrollLeft += (prev ? -1 : 1) * 320; }
+        }
+        return;
+      }
       var sh = e.target.closest("#trending-shuffle");
       if (sh) {
         try { if (window.spinTrack) window.spinTrack(); } catch (err) {}

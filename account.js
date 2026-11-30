@@ -4351,6 +4351,15 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
         try { window.wrldPlayerSettings && window.wrldPlayerSettings.set("autoplaySimilar", this.checked); } catch (e) {}
       });
     }
+    /* Auto era suggestions in Up Next. Off means the queue is left alone. */
+    var pbAutoEra = document.getElementById("pbAutoQueueEraToggle");
+    if (pbAutoEra) {
+      try { pbAutoEra.checked = !!(window.wrldPlayerSettings && window.wrldPlayerSettings.get("autoQueueEra") !== false); } catch (e) {}
+      pbAutoEra.addEventListener("change", function () {
+        try { window.wrldPlayerSettings && window.wrldPlayerSettings.set("autoQueueEra", this.checked); } catch (e) {}
+        try { if (window.thwRefreshAutoEra) window.thwRefreshAutoEra(); } catch (e) {}
+      });
+    }
     /* Resume where you left off — the player-settings.js module owns the
        save/restore; here it is just the switch. */
     var pbResume = document.getElementById("pbResumeToggle");

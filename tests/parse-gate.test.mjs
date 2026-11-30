@@ -206,7 +206,10 @@ if (!curAbout || (baseline.ok && !baseAbout)) {
     ['releases/download/v1\\.0\\.6', 0],
     ['releases/download/v1\\.0\\.7', 0],
     ['releases/download/v1\\.0\\.8', 0],
-    ['releases/download/v1\\.0\\.9', 1],
+    ['releases/download/v1\\.0\\.9', 0],
+    /* v1.1.0 replaced the versioned Windows installer name with the plain
+       TheHighWRLD.Dashboard-Setup.exe asset. */
+    ['releases/download/v1\\.1\\.0', 1],
     ['class="abp-card-top abp-link"', 0],
   ];
   let contentOk = true;

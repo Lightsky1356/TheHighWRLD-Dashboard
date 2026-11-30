@@ -8,6 +8,9 @@
        touched shuffle expects the next song to be the next song, not a
        random same-era pick. It can still be turned on in Player Settings. */
     autoplaySimilar: false,
+    /* Auto era suggestions in Up Next. On by default: playing a song fills
+       the queue with real tracks from the same era. */
+    autoQueueEra: true,
     /* When you press play: whether picking a new song clears the queue.
        Off (Keep queue) is the site's historic behaviour. */
     replaceQueue: false,

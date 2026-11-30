@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v686';
+const VERSION = 'thw-v688';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -39,7 +39,7 @@ const PRECACHE = [
   './tracks.js?v=thw-v21',
   './browser-id3-writer.js?v=thw-v3',
   './bootstrap-client.js?v=thw-v3',
-  './account.js?v=thw-v123',
+  './account.js?v=thw-v124',
   './stats-page.js?v=thw-v1',
   './effects.js?v=thw-v2',
   './theme-drift.js?v=thw-v17',
@@ -81,7 +81,7 @@ const PRECACHE = [
   './mobile.css?v=thw-v2',
   './desktop-polish.css?v=thw-v4',
   './mobile-overhaul.css?v=thw-v7',
-  './design-system.css?v=thw-v37',
+  './design-system.css?v=thw-v39',
   './tailwind.css?v=thw-v2',
   './themes.css?v=thw-v24',
   './css2.css?v=thw-v2',
@@ -134,7 +134,7 @@ const PRECACHE = [
   /* --- page scripts --- */
   './user-relations.js?v=thw-v3',
   './user-menu.js?v=thw-v7',
-  './player-settings.js?v=thw-v22',
+  './player-settings.js?v=thw-v23',
   './profile.js?v=thw-v66',
   './profile.css?v=thw-v32',
   './cover-pref.js?v=thw-v15',
@@ -153,11 +153,11 @@ const PRECACHE = [
   './owner-vault-sync.js?v=thw-v4',
   './owner-live.js?v=thw-v2',
   './player-performance.js?v=thw-v13',
-    './queue-ui.js?v=thw-v26',
+    './queue-ui.js?v=thw-v27',
   './vault-discography.js?v=thw-v5',
   './global-search.js?v=thw-v7',
   './about-tabs.js?v=thw-v6',
-  './trending.js?v=thw-v8',
+  './trending.js?v=thw-v9',
   './owner-search.js?v=thw-v3',
   './owner-announce.js?v=thw-v3',
   './bans.js?v=thw-v3',

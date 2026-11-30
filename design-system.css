@@ -77,16 +77,10 @@ input[type="text"]:focus,input[type="search"]:focus,textarea:focus,select:focus{
   color:var(--ds-muted);
 }
 
-/* ---- thin, themed scrollbars ---- */
-*::-webkit-scrollbar{width:8px;height:8px}
-*::-webkit-scrollbar-track{background:transparent}
-*::-webkit-scrollbar-thumb{
-  background:rgba(167,139,250,.24);
-  border-radius:99px;
-  border:2px solid transparent;
-  background-clip:padding-box;
-}
-*::-webkit-scrollbar-thumb:hover{background:rgba(167,139,250,.42);background-clip:padding-box}
+/* ---- native browser scrollbars ----
+   The themed thin scrollbars are gone: the site uses the browser's own
+   scrollbar everywhere, including the desktop app. */
+*,*::before,*::after{scrollbar-width:auto !important;scrollbar-color:auto !important}
 
 /* ---- reduced motion is respected everywhere ---- */
 @media (prefers-reduced-motion:reduce){
