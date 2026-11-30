@@ -91,18 +91,46 @@
     return added;
   };
 
-  /* Automatic: whenever a song loads and nothing is queued, fill the queue from
-     that song's era. Skip shuffle, where the random order is the point. */
+  /* Automatic: Up Next follows the era of whatever is playing now - including
+     when shuffle jumps to another era. Old auto-added suggestions are removed
+     first; anything the listener queued themselves is left alone. */
+  var autoAdded = [];
+  var lastEra = "";
   function autoSuggestEra() {
-    try { if (typeof shuffleMode !== "undefined" && shuffleMode > 0) return; } catch (e) {}
-    if (trackQueue.length) return;
-    window.thwSuggestEraIntoQueue(true);
+    var code = eraCodeOf(currentTrackIndex);
+    if (!code) { autoAdded = []; lastEra = ""; return; }
+    if (code === lastEra) {
+      autoAdded = autoAdded.filter(function (i) { return trackQueue.indexOf(i) !== -1; });
+      if (autoAdded.length) return;
+    }
+    if (autoAdded.length) {
+      trackQueue = trackQueue.filter(function (i) { return autoAdded.indexOf(i) === -1; });
+      autoAdded = [];
+    }
+    var added = 0;
+    for (var i = 0; i < trackList.length && added < 12; i++) {
+      if (i === currentTrackIndex || trackQueue.indexOf(i) !== -1) continue;
+      if (eraCodeOf(i) !== code) continue;
+      trackQueue.push(i);
+      autoAdded.push(i);
+      added++;
+    }
+    lastEra = code;
+    if (added) { renderQueueUI(); renderQueueDropdown(); updateQueueBadge(); }
   }
   var baseLoadTrack = window.loadTrack;
   if (typeof baseLoadTrack === "function") {
     window.loadTrack = function () {
       var result = baseLoadTrack.apply(this, arguments);
       setTimeout(autoSuggestEra, 0);
+      return result;
+    };
+  }
+  var baseClearQueue = window.clearQueue;
+  if (typeof baseClearQueue === "function") {
+    window.clearQueue = function () {
+      var result = baseClearQueue.apply(this, arguments);
+      autoAdded = []; lastEra = "";
       return result;
     };
   }
