@@ -4918,14 +4918,4 @@ body:has(#editProfileModal.open) #deck-handle{display:none!important}
     bottom:calc(var(--mbn-h,55px) + 128px) !important;
     right:14px !important;
   }
-  /* A later phone rule forced two columns with very uneven link counts.
-     Give the social icons room to breathe and separate the Legal button. */
-  .foot-brand-socials{gap:10px;margin:2px 0 4px}
-  .foot-brand-socials a{width:34px;height:34px;font-size:13px}
-  .foot-legal-btn{margin-top:8px}
-}
-/* One column on phones: the four groups have very different lengths, so a
-   two-column grid left half the screen empty beside the short groups. */
-@media (max-width:520px){
-  .foot-cols{grid-template-columns:minmax(0,1fr);gap:18px}
 }
