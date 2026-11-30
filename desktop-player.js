@@ -661,6 +661,7 @@
             '<button type="button" class="dpl-tab" data-dpl="tab-queue">Up next<small data-dpl="upnext-count"></small></button>' +
             '<button type="button" class="dpl-tab is-active" data-dpl="tab-comments">Comments<small data-dpl="comments-count"></small></button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-credits">Credits</button>' +
+            '<button type="button" class="dpl-tab" data-dpl="tab-lyrics">Lyrics</button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-playlists">Playlists<small data-dpl="playlists-count"></small></button>' +
           '</nav>' +
           '<div class="dpl-tabpane" data-dpl="pane-queue" hidden>' +
@@ -698,6 +699,7 @@
           '<div class="dpl-tabpane" data-dpl="pane-credits" hidden>' +
             '<div class="dpl-credits" data-dpl="credits-grid"></div>' +
           '</div>' +
+          '<div class="dpl-tabpane" data-dpl="pane-lyrics" hidden></div>' +
           '<div class="dpl-tabpane" data-dpl="pane-playlists" hidden>' +
             '<div data-dpl="pl-list-view">' +
               '<div class="dpl-pl-hrow"><span class="dpl-pl-h">Your playlists</span>' +
@@ -770,7 +772,7 @@
         if (a === "repeat") { if (typeof setRepeat === "function") { try { var m = (typeof repeatMode !== "undefined" ? repeatMode : 0); setRepeat(m + 1); } catch (e) { setRepeat(1); } } return; }
         if (a === "mute") { if (typeof toggleMute === "function") toggleMute(); else { var vb = document.getElementById("volume-btn"); if (vb) vb.click(); } return; }
         if (a === "clear-queue") { try { if (typeof clearQueue === "function") window.clearQueue(); } catch (e) {} return; }
-        if (a === "tab-queue" || a === "tab-comments" || a === "tab-credits" || a === "tab-playlists") { switchTab(ov, a.slice(4)); return; }
+        if (a === "tab-queue" || a === "tab-comments" || a === "tab-credits" || a === "tab-lyrics" || a === "tab-playlists") { switchTab(ov, a.slice(4)); return; }
         if (a === "collapse") { setCollapsed(ov, !ov.classList.contains("is-collapsed")); return; }
         if (a === "reveal") { setCollapsed(ov, false); return; }
         if (a === "search-clear") { dplClearSearch(ov); return; }
@@ -916,6 +918,10 @@
     if (name === "credits") renderCredits(ov);
     if (name === "queue") refreshQueue(ov);
     if (name === "playlists") loadPlaylists(ov);
+    if (name === "lyrics") {
+      var pane = q(ov, "[data-dpl='pane-lyrics']");
+      if (pane && window.THWLyrics) window.THWLyrics.mount(pane);
+    }
   }
 
   /* ------------------------------------------------------------------ */

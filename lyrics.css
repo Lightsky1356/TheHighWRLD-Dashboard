@@ -1,0 +1,56 @@
+/* Synced lyrics read from the playing file's own ID3 tag. */
+.thw-lyrics{
+  width:100%;
+  box-sizing:border-box;
+  color:rgba(255,255,255,.9);
+  font-family:inherit;
+}
+.thw-lyrics-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,.45);
+}
+.thw-lyrics-head i{color:#67e8f9;margin-right:5px}
+.thw-lyrics-src{font-size:9px;font-weight:600;letter-spacing:.04em;text-transform:none;color:rgba(103,232,249,.7)}
+.thw-lyrics-list{
+  max-height:260px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  padding:4px 2px;
+}
+.thw-lyrics-line{
+  margin:0;
+  padding:5px 8px;
+  border-radius:8px;
+  font-size:13px;
+  line-height:1.45;
+  color:rgba(255,255,255,.5);
+  transition:color .18s ease,background .18s ease;
+}
+.thw-lyrics-line.is-current{
+  color:#fff;
+  background:rgba(34,211,238,.12);
+  font-weight:700;
+}
+.thw-lyrics-note{
+  margin:0;
+  padding:12px 6px;
+  font-size:11.5px;
+  line-height:1.6;
+  color:rgba(255,255,255,.45);
+}
+/* Full-sheet players get a taller scroll area. */
+#dplayer-ov .thw-lyrics-list,#mplayer-ov .thw-lyrics-list{max-height:none;flex:1;min-height:0}
+#dplayer-ov .thw-lyrics-line,#mplayer-ov .thw-lyrics-line{font-size:14px;padding:7px 10px}
+/* The mobile sheet's lyrics view fills the panel under the transport. */
+.mp2-lyrics{align-items:stretch !important;justify-content:stretch !important;padding:6px 2px 0}
+.mp2-lyrics > div{flex:1;min-height:0;display:flex}
+.mp2-lyrics .thw-lyrics{display:flex;flex-direction:column;flex:1;min-height:0}
+.mp2-lyrics .thw-lyrics-list{flex:1;max-height:none;min-height:0}

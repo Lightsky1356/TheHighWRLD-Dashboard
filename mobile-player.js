@@ -1663,12 +1663,17 @@
     qa(ov, ".mp2-vbtn").forEach(function (b) {
       var mp = b.getAttribute("data-mp");
       var on = (mp === "view-comments" && name === "comments") ||
+               (mp === "view-lyrics" && name === "lyrics") ||
                (mp === "view-playlists" && name === "playlists") ||
                (mp === "view-queue" && name === "queue");
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
     if (name === "comments") { paintComposeState(ov); loadComments(ov); }
+    else if (name === "lyrics") {
+      var host = q(ov, "[data-mp='lyrics-host']");
+      if (host && window.THWLyrics) window.THWLyrics.mount(host);
+    }
     else if (name === "queue") { paintQueuePage(ov, true); syncQueueSelection(ov); }
     else if (name === "playlists") {
       syncPickBar(ov);
@@ -2141,6 +2146,11 @@
           '<div class="mp2-comments" data-mp="comments"></div>' +
         '</section>' +
 
+        /* Time-synced lyrics come from the audio file itself. */
+        '<section class="mp2-view mp2-lyrics" data-view="lyrics">' +
+          '<div data-mp="lyrics-host"></div>' +
+        '</section>' +
+
         /* Playlists live INSIDE the sheet, alongside Queue - not as a second
            full-screen page that hides the player. */
         '<section class="mp2-view" data-view="playlists">' +
@@ -2216,6 +2226,7 @@
 
       '<nav class="mp2-bottom">' +
         '<button type="button" class="mp2-vbtn" data-mp="view-comments" aria-label="Comments" aria-pressed="false"><i class="far fa-comment" aria-hidden="true"></i></button>' +
+        '<button type="button" class="mp2-vbtn" data-mp="view-lyrics" aria-label="Lyrics" aria-pressed="false"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
         '<button type="button" class="mp2-vbtn" data-mp="view-playlists" aria-label="Playlists" aria-pressed="false"><i class="fas fa-compact-disc" aria-hidden="true"></i></button>' +
         '<button type="button" class="mp2-vbtn" data-mp="view-queue" aria-label="Queue" aria-pressed="false"><i class="fas fa-bars-staggered" aria-hidden="true"></i></button>' +
       '</nav>' +
@@ -2443,6 +2454,8 @@
           if (window.openSongPage) { window.openSongPage(tt3); close(); }
         } else if (action === "view-comments") {
           toggleView(ov, "comments");
+        } else if (action === "view-lyrics") {
+          toggleView(ov, "lyrics");
         } else if (action === "view-queue") {
           toggleView(ov, "queue");
         } else if (action === "view-playlists") {
