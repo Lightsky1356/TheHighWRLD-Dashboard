@@ -3885,7 +3885,7 @@ window.profileSectionShown = function () {
        notification banner, rather than a card sitting in the page footer. */
     card.className = "thw-live-banner show";
     card.innerHTML =
-      '<span class="thw-lb-ico"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i></span>' +
+      '<span class="thw-lb-pfp"><i class="fas fa-lightbulb" aria-hidden="true"></i></span>' +
       '<span class="thw-lb-text"><b>' + esc("Put TheHighWRLD Dashboard on your home screen") + '</b>' +
       '<span>' + esc("TheHighWRLD Dashboard opens up as an app, with no address bar getting in the way.") + '</span>' +
       '<span class="thw-suggest-actions">' +
