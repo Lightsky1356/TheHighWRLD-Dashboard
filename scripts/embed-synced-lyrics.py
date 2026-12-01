@@ -52,16 +52,11 @@ def transcribe(model, audio, language):
 def align(model, audio, lyrics, language):
     result = model.align(audio, lyrics, language=language, verbose=False)
     rows = []
+    # One row per lyric line, not per word: the forced aligner already knows
+    # where each line of the reference text begins.
     for seg in result.segments:
         text = seg.text.strip()
-        if not text:
-            continue
-        words = getattr(seg, "words", None)
-        if words:
-            for w in words:
-                if w.word.strip():
-                    rows.append((int(w.start * 1000), w.word.strip()))
-        else:
+        if text:
             rows.append((int(seg.start * 1000), text))
     return rows
 
@@ -127,8 +122,7 @@ def main():
         shutil.copy2(source, out)
         source = out
 
-    with open(os.path.splitext(source)[0] + ".lrc", "w", encoding="utf-8") as f:
-        f.write(lrc)
+    # No .lrc file: the words live inside the MP3 only.
     embed(source, rows, lrc)
 
 
