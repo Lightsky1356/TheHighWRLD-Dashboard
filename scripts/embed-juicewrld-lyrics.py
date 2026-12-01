@@ -126,7 +126,8 @@ def process(title, url, index, token, tmpdir):
     tags = ID3(local)
     tags.delall("SYLT")
     tags.delall("USLT")
-    tags.add(SYLT(encoding=3, lang="eng", format=2, type=0, desc="", text=rows))
+    # ID3 timestamp format 1 means milliseconds (2 means seconds).
+    tags.add(SYLT(encoding=3, lang="eng", format=1, type=0, desc="", text=rows))
     tags.add(USLT(encoding=3, lang="eng", desc="", text=lrc_text(rows)))
     tags.save(local)
 

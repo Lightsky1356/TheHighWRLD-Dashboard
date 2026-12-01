@@ -65,7 +65,8 @@ def embed(audio, rows, lrc):
     tags = ID3(audio)
     tags.delall("SYLT")
     tags.delall("USLT")
-    tags.add(SYLT(encoding=3, lang="eng", format=2, type=0, desc="",
+    # ID3 timestamp format 1 means milliseconds (2 means seconds).
+    tags.add(SYLT(encoding=3, lang="eng", format=1, type=0, desc="",
                   text=[(text, t) for t, text in rows]))
     tags.add(USLT(encoding=3, lang="eng", desc="", text=lrc))
     tags.save(audio)
