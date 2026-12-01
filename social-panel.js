@@ -2913,8 +2913,13 @@
       jump.dataset.action = "jump-latest";
       jump.hidden = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
       body.appendChild(jump);
+      var jumpFrame = 0;
       body.addEventListener("scroll", function () {
-        jump.hidden = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
+        if (jumpFrame) return;
+        jumpFrame = requestAnimationFrame(function () {
+          jumpFrame = 0;
+          jump.hidden = body.scrollHeight - body.scrollTop - body.clientHeight < 60;
+        });
       }, { passive: true });
     }
     /* A thread reads like one conversation rather than a stack of isolated

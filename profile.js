@@ -1235,7 +1235,7 @@
   function stopPresenceTimer() { if (presenceTimer) { clearInterval(presenceTimer); presenceTimer = null; } }
   function startPresenceTimer() {
     stopPresenceTimer();
-    presenceTimer = setInterval(presenceTick, 500);
+    presenceTimer = setInterval(presenceTick, 1000);
     presenceTick();
   }
   function applyNowPlaying(np) {
@@ -1522,36 +1522,15 @@
      Only react to inserted nodes that could actually be a legacy block, and
      batch the sweep into one animation frame. Ignore removals entirely: the
      sweep's own removals would otherwise feed the observer again. */
+  /* The retired profile layout is long gone. A one-time sweep is enough; the
+     old document-wide observer checked every inserted node (including virtual
+     playlist rows) against five selectors forever. */
   try {
     if (!window.__pv2LegacyPurge) {
       window.__pv2LegacyPurge = true;
-      var LEGACY_SEL = ".pv-block, .ws-block, .pp-shelf, .cmp-head, .cmp-sec-card";
-      function legacyHit(node) {
-        if (!node || node.nodeType !== 1) return false;
-        if (node.matches && node.matches(LEGACY_SEL)) return true;
-        return !!(node.querySelector && node.querySelector(LEGACY_SEL));
-      }
-      var legacyQueued = false;
-      var legacyObserver = new MutationObserver(function (records) {
-        if (legacyQueued || document.hidden) return;
-        for (var i = 0; i < records.length; i++) {
-          var added = records[i].addedNodes;
-          for (var j = 0; j < added.length; j++) {
-            if (legacyHit(added[j])) {
-              legacyQueued = true;
-              requestAnimationFrame(function () {
-                legacyQueued = false;
-                purgeLegacyProfileBlocks();
-              });
-              return;
-            }
-          }
-        }
-      });
-      legacyObserver.observe(document.documentElement, { childList: true, subtree: true });
+      purgeLegacyProfileBlocks();
     }
   } catch (e) {}
-  purgeLegacyProfileBlocks();
 
   /* Stacking fix: #editProfileModal and #xpPanelModal ship inside <main>,
      which carries position:relative + z-index:1 and therefore forms a stacking

@@ -655,12 +655,12 @@
     }
 
     setInterval(function () {
-      if (document.hidden) return;
+      var bar = el("deck-player");
+      /* Nothing to keep in sync until the mini deck is actually on screen. */
+      if (document.hidden || !bar) return;
       syncForPage();
       removeOnPhones();
       syncNoTrack();
-      var bar = el("deck-player");
-      if (!bar) return;
       var away = document.body.classList.contains("deck-hidden");
       if (!away && bar.classList.contains("deck-away")) bar.classList.remove("deck-away");
     }, 1500);

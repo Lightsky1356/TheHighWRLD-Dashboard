@@ -132,6 +132,7 @@
   }
 
   var last = 0;
+  var lastFrame = 0;
   var running = false;
 
   function frame(now) {
@@ -143,6 +144,13 @@
       requestAnimationFrame(frame);
       return;
     }
+    /* The drift is slow and subtle: 30 paints a second look identical to 60,
+       but halve the style writes every frame the browser has to make good. */
+    if (now - lastFrame < 32) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    lastFrame = now;
     var dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016;
     last = now;
 
@@ -225,6 +233,7 @@
     if (running || paused() || !motionOk()) return;
     running = true;
     last = 0;
+    lastFrame = 0;
     requestAnimationFrame(frame);
   }
 

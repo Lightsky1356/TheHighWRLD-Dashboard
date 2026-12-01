@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v692';
+const VERSION = 'thw-v693';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -42,11 +42,11 @@ const PRECACHE = [
   './account.js?v=thw-v124',
   './stats-page.js?v=thw-v1',
   './effects.js?v=thw-v2',
-  './theme-drift.js?v=thw-v17',
+  './theme-drift.js?v=thw-v18',
   './i18n.js?v=11',
-  './script.js?v=thw-v138',
+  './script.js?v=thw-v139',
   './palette-picker.js?v=thw-v9',
-  './favorites-layout.js?v=thw-v4',
+  './favorites-layout.js?v=thw-v5',
   './desktop-mobile-notifications.js?v=thw-v9',
   './notification-banner.js?v=thw-v3',
   './suggestions.js?v=thw-v3',
@@ -67,7 +67,7 @@ const PRECACHE = [
   './queue-side.js?v=thw-v6',
   './comment-markers.js?v=thw-v1',
   './vault-pull.js?v=thw-v1',
-  './deck.js?v=thw-v17',
+  './deck.js?v=thw-v18',
   './command-palette.js?v=thw-v5',
   './updates-page.js?v=thw-v2',
   './tracker.js?v=thw-v4',
@@ -75,7 +75,7 @@ const PRECACHE = [
   './all.min.css?v=thw-v2',
   './account.css?v=thw-v32',
   './account-shared.css?v=thw-v6',
-  './player-settings.css?v=thw-v247',
+  './player-settings.css?v=thw-v248',
   './style.css?v=thw-v62',
   './site-mode.css?v=thw-v10',
   './mobile.css?v=thw-v2',
@@ -133,9 +133,9 @@ const PRECACHE = [
 
   /* --- page scripts --- */
   './user-relations.js?v=thw-v3',
-  './user-menu.js?v=thw-v7',
-  './player-settings.js?v=thw-v23',
-  './profile.js?v=thw-v66',
+  './user-menu.js?v=thw-v8',
+  './player-settings.js?v=thw-v24',
+  './profile.js?v=thw-v67',
   './profile.css?v=thw-v33',
   './cover-pref.js?v=thw-v15',
   './assets/settings-era/JUTE.webp',
@@ -152,7 +152,7 @@ const PRECACHE = [
   './reports.js?v=thw-v5',
   './owner-vault-sync.js?v=thw-v4',
   './owner-live.js?v=thw-v2',
-  './player-performance.js?v=thw-v13',
+  './player-performance.js?v=thw-v14',
     './queue-ui.js?v=thw-v27',
   './vault-discography.js?v=thw-v5',
   './global-search.js?v=thw-v7',
@@ -190,7 +190,7 @@ const PRECACHE = [
   './holiday-art/thanksgiving.jpg',
   './holiday-art/christmas.jpg',
   './presets.js?v=thw-v3',
-  './mobile-player.js?v=thw-v66',
+  './mobile-player.js?v=thw-v67',
   './follows.js?v=thw-v3',
   './privacy.js?v=thw-v4',
   './playlists-ui.js?v=thw-v15',
@@ -198,7 +198,7 @@ const PRECACHE = [
   './partner-dialog.js?v=thw-v1',
   './grammar-check.js?v=thw-v2',
   './emoji-data.js?v=thw-v1',
-  './social-panel.js?v=thw-v75',
+  './social-panel.js?v=thw-v76',
   './push-client.js?v=thw-v31',
   './simple-toast.js?v=thw-v6',
   './catalogue-watch.js?v=thw-v2',

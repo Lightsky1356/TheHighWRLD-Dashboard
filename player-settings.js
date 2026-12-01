@@ -324,7 +324,7 @@
       /* Discord rate-limits updates (the main process retries and dedupes), so a
          slow beat is enough here: this catches a switch whose event lands after
          one of the bursts above, plus any drift the observers miss entirely. */
-      setInterval(scheduleDrpReport, 4000);
+      setInterval(function () { if (!document.hidden) scheduleDrpReport(); }, 4000);
     }
     if(typeof window.highwrld.onDrpEvent === 'function'){
       var drpUnavailable = 'Discord Rich Presence needs the Discord desktop app running, and this build has no Discord client id yet.';

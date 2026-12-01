@@ -69,7 +69,13 @@
     var FAV_SEL = '.cmp-sec-card[data-pnl="favorites"], .cmp-sec-title, .pv2-card-h';
     function favRelevant(node) {
       if (!node || node.nodeType !== 1) return false;
+      if (node.id === "profilePageBody") return true;
       if (node.matches && node.matches(FAV_SEL)) return true;
+      /* The virtualised playlist inserts rows on every scroll frame. They can
+         never contain a Favorites panel, so skip the selector scan entirely. */
+      var cls = node.className;
+      if (typeof cls === "string" &&
+          /(?:playlist-item|queue-item|bm-el|th-blob|vault-release-card)/.test(cls)) return false;
       return !!(node.querySelector && node.querySelector(FAV_SEL));
     }
     var mountQueued = false;

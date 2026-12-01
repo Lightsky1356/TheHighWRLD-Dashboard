@@ -254,8 +254,11 @@
           scheduleRender();
         }, { passive: true });
         window.addEventListener("scroll", function () {
+          /* Only ask whether the list is its own scroller on the player page:
+             isScroller() reads computed style and clientHeight, which is a
+             forced layout on every scroll of every other page. */
           var player = document.getElementById("page-section-player");
-          if (!isScroller() && player && player.classList.contains("active")) scheduleRender();
+          if (player && player.classList.contains("active") && !isScroller()) scheduleRender();
         }, { passive: true });
       }
       if (typeof _playlistBuilt !== "undefined" && !_playlistBuilt) {

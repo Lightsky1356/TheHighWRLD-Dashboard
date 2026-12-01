@@ -2597,7 +2597,15 @@
     } catch (e) {}
   }
 
-  function onAudioTick() { sync(false); }
+  var lastAudioTick = 0;
+  function onAudioTick() {
+    /* timeupdate fires several times a second; the 1s sheet sync already
+       covers it, so ignore bursts between paints. */
+    var now = Date.now();
+    if (now - lastAudioTick < 1000) return;
+    lastAudioTick = now;
+    sync(false);
+  }
 
   function close() {
     stopSync();

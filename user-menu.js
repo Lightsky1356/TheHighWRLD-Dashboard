@@ -387,8 +387,13 @@
      synchronous layout by reading getBoundingClientRect()/offsetWidth and then
      writing four style properties, so each scroll event during an open menu cost
      a forced reflow. Nothing here calls preventDefault, so passive is safe. */
+  var menuScrollFrame = 0;
   window.addEventListener('scroll', function () {
-    if (menuel && openBtn) positionMenu(openBtn, menuel);
+    if (!menuel || !openBtn || menuScrollFrame) return;
+    menuScrollFrame = requestAnimationFrame(function () {
+      menuScrollFrame = 0;
+      if (menuel && openBtn) positionMenu(openBtn, menuel);
+    });
   }, { capture: true, passive: true });
 
   /* Unblock-to-view links rendered inside blocked content cards. */
