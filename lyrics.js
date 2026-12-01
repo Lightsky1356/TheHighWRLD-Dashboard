@@ -225,15 +225,12 @@
   }
 
   function update() {
-    if (ticking) return;
-    ticking = true;
-    requestAnimationFrame(function () {
-      ticking = false;
-      var line = activeLine();
-      if (line === lastLine) return;
-      lastLine = line;
-      paint();
-    });
+    /* Paint straight away: timeupdate fires only a few times a second, so a
+       rAF hop buys nothing and stops working in background tabs. */
+    var line = activeLine();
+    if (line === lastLine) return;
+    lastLine = line;
+    paint();
   }
 
   function refresh() {
