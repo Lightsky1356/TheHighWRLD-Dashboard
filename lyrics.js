@@ -268,6 +268,10 @@
     refresh: refresh,
     parse: readID3,
     getLines: function () { return lines.slice(); },
+    debug: function () {
+      var a = document.querySelector("audio");
+      return { line: activeLine(), time: a ? a.currentTime : -1, lastLine: lastLine, status: status };
+    },
   };
 
   /* The WRLD Player's own card is always in the document; the full-sheet
