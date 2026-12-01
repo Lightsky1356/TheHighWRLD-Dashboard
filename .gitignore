@@ -4,6 +4,10 @@ npm-debug.log*
 package-lock.json
 *.log
 
+# Python bytecode
+__pycache__/
+*.pyc
+
 # Build outputs (releases hosted on GitHub Releases, not the repo)
 dist/
 apps/desktop/dist/
