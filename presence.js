@@ -352,6 +352,20 @@
     }
     return wash;
   }
+  function resetSheetStyles() {
+    var panel = panelEl();
+    if (panel) {
+      panel.style.transform = '';
+      panel.style.opacity = '';
+      panel.style.transition = '';
+      panel.style.animation = '';
+    }
+    var wash = document.getElementById('online-now-sheet-wash');
+    if (wash) {
+      wash.style.opacity = '';
+      wash.style.transition = '';
+    }
+  }
   function setPopOpen(open) {
     popOpen = open;
     var panel = panelEl();
@@ -364,7 +378,20 @@
     }
     var wash = document.getElementById('online-now-sheet-wash');
     if (wash) wash.classList.toggle('show', !!(open && smallScreen()));
-    else if (open && smallScreen()) sheetWash().classList.add('show');
+    else if (open && smallScreen()) { wash = sheetWash(); wash.classList.add('show'); }
+    /* Swiping the roster down closes it too, whether the finger starts on the
+       sheet or on the wash behind it. The wash is the gesture's root so the
+       handler is attached once and survives re-opening. */
+    if (open && smallScreen() && panel && wash && typeof window.thwSwipeDismiss === 'function') {
+      window.thwSwipeDismiss({
+        root: wash,
+        panel: panel,
+        backdrop: wash,
+        grab: [panel, wash],
+        onClose: function () { setPopOpen(false); }
+      });
+    }
+    if (!open) resetSheetStyles();
     if (badge) badge.setAttribute('aria-expanded', open ? 'true' : 'false');
     if (popTimer) { clearInterval(popTimer); popTimer = null; }
     if (open) {
