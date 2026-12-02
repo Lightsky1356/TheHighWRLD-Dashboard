@@ -1878,6 +1878,9 @@ function compactProfileViewHtml(d) {
      two-branch version did by appending the name to the old static
      "Theme applied" string. */
   function themeChangedMsg(name) {
+    if (name === "Birthday Edition" || name === "birthday") {
+      return "Happy Birthday Juice WRLD - 999 Forever";
+    }
     return _tt("toastThemeChanged", 'Changed theme to "{name}"').replace(/\{name\}/g, name);
   }
   function applyI18n() {
@@ -3130,7 +3133,7 @@ function compactProfileViewHtml(d) {
           try { ensureMemberThemeCss(v); } catch (e) {}
           try { if (window.thwAppearanceThemeApplied) window.thwAppearanceThemeApplied(v); } catch (e) {}
           api({ action: "saveTheme", theme: v });
-          toast(_tt("toastThemeChanged", 'Changed theme to "{name}"').replace(/\{name\}/g, themeName(v)), "success");
+          toast(themeChangedMsg(themeName(v)), "success");
         });
       }
 

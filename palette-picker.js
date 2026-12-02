@@ -16,8 +16,20 @@
     ["sunrise", "Sunrise", "bottom up"]
   ];
   var root = null, current = "default";
+  /* Purple, black and royal blue - Juice WRLD's most commonly reported
+     favourites. While the Birthday theme is worn every palette uses these
+     colours instead of the playing cover's, so the whole site matches. */
+  var BIRTHDAY_COLORS = ["#a855f7", "#000000", "#4169e1", "#a855f7"];
+  function birthdayOn() {
+    try { return document.documentElement.getAttribute("data-theme") === "birthday"; }
+    catch (e) { return false; }
+  }
+  window.thwPaletteColors = function (cols) {
+    return birthdayOn() ? BIRTHDAY_COLORS.slice() : cols;
+  };
 
   function colors() {
+    if (birthdayOn()) return BIRTHDAY_COLORS.slice();
     var g = "";
     try {
       var t = (typeof currentTrackIndex === "number" && currentTrackIndex >= 0 &&
@@ -94,7 +106,7 @@
   window.thwSheetPaletteBg = function (cols, base) {
     var p = "default";
     try { p = (window.wrldPlayerSettings && window.wrldPlayerSettings.get("coverPalette")) || "default"; } catch (e) {}
-    var c = cols || [], n = c.length, layers = [], i;
+    var c = window.thwPaletteColors(cols || []), n = c.length, layers = [], i;
     if (!n) return base;
     if (p === "wash") {
       layers.push("linear-gradient(135deg," + c.join(",") + ")");
