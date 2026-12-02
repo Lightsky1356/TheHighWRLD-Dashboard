@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v695';
+const VERSION = 'thw-v696';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -39,7 +39,7 @@ const PRECACHE = [
   './tracks.js?v=thw-v21',
   './browser-id3-writer.js?v=thw-v3',
   './bootstrap-client.js?v=thw-v3',
-  './account.js?v=thw-v126',
+  './account.js?v=thw-v127',
   './stats-page.js?v=thw-v1',
   './effects.js?v=thw-v2',
   './theme-drift.js?v=thw-v18',
@@ -68,8 +68,6 @@ const PRECACHE = [
   './comment-markers.js?v=thw-v1',
   './vault-pull.js?v=thw-v1',
   './deck.js?v=thw-v18',
-  './birthday.js?v=thw-v2',
-  './birthday.css?v=thw-v2',
   './command-palette.js?v=thw-v5',
   './updates-page.js?v=thw-v2',
   './tracker.js?v=thw-v4',
@@ -85,7 +83,7 @@ const PRECACHE = [
   './mobile-overhaul.css?v=thw-v7',
   './design-system.css?v=thw-v40',
   './tailwind.css?v=thw-v2',
-  './themes.css?v=thw-v24',
+  './themes.css?v=thw-v25',
   './css2.css?v=thw-v2',
   './about.css?v=thw-v6',
   './fonts/0-Sora-300.woff2',

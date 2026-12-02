@@ -24,7 +24,7 @@ const KNOWN_THEMES = [
   "neon", "blood", "storm", "forest", "sunset", "ice", "candy", "matrix", "cyber",
   "gold", "galaxy", "lava", "toxic", "rose", "oled", "ultraviolet", "pharaoh",
   "dragon", "mint", "tangerine", "grape", "pumpkin", "silver", "midnight",
-  "newyear", "valentines", "stpatricks", "easter", "july4", "halloween", "thanksgiving", "christmas",
+  "newyear", "valentines", "stpatricks", "easter", "july4", "halloween", "thanksgiving", "christmas", "birthday",
   // Era-colour picks from Settings > Appearance. Device-level palettes that
   // need to round-trip through the account so they follow a member around.
   "era-jute", "era-aff", "era-hih", "era-jw999", "era-bdm", "era-nd",

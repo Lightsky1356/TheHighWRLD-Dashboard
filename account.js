@@ -1720,12 +1720,28 @@ function compactProfileViewHtml(d) {
        below, never the recognition. */
     ["newyear", "New Year"], ["valentines", "Valentine's Day"], ["stpatricks", "St. Patrick's Day"],
     ["easter", "Easter"], ["july4", "Fourth of July"], ["halloween", "Halloween"], ["thanksgiving", "Thanksgiving"], ["christmas", "Christmas"],
+    ["birthday", "Birthday Edition"],
     /* The era themes, named the way their era names itself. */
     ["era-jute", "JUICED UP THE EP"], ["era-aff", "affliction"], ["era-hih", "Heartbroken In Hollywood 9 9 9"],
     ["era-jw999", "JW3 (Legends Never Die)"], ["era-bdm", "BINGEDRINKINGMUSIC"], ["era-nd", "NOTHING'S DIFFERENT </3"],
     ["era-gbgr", "Goodbye & Good Riddance"], ["era-wod", "WRLD ON DRUGS"], ["era-drfl", "Death Race For Love"],
     ["era-out", "Outsiders"], ["era-post", "Posthumous"]
   ];
+  /* The real cover art each era theme takes its colours from. */
+  var THEME_ART = {
+    "era-jute": "assets/settings-era/JUTE.webp",
+    "era-aff": "assets/settings-era/AFF.webp",
+    "era-hih": "assets/settings-era/HIH.webp",
+    "era-jw999": "assets/settings-era/JW999.webp",
+    "era-bdm": "assets/settings-era/BDM.webp",
+    "era-nd": "assets/settings-era/ND.webp",
+    "era-gbgr": "Covers/GB%26GR.png",
+    "era-wod": "Covers/WOD.png",
+    "era-drfl": "Covers/DRFL.png",
+    "era-out": "assets/settings-era/OUT.webp",
+    "era-post": "assets/settings-era/POST.webp",
+    "birthday": "Covers/999.jpg",
+  };
   /* ---------- Seasonal themes ----------
      *
      * Eight themes anyone may pick, but only while their season is on:
@@ -1758,7 +1774,9 @@ function compactProfileViewHtml(d) {
     { id: "thanksgiving", months: [11], about: "Harvest amber and deep cranberry for the November feast.",
       history: "Thanksgiving traces to the 1621 harvest meal at Plymouth, shared between the Wampanoag people and the Mayflower's survivors after their first terrible winter. Presidents Washington and Lincoln each proclaimed days of thanks; Lincoln fixed the last Thursday of November in 1863, and Congress made the fourth Thursday federal law in 1941. Turkey, cranberries and the parade tradition grew from the 19th century onward." },
     { id: "christmas", months: [12], about: "Holly red, pine green and gold for Christmas.",
-      history: "December 25 was fixed as Christmas in the 4th century, likely to sit beside the Roman midwinter feasts. Germany's decorated trees spread through the 1800s, and the Victorian era gave the holiday its cards, crackers, carols and family gift-giving." }
+      history: "December 25 was fixed as Christmas in the 4th century, likely to sit beside the Roman midwinter feasts. Germany's decorated trees spread through the 1800s, and the Victorian era gave the holiday its cards, crackers, carols and family gift-giving." },
+    { id: "birthday", months: [12], fromDay: 2, about: "Gold, purple and cyan drawn from the vault's own cover art.",
+      history: "A birthday edition for Juice WRLD. Its palette is taken from the colours that already appear in the site's real cover art and era themes — no invented favourites, no invented dates." }
   ];
 
   /* Meeus/Jones/Butcher - the standard Gregorian approximation, correct from
@@ -1786,7 +1804,10 @@ function compactProfileViewHtml(d) {
      rather than waiting months for one; the picker only asks for right now. */
   function seasonalOpen(entry, now) {
     now = now || new Date();
-    if (entry.months) return entry.months.indexOf(now.getMonth() + 1) !== -1;
+    if (entry.months) {
+      if (entry.months.indexOf(now.getMonth() + 1) === -1) return false;
+      return !entry.fromDay || now.getDate() >= entry.fromDay;
+    }
     if (entry.easter) {
       var easter = easterSunday(now.getFullYear());
       /* The long weekend, not just the day: Good Friday morning through the
@@ -2089,6 +2110,19 @@ function compactProfileViewHtml(d) {
       name.className = "thw-theme-name";
       name.textContent = themeName(id);
       head.appendChild(name);
+      /* Era themes are made from real cover art; show that art on the tile so
+         the colour is recognisable before it is worn. */
+      var art = THEME_ART[id];
+      if (art) {
+        var thumb = document.createElement("img");
+        thumb.className = "thw-theme-art";
+        thumb.src = art;
+        thumb.alt = "";
+        thumb.loading = "lazy";
+        thumb.decoding = "async";
+        thumb.onerror = function () { this.style.display = "none"; };
+        head.appendChild(thumb);
+      }
       if (info.status) {
         var chip = document.createElement("span");
         chip.className = "thw-theme-chip" + (info.open ? " thw-theme-chip--open" : "");
@@ -4140,7 +4174,7 @@ window.profileSectionShown = function () {
    meant two sources of truth for the same job. _navPillFor already resolves both
    to their real nav buttons (page-nav-about, page-nav-partner), so nothing else
    needed changing to highlight them. */
-var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", downloads: "/downloads", failed: "/failed", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography", birthday: "/birthday" };
+var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", downloads: "/downloads", failed: "/failed", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography" };
   var NAV_URL_REV = {};
   Object.keys(NAV_URL).forEach(function (k) { NAV_URL_REV[NAV_URL[k]] = k; });
   /* The router, for a link that has to be a link but must not reload the
@@ -4189,7 +4223,6 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
     /* Discography has its own page but no pill button - it is reached from the
        footer and from the Discography switch inside The Vault. */
     if (page === "discography") return "";
-    if (page === "birthday") return "";
     /* These have no button in the nav bar at all - Gallery and Downloads are
        reached from elsewhere in the vault, Failed Projects from its own card, and
        the sign-in button is navPillAuthBtn rather than a page-nav-* id. Returning
