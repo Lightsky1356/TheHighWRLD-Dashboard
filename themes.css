@@ -762,22 +762,21 @@ html[data-motion="still"] .thw-moving-gradient{animation:none!important}
 .deck-cover-wash.on{opacity:1}
 #deck-player .deck-inner{position:relative;z-index:1}
 
-/* Birthday Edition — a palette taken from the site's own cover art:
-   the gold of the GB&GR/999 era art, the purple of the brand and the cyan of
-   the WOD/POST covers. Unlocked in the picker from December 2. */
+/* Birthday Edition — Juice WRLD's most commonly reported favourite colours:
+   purple, black and royal blue. Always available in the picker. */
 html[data-theme="birthday"]{
-  --ac-bg0:#0a0614;--ac-bg1:#1b0c2c;
-  --ac-purple:#c026d3;--ac-pink:#f472b6;--ac-gold:#fcd34d;--ac-cyan:#22d3ee;
-  --ac-grad-brand:linear-gradient(120deg,#fcd34d,#c026d3,#22d3ee,#fcd34d);
-  --ac-grad-purple:linear-gradient(135deg,#c026d3,#7c3aed);
-  --ac-grad-pink:linear-gradient(135deg,#f472b6,#fcd34d);
+  --ac-bg0:#050308;--ac-bg1:#0d0718;
+  --ac-purple:#a855f7;--ac-pink:#8b5cf6;--ac-gold:#4169e1;--ac-cyan:#4169e1;
+  --ac-grad-brand:linear-gradient(120deg,#a855f7,#4169e1,#a855f7);
+  --ac-grad-purple:linear-gradient(135deg,#7c3aed,#a855f7);
+  --ac-grad-pink:linear-gradient(135deg,#a855f7,#4169e1);
   --th-bg:
-    radial-gradient(1000px 700px at 85% -10%,rgba(252,211,77,.24),transparent 60%),
-    radial-gradient(900px 650px at -10% 20%,rgba(192,38,211,.24),transparent 55%),
-    radial-gradient(800px 600px at 50% 110%,rgba(34,211,238,.14),transparent 55%),
-    linear-gradient(180deg,#0a0614,#1b0c2c 42%,#0a0616 100%);
-  --th-accent:#fcd34d;--th-accent2:#c026d3;
-  --th-glow:rgba(252,211,77,.17);--th-glow2:rgba(192,38,211,.13);
+    radial-gradient(1000px 700px at 85% -10%,rgba(168,85,247,.26),transparent 60%),
+    radial-gradient(900px 650px at -10% 20%,rgba(65,105,225,.24),transparent 55%),
+    radial-gradient(800px 600px at 50% 110%,rgba(0,0,0,.55),transparent 55%),
+    linear-gradient(180deg,#050308,#0d0718 42%,#000000 100%);
+  --th-accent:#a855f7;--th-accent2:#4169e1;
+  --th-glow:rgba(168,85,247,.18);--th-glow2:rgba(65,105,225,.14);
 }
 /* Birthday badge on avatars while the edition is worn. */
 html[data-theme="birthday"] .nav-avatar,
