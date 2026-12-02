@@ -1,0 +1,92 @@
+/* Birthday edition — a light, cover-coloured visual treatment.
+   No invented facts, no heavy blur: the palette comes from the site's own era
+   art and every animation rests with the rest of the page at idle. */
+
+html.birthday-mode .brand-text{
+  background:linear-gradient(100deg,#fcd34d 0%,#c026d3 30%,#22d3ee 65%,#fcd34d 100%) !important;
+  background-size:200% 100% !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+}
+html.birthday-mode #nav-pill{
+  border-color:rgba(252,211,77,.28) !important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 32px rgba(252,211,77,.08) !important;
+}
+html.birthday-mode .foot-brand-mark{
+  background:linear-gradient(90deg,#fcd34d,#ec4899,#22d3ee) !important;
+  -webkit-background-clip:text !important;
+  background-clip:text !important;
+}
+
+/* The birthday page */
+#page-section-birthday{padding:96px 16px 40px}
+.bd-wrap{max-width:1100px;margin:0 auto;width:100%}
+.bd-hero{
+  position:relative;
+  overflow:hidden;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:24px;
+  padding:36px 24px 30px;
+  text-align:center;
+  background:
+    radial-gradient(80% 120% at 15% 0%,rgba(252,211,77,.14),transparent 70%),
+    radial-gradient(70% 110% at 90% 100%,rgba(192,38,211,.16),transparent 70%),
+    linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.01));
+}
+.bd-hero h1{
+  margin:6px 0 8px;
+  font-size:clamp(1.8rem,5vw,3.2rem);
+  font-weight:900;
+  letter-spacing:-.02em;
+  background:linear-gradient(100deg,#fcd34d,#f472b6,#22d3ee,#fcd34d);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.bd-eyebrow{
+  display:inline-block;
+  font:800 10px ui-monospace,Menlo,monospace;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:rgba(253,230,138,.8);
+}
+.bd-lede{max-width:640px;margin:0 auto;color:rgba(255,255,255,.6);font-size:13px;line-height:1.7}
+.bd-stats{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
+  gap:12px;
+  margin:20px 0 28px;
+}
+.bd-stat{
+  border:1px solid rgba(255,255,255,.09);
+  background:rgba(255,255,255,.035);
+  border-radius:14px;
+  padding:14px;
+  text-align:center;
+}
+.bd-stat b{display:block;font-size:22px;font-weight:900;color:#fff}
+.bd-stat span{display:block;margin-top:3px;font:700 9px ui-monospace,Menlo,monospace;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.42)}
+.bd-head{margin:0 0 12px;font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,255,255,.45)}
+.bd-eras{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.bd-era{
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+  padding:14px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:16px;
+  background:linear-gradient(160deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+  color:#fff;
+  text-align:left;
+  font-family:inherit;
+  cursor:pointer;
+  transition:transform .15s ease,border-color .15s ease;
+}
+.bd-era:hover{transform:translateY(-3px);border-color:rgba(252,211,77,.45)}
+.bd-era img{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;background:#15121f}
+.bd-era b{font-size:14px;font-weight:800}
+.bd-era small{font:700 10px ui-monospace,Menlo,monospace;color:rgba(255,255,255,.5)}
+.bd-era em{font-style:normal;font-size:11px;line-height:1.5;color:rgba(255,255,255,.55);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:767px){#page-section-birthday{padding:84px 12px 32px}.bd-hero{padding:26px 16px 22px}}
+@media (prefers-reduced-motion:reduce){.bd-era,.brand-text{transition:none!important;animation:none!important}}

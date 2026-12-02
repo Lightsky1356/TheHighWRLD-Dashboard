@@ -4137,7 +4137,7 @@ window.profileSectionShown = function () {
    meant two sources of truth for the same job. _navPillFor already resolves both
    to their real nav buttons (page-nav-about, page-nav-partner), so nothing else
    needed changing to highlight them. */
-var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", downloads: "/downloads", failed: "/failed", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography" };
+var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", downloads: "/downloads", failed: "/failed", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography", birthday: "/birthday" };
   var NAV_URL_REV = {};
   Object.keys(NAV_URL).forEach(function (k) { NAV_URL_REV[NAV_URL[k]] = k; });
   /* The router, for a link that has to be a link but must not reload the
@@ -4186,6 +4186,7 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
     /* Discography has its own page but no pill button - it is reached from the
        footer and from the Discography switch inside The Vault. */
     if (page === "discography") return "";
+    if (page === "birthday") return "";
     /* These have no button in the nav bar at all - Gallery and Downloads are
        reached from elsewhere in the vault, Failed Projects from its own card, and
        the sign-in button is navPillAuthBtn rather than a page-nav-* id. Returning
