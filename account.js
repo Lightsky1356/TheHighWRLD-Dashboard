@@ -1715,12 +1715,12 @@ function compactProfileViewHtml(d) {
     ["ultraviolet", "Ultraviolet"], ["pharaoh", "Pharaoh Sands"], ["dragon", "Dragon Fire"],
     ["mint", "Mint Fresh"], ["tangerine", "Tangerine Sky"],
     ["grape", "Grape Soda"], ["pumpkin", "Pumpkin Spice"], ["silver", "Silver Lining"], ["midnight", "Midnight Blue"],
+    ["birthday", "Birthday Edition"],
     /* Seasonal. On the list all year so a theme chosen in its own month still
        names itself in the toast after it - the OFFER is gated by SEASONAL
        below, never the recognition. */
     ["newyear", "New Year"], ["valentines", "Valentine's Day"], ["stpatricks", "St. Patrick's Day"],
     ["easter", "Easter"], ["july4", "Fourth of July"], ["halloween", "Halloween"], ["thanksgiving", "Thanksgiving"], ["christmas", "Christmas"],
-    ["birthday", "Birthday Edition"],
     /* The era themes, named the way their era names itself. */
     ["era-jute", "JUICED UP THE EP"], ["era-aff", "affliction"], ["era-hih", "Heartbroken In Hollywood 9 9 9"],
     ["era-jw999", "JW3 (Legends Never Die)"], ["era-bdm", "BINGEDRINKINGMUSIC"], ["era-nd", "NOTHING'S DIFFERENT </3"],
@@ -1740,7 +1740,6 @@ function compactProfileViewHtml(d) {
     "era-drfl": "Covers/DRFL.png",
     "era-out": "assets/settings-era/OUT.webp",
     "era-post": "assets/settings-era/POST.webp",
-    "birthday": "Covers/999.jpg",
   };
   /* ---------- Seasonal themes ----------
      *
@@ -1774,9 +1773,7 @@ function compactProfileViewHtml(d) {
     { id: "thanksgiving", months: [11], about: "Harvest amber and deep cranberry for the November feast.",
       history: "Thanksgiving traces to the 1621 harvest meal at Plymouth, shared between the Wampanoag people and the Mayflower's survivors after their first terrible winter. Presidents Washington and Lincoln each proclaimed days of thanks; Lincoln fixed the last Thursday of November in 1863, and Congress made the fourth Thursday federal law in 1941. Turkey, cranberries and the parade tradition grew from the 19th century onward." },
     { id: "christmas", months: [12], about: "Holly red, pine green and gold for Christmas.",
-      history: "December 25 was fixed as Christmas in the 4th century, likely to sit beside the Roman midwinter feasts. Germany's decorated trees spread through the 1800s, and the Victorian era gave the holiday its cards, crackers, carols and family gift-giving." },
-    { id: "birthday", months: [12], fromDay: 2, about: "Gold, purple and cyan drawn from the vault's own cover art.",
-      history: "A birthday edition for Juice WRLD. Its palette is taken from the colours that already appear in the site's real cover art and era themes — no invented favourites, no invented dates." }
+      history: "December 25 was fixed as Christmas in the 4th century, likely to sit beside the Roman midwinter feasts. Germany's decorated trees spread through the 1800s, and the Victorian era gave the holiday its cards, crackers, carols and family gift-giving." }
   ];
 
   /* Meeus/Jones/Butcher - the standard Gregorian approximation, correct from
@@ -1804,10 +1801,7 @@ function compactProfileViewHtml(d) {
      rather than waiting months for one; the picker only asks for right now. */
   function seasonalOpen(entry, now) {
     now = now || new Date();
-    if (entry.months) {
-      if (entry.months.indexOf(now.getMonth() + 1) === -1) return false;
-      return !entry.fromDay || now.getDate() >= entry.fromDay;
-    }
+    if (entry.months) return entry.months.indexOf(now.getMonth() + 1) !== -1;
     if (entry.easter) {
       var easter = easterSunday(now.getFullYear());
       /* The long weekend, not just the day: Good Friday morning through the
