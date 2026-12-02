@@ -73,7 +73,9 @@
       return "linear-gradient(120deg," + c[0] + " 0 25%," + c[1] + " 25% 50%," + c[2] + " 50% 75%," + c[3] + " 75% 100%)";
     }
     if (id === "sunrise") return "linear-gradient(0deg," + c.slice().reverse().join(",") + ")";
-    return c.join(",");
+    /* Default keeps the colours in cover order, but as a real gradient -
+       a bare comma-separated list is not a valid `background` value. */
+    return "linear-gradient(135deg," + c.join(",") + ")";
   }
 
   function paintCount() {
