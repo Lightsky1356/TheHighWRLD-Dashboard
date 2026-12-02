@@ -1937,6 +1937,9 @@ function compactProfileViewHtml(d) {
     if (ap) ap.setAttribute("data-theme", theme);
     document.body.setAttribute("data-theme", theme);
   }
+  /* Other modules can apply an existing theme without duplicating the DOM
+     writes (the birthday page offers the real era skins as shortcuts). */
+  window.thwApplyTheme = applyTheme;
   /* Site mode is layered on top of the theme: the document carries BOTH
      data-theme and data-mode, and site-mode.css overrides only what the mode
      needs to change. Dark is deliberately not defined in CSS - it is the

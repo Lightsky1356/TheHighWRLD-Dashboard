@@ -7,16 +7,16 @@
   window.__thwBirthday = true;
 
   var ERAS = [
-    { code: "SOUNDCLOUD", name: "SoundCloud era", art: "assets/settings-era/JUTE.webp" },
-    { code: "AF", name: "affliction", art: "assets/settings-era/AFF.webp" },
-    { code: "BDM", name: "BINGEDRINKINGMUSIC", art: "assets/settings-era/BDM.webp" },
-    { code: "ND", name: "NOTHING'S DIFFERENT", art: "assets/settings-era/ND.webp" },
-    { code: "GB&GR", name: "Goodbye & Good Riddance", art: "Covers/GB%26GR.png" },
-    { code: "WOD", name: "WRLD ON DRUGS", art: "Covers/WOD.png" },
-    { code: "DRFL", name: "Death Race for Love", art: "Covers/DRFL.png" },
-    { code: "JW3", name: "Legends Never Die", art: "assets/settings-era/JW999.webp" },
-    { code: "OUT", name: "Outsiders", art: "assets/settings-era/OUT.webp" },
-    { code: "POST", name: "Posthumous", art: "assets/settings-era/POST.webp" },
+    { code: "SOUNDCLOUD", name: "SoundCloud era", art: "assets/settings-era/JUTE.webp", skin: "era-jute" },
+    { code: "AF", name: "affliction", art: "assets/settings-era/AFF.webp", skin: "era-aff" },
+    { code: "BDM", name: "BINGEDRINKINGMUSIC", art: "assets/settings-era/BDM.webp", skin: "era-bdm" },
+    { code: "ND", name: "NOTHING'S DIFFERENT", art: "assets/settings-era/ND.webp", skin: "era-nd" },
+    { code: "GB&GR", name: "Goodbye & Good Riddance", art: "Covers/GB%26GR.png", skin: "era-gbgr" },
+    { code: "WOD", name: "WRLD ON DRUGS", art: "Covers/WOD.png", skin: "era-wod" },
+    { code: "DRFL", name: "Death Race for Love", art: "Covers/DRFL.png", skin: "era-drfl" },
+    { code: "JW3", name: "Legends Never Die", art: "assets/settings-era/JW999.webp", skin: "era-jw999" },
+    { code: "OUT", name: "Outsiders", art: "assets/settings-era/OUT.webp", skin: "era-out" },
+    { code: "POST", name: "Posthumous", art: "assets/settings-era/POST.webp", skin: "era-post" },
   ];
 
   function esc(s) {
@@ -58,10 +58,13 @@
       var sample = hits.slice().sort(function (a, b) {
         return String(a.title).localeCompare(String(b.title));
       }).slice(0, 2).map(function (t) { return t.title; }).join(" · ");
-      return '<button type="button" class="bd-era" data-era="' + esc(era.code) + '">' +
-        '<img src="' + esc(era.art) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' +
-        '<b>' + esc(era.name) + '</b><small>' + hits.length + ' track' + (hits.length === 1 ? "" : "s") + '</small>' +
-        '<em>' + esc(sample) + '</em></button>';
+      return '<div class="bd-era-wrap">' +
+        '<button type="button" class="bd-era" data-era="' + esc(era.code) + '">' +
+          '<img src="' + esc(era.art) + '" alt="" loading="lazy" decoding="async" onerror="this.style.display=\'none\'">' +
+          '<b>' + esc(era.name) + '</b><small>' + hits.length + ' track' + (hits.length === 1 ? "" : "s") + '</small>' +
+          '<em>' + esc(sample) + '</em></button>' +
+        '<button type="button" class="bd-skin" data-skin="' + esc(era.skin) + '">Use this era&rsquo;s colours</button>' +
+        '</div>';
     }).join("");
 
     page.innerHTML = '<div class="bd-wrap">' +
@@ -75,13 +78,31 @@
       '<h2 class="bd-head">The eras</h2><div class="bd-eras">' + cards + '</div></div>';
 
     page.addEventListener("click", function (e) {
+      var skin = e.target.closest ? e.target.closest("[data-skin]") : null;
+      if (skin) {
+        if (typeof window.thwApplyTheme === "function") window.thwApplyTheme(skin.getAttribute("data-skin"));
+        return;
+      }
       var b = e.target.closest ? e.target.closest("[data-era]") : null;
-      if (!b) return;
-      if (typeof window.openEraPage === "function") window.openEraPage(b.getAttribute("data-era"));
+      if (b && typeof window.openEraPage === "function") window.openEraPage(b.getAttribute("data-era"));
     });
   }
 
-  try { document.documentElement.classList.add("birthday-mode"); } catch (e) {}
+  /* The birthday look unlocks on December 2 and stays for the rest of the
+     month. `?birthday=1` is a preview for the days before it. */
+  function birthdayUnlocked() {
+    try {
+      if (/[?&]birthday=1(?:&|$)/.test(location.search)) return true;
+      var now = new Date();
+      return now.getMonth() === 11 && now.getDate() >= 2;
+    } catch (e) { return false; }
+  }
+  function syncBirthdayMode() {
+    try { document.documentElement.classList.toggle("birthday-mode", birthdayUnlocked()); }
+    catch (e) {}
+  }
+  syncBirthdayMode();
+  setInterval(syncBirthdayMode, 60000);
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", render);
   else render();
