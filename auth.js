@@ -473,14 +473,9 @@
     var btn = $("resendCodeBtn");
     if (!btn) return;
     btn.addEventListener("click", function () {
-      ensureCaptcha("hcaptcha-resend");
       var status = $("resendStatus"), email = $("resendEmail");
       if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
         setErr(status, "Enter the email on your account.");
-        return;
-      }
-      if (cfg.hcaptchaConfigured && !captchaToken("hcaptcha-resend")) {
-        setErr(status, "Please complete the captcha to continue.");
         return;
       }
       btn.disabled = true; btn.style.opacity = ".6";
@@ -488,7 +483,7 @@
       fetchJson("/api/auth/forgot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.value.trim(), hcaptcha: captchaToken("hcaptcha-resend") }),
+        body: JSON.stringify({ email: email.value.trim(), resend: true }),
       }).then(function (d) {
         btn.disabled = false; btn.style.opacity = "";
         setErr(status, (d && d.message) || (d && d.error) || "Couldn't resend the code. Please try again.");
@@ -605,7 +600,7 @@
       if (cfg.hcaptchaConfigured) {
         window.__onHcaptchaReady = function () {
           renderCaptcha("hcaptcha-login"); renderCaptcha("hcaptcha-register");
-          renderCaptcha("hcaptcha-forgot"); renderCaptcha("hcaptcha-resend");
+          renderCaptcha("hcaptcha-forgot");
         };
         /* no eager load here: the captcha script (with its scroll listener) is
            fetched by showAuthPage() when someone actually opens a sign-in form */
@@ -613,7 +608,6 @@
         renderCaptcha("hcaptcha-login");
         renderCaptcha("hcaptcha-register");
         renderCaptcha("hcaptcha-forgot");
-        renderCaptcha("hcaptcha-resend");
       }
     });
 

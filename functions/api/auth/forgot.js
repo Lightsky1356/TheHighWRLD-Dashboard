@@ -12,14 +12,26 @@ export async function onRequestPost(context) {
   const email = String(body.email || "").trim().toLowerCase();
   if (!emailOk(email)) return json({ error: "Enter a valid email address." }, 400);
 
-  const okCaptcha = await verifyHcaptcha(context.env, body.hcaptcha);
-  if (!okCaptcha) return json({ error: "Captcha verification failed. Please try again." }, 400);
+  /* The reset page's Resend button has no captcha. It is still held to a
+     tighter IP limit below, and its answer never reveals whether the account
+     exists. The main Forgot form keeps its captcha. */
+  const isResend = body.resend === true;
+  if (!isResend) {
+    const okCaptcha = await verifyHcaptcha(context.env, body.hcaptcha);
+    if (!okCaptcha) return json({ error: "Captcha verification failed. Please try again." }, 400);
+  }
 
   /* The answer never says whether the account exists. The same success text is
      returned for an unknown address, a rate-limited request and a sent mail. */
   const ip = String(context.request.headers.get("CF-Connecting-IP") || "unknown");
   const ipKey = "ip_" + (await sha256Hex(ip)).slice(0, 40);
-  if (!(await rateLimit(context.env.wanted_vault, ipKey, "forgot_password", 5, 60 * 60 * 1000))) {
+  if (!(await rateLimit(
+    context.env.wanted_vault,
+    ipKey,
+    isResend ? "forgot_resend" : "forgot_password",
+    isResend ? 3 : 5,
+    60 * 60 * 1000
+  ))) {
     return json({ ok: true, message: "Too many requests. Try again in a little while.", delivery: "limited" });
   }
 
