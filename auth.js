@@ -399,11 +399,12 @@
   }
 
   /* ---------- Password recovery ---------- */
-  function ensureForgotCaptcha() {
+  function ensureCaptcha(containerId) {
     if (!cfg.hcaptchaConfigured) return;
     loadCaptchaScript();
-    renderCaptcha("hcaptcha-forgot");
+    renderCaptcha(containerId);
   }
+  function ensureForgotCaptcha() { ensureCaptcha("hcaptcha-forgot"); }
   function bindForgot() {
     var forgot = $("loginForgotBtn");
     if (forgot) forgot.addEventListener("click", ensureForgotCaptcha);
@@ -464,6 +465,36 @@
       }).catch(function () {
         if (btn) { btn.disabled = false; btn.style.opacity = ""; }
         setErr(err, "Network error. Please try again.");
+      });
+    });
+  }
+
+  function bindResend() {
+    var btn = $("resendCodeBtn");
+    if (!btn) return;
+    btn.addEventListener("click", function () {
+      ensureCaptcha("hcaptcha-resend");
+      var status = $("resendStatus"), email = $("resendEmail");
+      if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim())) {
+        setErr(status, "Enter the email on your account.");
+        return;
+      }
+      if (cfg.hcaptchaConfigured && !captchaToken("hcaptcha-resend")) {
+        setErr(status, "Please complete the captcha to continue.");
+        return;
+      }
+      btn.disabled = true; btn.style.opacity = ".6";
+      setErr(status, "");
+      fetchJson("/api/auth/forgot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.value.trim(), hcaptcha: captchaToken("hcaptcha-resend") }),
+      }).then(function (d) {
+        btn.disabled = false; btn.style.opacity = "";
+        setErr(status, (d && d.message) || (d && d.error) || "Couldn't resend the code. Please try again.");
+      }).catch(function () {
+        btn.disabled = false; btn.style.opacity = "";
+        setErr(status, "Network error. Please try again.");
       });
     });
   }
@@ -559,6 +590,7 @@
     });
     bindForgot();
     bindReset();
+    bindResend();
 
     /* The sign-in configuration comes with the bootstrap. It is asked for
        on every page load, and it is the same answer for everybody. */
@@ -572,7 +604,8 @@
       cfg.hcaptchaConfigured = !!d.hcaptchaConfigured;
       if (cfg.hcaptchaConfigured) {
         window.__onHcaptchaReady = function () {
-          renderCaptcha("hcaptcha-login"); renderCaptcha("hcaptcha-register"); renderCaptcha("hcaptcha-forgot");
+          renderCaptcha("hcaptcha-login"); renderCaptcha("hcaptcha-register");
+          renderCaptcha("hcaptcha-forgot"); renderCaptcha("hcaptcha-resend");
         };
         /* no eager load here: the captcha script (with its scroll listener) is
            fetched by showAuthPage() when someone actually opens a sign-in form */
@@ -580,6 +613,7 @@
         renderCaptcha("hcaptcha-login");
         renderCaptcha("hcaptcha-register");
         renderCaptcha("hcaptcha-forgot");
+        renderCaptcha("hcaptcha-resend");
       }
     });
 

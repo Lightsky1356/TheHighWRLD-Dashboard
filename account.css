@@ -1281,6 +1281,10 @@ body:has(#owner-backdrop.show)>*:not(#mini-player):not(#mini-shortcuts):not(#own
 .login-page .pw-eye{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:32px;height:32px;border:none;background:none;color:rgba(255,255,255,.5);cursor:pointer;border-radius:8px;display:grid;place-items:center;font-size:13px;padding:0}
 .login-page .pw-eye:hover{color:#c4b5fd;background:rgba(255,255,255,.06)}
 .login-page .pw-eye:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
+.reset-resend{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09)}
+.reset-resend .lfp-copy{margin:0 0 8px}
+.reset-resend-btn{margin-top:8px;padding:10px 14px;font-size:12.5px;background:transparent;color:#c4b5fd;border:1px solid rgba(168,85,247,.35)}
+.reset-resend-btn:hover{background:rgba(168,85,247,.12)}
 .login-submit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#f4f1ea;color:#0d0d16;border:none;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:800;letter-spacing:.02em;font-family:inherit;cursor:pointer;margin-top:4px;transition:transform .15s ease}
 .login-submit:hover{transform:translateY(-1px)}
 .login-perks{display:flex;flex-direction:column;gap:13px;margin:22px 0 0;padding:16px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.16);border-radius:14px}
