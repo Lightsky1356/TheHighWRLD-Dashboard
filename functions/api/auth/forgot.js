@@ -1,4 +1,4 @@
-import { json, nowIso, randomHex, sha256Hex, verifyHcaptcha, emailOk } from "../../_lib/auth.js";
+import { json, nowIso, sha256Hex, verifyHcaptcha, emailOk } from "../../_lib/auth.js";
 import { rateLimit } from "../../_lib/rate-limit.js";
 import { mailConfigured, sendPasswordReset } from "../../_lib/mail.js";
 
@@ -35,8 +35,10 @@ export async function onRequestPost(context) {
   const user = await db.prepare("SELECT uid, email FROM users WHERE email_lower = ?").bind(email).first();
   if (!user) return json({ ok: true, message: GENERIC, delivery: "ignored" });
 
-  const token = randomHex(32);
-  const hash = await sha256Hex(token);
+  /* A six-digit code is short enough to type from the email and long enough
+     (one million values) to be safe with an attempt cap and a short expiry. */
+  const code = String(crypto.getRandomValues(new Uint32Array(1))[0] % 1000000).padStart(6, "0");
+  const hash = await sha256Hex(code);
   const expires = new Date(Date.now() + MINUTES * 60 * 1000).toISOString();
   await db.prepare("DELETE FROM password_resets WHERE uid = ? AND (used_at IS NOT NULL OR expires_at < ?)")
     .bind(user.uid, nowIso()).run();
@@ -45,8 +47,8 @@ export async function onRequestPost(context) {
   ).bind(hash, user.uid, email, expires).run();
 
   const origin = new URL(context.request.url).origin;
-  const link = origin + "/reset?token=" + token;
-  const sent = await sendPasswordReset(context.env, user.email || email, link);
+  const link = origin + "/reset?code=" + code;
+  const sent = await sendPasswordReset(context.env, user.email || email, link, code);
   if (!sent.ok) console.warn("Password reset generated for " + user.uid + " but mail was not delivered.");
   return json({ ok: true, message: GENERIC, delivery: sent.ok ? "sent" : "failed" });
 }

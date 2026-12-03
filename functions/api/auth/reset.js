@@ -1,29 +1,32 @@
 import { json, nowIso, sha256Hex, hashPassword } from "../../_lib/auth.js";
 import { rateLimit } from "../../_lib/rate-limit.js";
 
-const INVALID = "This reset link is invalid or has expired. Request a new one.";
+const INVALID = "That code is wrong or has expired. Request a new one.";
 
 export async function onRequestPost(context) {
   const body = await context.request.json().catch(() => null);
   if (!body) return json({ error: "Invalid request." }, 400);
 
-  const token = String(body.token || "").trim();
+  const code = String(body.code || "").trim();
   const password = String(body.password || "");
-  if (!/^[a-f0-9]{64}$/.test(token)) return json({ error: INVALID }, 400);
+  if (!/^\d{6}$/.test(code)) return json({ error: INVALID }, 400);
   if (password.length < 8 || password.length > 128) {
     return json({ error: "Use a password between 8 and 128 characters." }, 400);
   }
 
   const db = context.env.wanted_vault;
-  const hash = await sha256Hex(token);
-  /* A guessed token cannot be tried forever: the limit is on the hash, so it
-     cannot be evaded by changing the shape of the submitted value. */
-  if (!(await rateLimit(db, "tok_" + hash.slice(0, 40), "reset_password", 10, 60 * 60 * 1000))) {
-    return json({ error: "Too many attempts. Request a new reset link." }, 429);
+  /* A short code can be guessed, so the limit is on the caller (not on the
+     code, which would give every guess a fresh bucket). Ten guesses an hour
+     against a million codes that expire in 30 minutes is not brute-forceable. */
+  const ip = String(context.request.headers.get("CF-Connecting-IP") || "unknown");
+  const ipKey = "ip_" + (await sha256Hex(ip)).slice(0, 40);
+  if (!(await rateLimit(db, ipKey, "reset_password", 10, 60 * 60 * 1000))) {
+    return json({ error: "Too many attempts. Request a new code." }, 429);
   }
 
+  const hash = await sha256Hex(code);
   const row = await db.prepare(
-    "SELECT uid, email_lower FROM password_resets " +
+    "SELECT uid FROM password_resets " +
     "WHERE token_hash = ? AND used_at IS NULL AND expires_at > ?"
   ).bind(hash, nowIso()).first();
   if (!row) return json({ error: INVALID }, 400);

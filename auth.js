@@ -438,9 +438,9 @@
     if (!form) return;
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
-      var err = $("resetError"), token = $("resetToken"), pw = $("resetPassword"), confirm = $("resetConfirm");
-      if (!token || !/^[a-f0-9]{64}$/.test(token.value.trim())) {
-        setErr(err, "The reset token is missing or invalid. Open the link from your email.");
+      var err = $("resetError"), code = $("resetCode"), pw = $("resetPassword"), confirm = $("resetConfirm");
+      if (!code || !/^\d{6}$/.test(code.value.trim())) {
+        setErr(err, "Enter the 6-digit code from your reset email.");
         return;
       }
       if (!pw || pw.value.length < 8) { setErr(err, "Use a password of at least 8 characters."); return; }
@@ -451,7 +451,7 @@
       fetchJson("/api/auth/reset", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: token.value.trim(), password: pw.value }),
+        body: JSON.stringify({ code: code.value.trim(), password: pw.value }),
       }).then(function (d) {
         if (btn) { btn.disabled = false; btn.style.opacity = ""; }
         if (d && d.ok) {
@@ -601,12 +601,12 @@
     });
 
     var qs = new URLSearchParams(window.location.search);
-    /* A reset email links straight here. Fill the one-time token so the
+    /* A reset email links straight here. Fill the one-time code so the
        member never has to copy it out of the message. */
-    var resetToken = qs.get("token");
-    if (resetToken && /^[a-f0-9]{64}$/.test(resetToken)) {
-      var tokenInput = $("resetToken");
-      if (tokenInput) tokenInput.value = resetToken;
+    var resetCode = qs.get("code");
+    if (resetCode && /^\d{6}$/.test(resetCode)) {
+      var codeInput = $("resetCode");
+      if (codeInput) codeInput.value = resetCode;
       if ((location.pathname || "").replace(/\/+$/, "") === "/reset" && typeof window.switchAppPage === "function") {
         window.switchAppPage("reset");
       }
