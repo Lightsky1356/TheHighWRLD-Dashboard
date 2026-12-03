@@ -398,7 +398,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./cover-artists.js?v=thw-v95" defer></script>
 <script src="./credits-wall.js?v=thw-v17" defer></script>
 <script src="./suggestions.js?v=thw-v3" defer=""></script>
-<script src="./auth.js?v=thw-v20" defer=""></script>
+<script src="./auth.js?v=thw-v21" defer=""></script>
 <script src="./wanted-realtime.js?v=thw-v5" defer=""></script>
 <script src="./reports.js?v=thw-v5" defer=""></script>
 <script src="./owner-vault-sync.js?v=thw-v4" defer></script>
@@ -1532,20 +1532,19 @@ TheHighWRLD.Dashboard-1.0.5.AppImage          A3410D57965F2C54A94AB4368EA843AD19
         <label class="login-label" for="loginPassword">Password</label>
         <input id="loginPassword" name="password" type="password" placeholder="" autocomplete="current-password" required="">
         <button type="button" class="login-forgot" id="loginForgotBtn">Forgot your password?</button>
-        <div class="login-forgot-panel" id="loginForgotPanel" hidden>
-          <p class="lfp-copy">Enter the email on your account. If it exists, a one-time reset link will arrive there.</p>
-          <form id="forgotForm" class="login-form lfp-form" novalidate="">
-            <label class="login-label" for="forgotEmail">Email</label>
-            <input id="forgotEmail" name="email" type="email" placeholder="" autocomplete="email" required="">
-            <div id="hcaptcha-forgot" class="auth-hcaptcha" style="margin:10px 0;min-height:0"></div>
-            <p id="forgotStatus" class="auth-error" role="status" aria-live="polite" style="display:none"></p>
-            <button type="submit" class="login-submit">Send reset link</button>
-          </form>
-          <p class="lfp-alt">No access to your email? <a href="https://discord.gg/eBSTvCUgBp" target="_blank" rel="noopener">Ask on Discord</a> or sign in with Discord above.</p>
-        </div>
         <div id="hcaptcha-login" class="auth-hcaptcha" style="margin:12px 0;min-height:78px"></div>
         <p id="authError" class="auth-error" style="display:none"></p>
         <button type="submit" id="btnLoginSubmit" class="login-submit"><span data-i18n="signIn">Sign in</span></button>
+      </form>
+      <!-- A form cannot be nested in #loginForm: the parser would drop it. -->
+      <form class="login-form login-forgot-panel" id="loginForgotPanel" novalidate="" hidden>
+        <p class="lfp-copy">Enter the email on your account. If it exists, a one-time reset link will arrive there.</p>
+        <label class="login-label" for="forgotEmail">Email</label>
+        <input id="forgotEmail" name="email" type="email" placeholder="" autocomplete="email" required="">
+        <div id="hcaptcha-forgot" class="auth-hcaptcha" style="margin:10px 0;min-height:0"></div>
+        <p id="forgotStatus" class="auth-error" role="status" aria-live="polite" style="display:none"></p>
+        <button type="submit" class="login-submit">Send reset link</button>
+        <p class="lfp-alt">No access to your email? <a href="https://discord.gg/eBSTvCUgBp" target="_blank" rel="noopener">Ask on Discord</a> or sign in with Discord above.</p>
       </form>
       <form id="registerForm" class="login-form login-form--hidden" autocomplete="on" novalidate="">
         <label class="login-label" for="regEmail">Email</label>

@@ -407,7 +407,7 @@
   function bindForgot() {
     var forgot = $("loginForgotBtn");
     if (forgot) forgot.addEventListener("click", ensureForgotCaptcha);
-    var form = $("forgotForm");
+    var form = $("loginForgotPanel");
     if (!form) return;
     form.addEventListener("submit", function (ev) {
       ev.preventDefault();
