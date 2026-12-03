@@ -398,6 +398,76 @@
     });
   }
 
+  /* ---------- Password recovery ---------- */
+  function ensureForgotCaptcha() {
+    if (!cfg.hcaptchaConfigured) return;
+    loadCaptchaScript();
+    renderCaptcha("hcaptcha-forgot");
+  }
+  function bindForgot() {
+    var forgot = $("loginForgotBtn");
+    if (forgot) forgot.addEventListener("click", ensureForgotCaptcha);
+    var form = $("forgotForm");
+    if (!form) return;
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var status = $("forgotStatus"), email = $("forgotEmail");
+      if (!email || !email.value.trim()) { setErr(status, "Enter your email address."); return; }
+      if (cfg.hcaptchaConfigured && !captchaToken("hcaptcha-forgot")) {
+        setErr(status, "Please complete the captcha to continue.");
+        return;
+      }
+      var btn = form.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; btn.style.opacity = ".6"; }
+      setErr(status, "");
+      fetchJson("/api/auth/forgot", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.value.trim(), hcaptcha: captchaToken("hcaptcha-forgot") }),
+      }).then(function (d) {
+        if (btn) { btn.disabled = false; btn.style.opacity = ""; }
+        setErr(status, (d && d.message) || (d && d.error) || "Something went wrong. Please try again.");
+      }).catch(function () {
+        if (btn) { btn.disabled = false; btn.style.opacity = ""; }
+        setErr(status, "Network error. Please try again.");
+      });
+    });
+  }
+  function bindReset() {
+    var form = $("resetForm");
+    if (!form) return;
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var err = $("resetError"), token = $("resetToken"), pw = $("resetPassword"), confirm = $("resetConfirm");
+      if (!token || !/^[a-f0-9]{64}$/.test(token.value.trim())) {
+        setErr(err, "The reset token is missing or invalid. Open the link from your email.");
+        return;
+      }
+      if (!pw || pw.value.length < 8) { setErr(err, "Use a password of at least 8 characters."); return; }
+      if (!confirm || confirm.value !== pw.value) { setErr(err, "The passwords don't match."); return; }
+      var btn = form.querySelector("button[type=submit]");
+      if (btn) { btn.disabled = true; btn.style.opacity = ".6"; }
+      setErr(err, "");
+      fetchJson("/api/auth/reset", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token.value.trim(), password: pw.value }),
+      }).then(function (d) {
+        if (btn) { btn.disabled = false; btn.style.opacity = ""; }
+        if (d && d.ok) {
+          setErr(err, d.message);
+          try { form.reset(); } catch (_) {}
+          setTimeout(function () { if (typeof window.authRoute === "function") window.authRoute("login"); }, 1200);
+        } else {
+          setErr(err, (d && d.error) || "Couldn't reset the password. Please try again.");
+        }
+      }).catch(function () {
+        if (btn) { btn.disabled = false; btn.style.opacity = ""; }
+        setErr(err, "Network error. Please try again.");
+      });
+    });
+  }
+
   /* ---------- Entry ---------- */
   window.showAuthPage = function (view) {
     if (view === "register") {
@@ -437,6 +507,8 @@
       window.showAuthPage("login");
     } else if (kind === "register") {
       window.showAuthPage("register");
+    } else if (kind === "reset") {
+      if (typeof window.switchAppPage === "function") window.switchAppPage("reset");
     }
   };
 
@@ -485,6 +557,8 @@
       toast("Account created. Welcome to the WRLD, " + (d.name || "999") + "!", "success");
       if (typeof window.switchAppPage === "function") window.switchAppPage("account");
     });
+    bindForgot();
+    bindReset();
 
     /* The sign-in configuration comes with the bootstrap. It is asked for
        on every page load, and it is the same answer for everybody. */
@@ -497,12 +571,15 @@
       cfg.hcaptchaSiteKey = d.hcaptchaSiteKey || "";
       cfg.hcaptchaConfigured = !!d.hcaptchaConfigured;
       if (cfg.hcaptchaConfigured) {
-        window.__onHcaptchaReady = function () { renderCaptcha("hcaptcha-login"); renderCaptcha("hcaptcha-register"); };
+        window.__onHcaptchaReady = function () {
+          renderCaptcha("hcaptcha-login"); renderCaptcha("hcaptcha-register"); renderCaptcha("hcaptcha-forgot");
+        };
         /* no eager load here: the captcha script (with its scroll listener) is
            fetched by showAuthPage() when someone actually opens a sign-in form */
       } else {
         renderCaptcha("hcaptcha-login");
         renderCaptcha("hcaptcha-register");
+        renderCaptcha("hcaptcha-forgot");
       }
     });
 
@@ -524,6 +601,16 @@
     });
 
     var qs = new URLSearchParams(window.location.search);
+    /* A reset email links straight here. Fill the one-time token so the
+       member never has to copy it out of the message. */
+    var resetToken = qs.get("token");
+    if (resetToken && /^[a-f0-9]{64}$/.test(resetToken)) {
+      var tokenInput = $("resetToken");
+      if (tokenInput) tokenInput.value = resetToken;
+      if ((location.pathname || "").replace(/\/+$/, "") === "/reset" && typeof window.switchAppPage === "function") {
+        window.switchAppPage("reset");
+      }
+    }
     if (qs.get("auth") === "ok") {
       try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
       setTimeout(function () { toast("You're signed in!", "success"); }, 800);

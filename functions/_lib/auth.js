@@ -37,6 +37,13 @@ function randomHex(n) {
   return hex(bytes);
 }
 
+/* Reset links are stored as hashes: the emailed token itself never lives in
+   the database, so a table read cannot be replayed as a valid link. */
+async function sha256Hex(value) {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(String(value || "")));
+  return hex(new Uint8Array(digest));
+}
+
 function newUid() {
   return "u" + Date.now().toString(36) + randomHex(6).slice(0, 8);
 }
@@ -220,4 +227,4 @@ function uidOk(uid) {
   return /^[A-Za-z0-9_-]{4,64}$/.test(String(uid || ""));
 }
 
-export { json, authJson, nowIso, randomHex, newUid, hashPassword, verifyPassword, getCookie, setSessionCookie, clearSessionCookie, createSession, getSessionUser, destroySession, verifyHcaptcha, emailOk, uidOk, SESSION_COOKIE };
+export { json, authJson, nowIso, randomHex, sha256Hex, newUid, hashPassword, verifyPassword, getCookie, setSessionCookie, clearSessionCookie, createSession, getSessionUser, destroySession, verifyHcaptcha, emailOk, uidOk, SESSION_COOKIE };
