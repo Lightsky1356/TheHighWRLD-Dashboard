@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v701';
+const VERSION = 'thw-v702';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -39,12 +39,12 @@ const PRECACHE = [
   './tracks.js?v=thw-v21',
   './browser-id3-writer.js?v=thw-v3',
   './bootstrap-client.js?v=thw-v3',
-  './account.js?v=thw-v129',
+  './account.js?v=thw-v130',
   './stats-page.js?v=thw-v1',
   './effects.js?v=thw-v2',
   './theme-drift.js?v=thw-v18',
   './i18n.js?v=11',
-  './script.js?v=thw-v140',
+  './script.js?v=thw-v141',
   './palette-picker.js?v=thw-v11',
   './favorites-layout.js?v=thw-v5',
   './desktop-mobile-notifications.js?v=thw-v9',
@@ -137,7 +137,7 @@ const PRECACHE = [
   './player-settings.js?v=thw-v24',
   './profile.js?v=thw-v67',
   './profile.css?v=thw-v33',
-  './cover-pref.js?v=thw-v15',
+  './cover-pref.js?v=thw-v16',
   './assets/settings-era/JUTE.webp',
   './assets/settings-era/AFF.webp',
   './assets/settings-era/HIH.webp',

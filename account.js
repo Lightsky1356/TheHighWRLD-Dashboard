@@ -3786,7 +3786,7 @@ window.profileSectionShown = function () {
     /* Tiles express: Auto / era / seasonal / the 32 built-ins. A built-in
        theme wearing the page (aurora and friends) reads as Auto - it is the
        page's own colours, which is what the Auto definition says. */
-    var picks = "auto era-jute era-aff era-hih era-jw999 era-bdm era-nd era-gbgr era-wod era-drfl era-out era-post default violet embers obsidian aurora sakura ocean royal neon blood storm forest sunset ice candy matrix cyber gold galaxy lava toxic rose oled ultraviolet pharaoh dragon mint tangerine grape pumpkin silver midnight newyear valentines stpatricks easter july4 halloween thanksgiving christmas".split(" ");
+    var picks = "auto era-jute era-aff era-hih era-jw999 era-bdm era-nd era-gbgr era-wod era-drfl era-out era-post default violet embers obsidian aurora sakura ocean royal neon blood storm forest sunset ice candy matrix cyber gold galaxy lava toxic rose oled ultraviolet pharaoh dragon mint tangerine grape pumpkin silver midnight newyear valentines stpatricks easter july4 halloween thanksgiving christmas birthday".split(" ");
     document.querySelectorAll('input[name="appearanceTheme"]').forEach(function (r) {
       r.checked = (r.value === v) || (v === "default" && r.value === "auto") || (picks.indexOf(v) === -1 && r.value === "auto");
     });

@@ -93,6 +93,12 @@
   function paintAutoTheme() {
     try {
       var theme = document.documentElement.getAttribute("data-theme") || "default";
+      if (theme === "birthday") {
+        /* The Birthday theme wears the same palettes as Auto, just with its
+           own colours. Repaint on track changes so the choice stays visible. */
+        if (window.thwPaintAmbient) window.thwPaintAmbient();
+        return;
+      }
       if (theme !== "default" && theme !== "auto") {
         if (window.thwClearAmbient) window.thwClearAmbient();
         return;
@@ -162,11 +168,24 @@
   function paintControlIcons() {
     try {
       var cover = currentCover();
-      if (!cover) return;
+      var root = document.documentElement;
+      if ((document.documentElement.getAttribute("data-theme") || "default") === "birthday") {
+        /* Control icons follow the Birthday palette, not whatever track is
+           playing, so the whole page agrees with the chosen palette. */
+        root.style.setProperty("--thw-cover-grad", "linear-gradient(135deg,#a855f7,#000000,#4169e1,#a855f7)");
+        root.style.setProperty("--thw-cover-c1", "#a855f7");
+        root.style.setProperty("--thw-cover-c2", "#4169e1");
+        return;
+      }
+      if (!cover) {
+        root.style.removeProperty("--thw-cover-grad");
+        root.style.removeProperty("--thw-cover-c1");
+        root.style.removeProperty("--thw-cover-c2");
+        return;
+      }
       var raw = (typeof coverGradientRaw === "function") ? coverGradientRaw(cover)
         : (typeof getCoverGradientValue === "function" ? getCoverGradientValue(cover) : "");
       if (!raw) return;
-      var root = document.documentElement;
       root.style.setProperty("--thw-cover-grad", String(raw));
       var cols = String(raw).match(/hsl\([^)]+\)|rgb\([^)]+\)|#[0-9a-fA-F]{3,8}/g) || [];
       if (cols[0]) root.style.setProperty("--thw-cover-c1", cols[0]);
@@ -176,7 +195,7 @@
   window.paintControlIcons = paintControlIcons;
 
   window.paintDeckWash = paintDeckWash;
-  window.addEventListener('thw:appearance-changed', function () { paintDeckCover(); paintAutoTheme(); });
+  window.addEventListener('thw:appearance-changed', function () { paintDeckCover(); paintAutoTheme(); paintControlIcons(); });
   window.addEventListener('thw:trackplaying', function () { paintAutoTheme(); paintControlIcons(); });
   function bootPaint() {
     /* Nothing may be playing on load. thwPaintAmbientSync falls back to the

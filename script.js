@@ -9,6 +9,7 @@ window.thwSwipeDismiss = function (o) {
   var panel = o.panel, backdrop = o.backdrop || null, close = o.onClose;
   var grab = o.grab || [panel], THRESH = 72;
   var startY = null, startScroll = 0, engaged = false, mouse = false;
+  var baseY = 0, baseOpacity = 1, baseBackdrop = 1;
 
   /* Use the element the finger actually touched as the scroller, not always
      the panel: the profile list and the online roster scroll inside it. */
@@ -27,6 +28,17 @@ window.thwSwipeDismiss = function (o) {
     panel.style.opacity = "";
     if (backdrop) backdrop.style.opacity = "";
   }
+  /* Inline overrides are only for the lifetime of the gesture. Clearing them
+     lets each sheet's own open animation play again the next time it opens. */
+  function settle() {
+    panel.style.transition = "";
+    panel.style.animation = "";
+    panel.style.willChange = "";
+    if (backdrop) {
+      backdrop.style.transition = "";
+      backdrop.style.animation = "";
+    }
+  }
   function onStart(y, node) {
     startY = y; engaged = false;
     var s = scroller(node);
@@ -36,20 +48,37 @@ window.thwSwipeDismiss = function (o) {
     if (startY === null) return;
     var dy = y - startY;
     /* Downward only, and only from the top of the sheet's own scroll area. */
-    if (dy < -8 || (startScroll > 0 && dy < 24)) { reset(); return; }
+    if (dy < -8 || (startScroll > 0 && dy < 24)) { reset(); settle(); return; }
     if (dy <= 0) return;
     if (!engaged) {
       engaged = true;
-      /* A CSS opening animation sits above inline styles in the cascade.
-         Cancel it or a fast swipe right after opening looks stuck. */
+      /* Read the in-flight opening animation before cancelling it, so the
+         sheet carries on from where it actually is instead of jumping. */
+      try {
+        var cs = getComputedStyle(panel);
+        var mt = new DOMMatrixReadOnly(cs.transform === "none" ? "" : cs.transform);
+        baseY = mt.m42 || 0;
+        baseOpacity = parseFloat(cs.opacity) || 1;
+        if (backdrop) baseBackdrop = parseFloat(getComputedStyle(backdrop).opacity) || 1;
+      } catch (_) { baseY = 0; baseOpacity = 1; baseBackdrop = 1; }
+      /* Opening animations outrank inline styles in the cascade. Cancel both
+         the panel's and the dim's, otherwise the sheet slides while the dim
+         stays put - the two look detached from each other. */
       panel.style.animation = "none";
+      panel.style.willChange = "transform, opacity";
+      if (backdrop) backdrop.style.animation = "none";
     }
     if (e && e.cancelable) e.preventDefault();
     var eased = dy > 120 ? 120 + (dy - 120) * 0.6 : dy;
     panel.style.transition = "none";
-    panel.style.transform = "translateY(" + eased + "px)";
-    panel.style.opacity = String(Math.max(0.35, 1 - eased / 480));
-    if (backdrop) backdrop.style.opacity = String(Math.max(0, 1 - eased / 240));
+    panel.style.transform = "translateY(" + (baseY + eased) + "px)";
+    panel.style.opacity = String(Math.max(0.35, baseOpacity - eased / 480));
+    if (backdrop) {
+      /* No CSS transition while dragging: the dim must track the finger with
+         the panel, not lag half a second behind it. */
+      backdrop.style.transition = "none";
+      backdrop.style.opacity = String(Math.max(0, baseBackdrop - eased / 240));
+    }
   }
   function onEnd(e) {
     if (startY === null) return;
@@ -65,18 +94,12 @@ window.thwSwipeDismiss = function (o) {
       if (backdrop) backdrop.style.opacity = "0";
       setTimeout(function () {
         try { close(); } catch (e) {}
-        panel.style.transition = "";
-        panel.style.animation = "";
         reset();
-        if (backdrop) backdrop.style.transition = "";
+        settle();
       }, 230);
     } else {
       reset();
-      setTimeout(function () {
-        panel.style.transition = "";
-        panel.style.animation = "";
-        if (backdrop) backdrop.style.transition = "";
-      }, 230);
+      setTimeout(settle, 230);
     }
     if (wasMouse && e && e.pointerId !== undefined) {
       try { panel.releasePointerCapture(e.pointerId); } catch (_) {}
@@ -473,7 +496,19 @@ function _thwFlag(k, d) {
   } catch (e) { return d; }
 }
 function _thwHslRgba(hsl, alpha) {
-  var m = String(hsl || "").match(/hsl\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*\)/);
+  var raw = String(hsl || "");
+  /* The Birthday palette is hex; accept it (and rgb) as well as the hsl stops
+     the cover gradients use, so every palette can paint the same colours. */
+  var hex = raw.match(/^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i);
+  if (hex) {
+    var hx = hex[1];
+    if (hx.length === 3) hx = hx[0] + hx[0] + hx[1] + hx[1] + hx[2] + hx[2];
+    var num = parseInt(hx.slice(0, 6), 16);
+    return "rgba(" + ((num >> 16) & 255) + "," + ((num >> 8) & 255) + "," + (num & 255) + "," + alpha + ")";
+  }
+  var rgbm = raw.match(/rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i);
+  if (rgbm) return "rgba(" + rgbm[1] + "," + rgbm[2] + "," + rgbm[3] + "," + alpha + ")";
+  var m = raw.match(/hsl\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*\)/);
   if (!m) return "rgba(128,96,200," + alpha + ")";
   var h = +m[1], s = +m[2] / 100, l = +m[3] / 100;
   var c = (1 - Math.abs(2 * l - 1)) * s, x = c * (1 - Math.abs(((h / 60) % 2) - 1)), mm = l - c / 2, r, g, b;
@@ -499,19 +534,22 @@ function _thwClearAmbient() {
 }
 window.thwClearAmbient = _thwClearAmbient;
 /* Auto: every colour in the playing cover becomes the theme. The palette
-   choice decides how those colours are shown - Default, Blobs, Glow, Wash,
-   Wave or Liquid. With nothing playing the site's own theme stays in charge. */
+   choice decides how those colours are shown. Birthday runs through the same
+   engine with its own purple/black/royal-blue stops, so switching palettes
+   visibly changes the Birthday theme instead of being discarded. */
+var BIRTHDAY_PALETTE = ["#a855f7", "#000000", "#4169e1", "#a855f7"];
 window.thwPaintAmbient = function (url) {
   var theme = "default";
   try { theme = document.documentElement.getAttribute("data-theme") || "default"; } catch (e) {}
-  if (theme !== "default" && theme !== "auto") { _thwClearAmbient(); return; }
+  if (theme !== "default" && theme !== "auto" && theme !== "birthday") { _thwClearAmbient(); return; }
   try {
-    var cols = _thwGradientColors(url);
+    var birthday = theme === "birthday";
+    var cols = birthday ? BIRTHDAY_PALETTE.slice() : _thwGradientColors(url);
     var n = cols.length;
     var palette = "default";
     try { palette = (window.wrldPlayerSettings && window.wrldPlayerSettings.get("coverPalette")) || "default"; } catch (e) {}
-    /* Every palette uses the playing cover's own colour stops - no invented
-       shades. Only their arrangement and motion differ. */
+    /* Every palette uses the same colour stops - the cover's in Auto, the
+       Birthday trio in Birthday. Only their arrangement and motion differ. */
     var themeCols = cols;
     var first = themeCols[0], last = themeCols[themeCols.length - 1];
     var H = document.documentElement;
@@ -588,7 +626,8 @@ window.thwPaintAmbient = function (url) {
         sizes.push("auto");
       }
     }
-    layers.push("linear-gradient(180deg,#07080f 0%,#0a0b13 100%)");
+    layers.push(birthday ? "linear-gradient(180deg,#050308 0%,#000000 100%)"
+      : "linear-gradient(180deg,#07080f 0%,#0a0b13 100%)");
     sizes.push("auto");
     H.style.setProperty("--th-bg", layers.join(","));
     H.style.setProperty("--th-bg-size", sizes.join(","));
@@ -596,6 +635,9 @@ window.thwPaintAmbient = function (url) {
 };
 window.thwPaintAmbientSync = function (v) {
   try {
+    /* Birthday has its own palette source, but it still wants a palette
+       painted even with nothing playing - otherwise picking one does nothing. */
+    if (v === "birthday") { window.thwPaintAmbient(); return; }
     var pick = v === "auto" ? "default" : v;
     if (pick === "default") {
       /* Only a playing track supplies a cover palette. With nothing playing,
