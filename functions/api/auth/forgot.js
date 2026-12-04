@@ -62,9 +62,5 @@ export async function onRequestPost(context) {
   const link = origin + "/reset?code=" + code;
   const sent = await sendPasswordReset(context.env, user.email || email, link, code);
   if (!sent.ok) console.warn("Password reset generated for " + user.uid + " but mail was not delivered.");
-  const result = { ok: true, message: GENERIC, delivery: sent.ok ? "sent" : "failed" };
-  /* A debug-only field for diagnosing mail delivery; normal responses are
-     unchanged and never reveal whether the account exists. */
-  if (body.debug === true && !sent.ok) result.mailError = { status: sent.status, detail: sent.detail };
-  return json(result);
+  return json({ ok: true, message: GENERIC, delivery: sent.ok ? "sent" : "failed" });
 }

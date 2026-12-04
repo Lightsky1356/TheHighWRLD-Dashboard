@@ -45,7 +45,7 @@ export async function sendPasswordReset(env, to, link, code) {
     if (!resp.ok) {
       const detail = await resp.text().catch(() => "");
       console.warn("Resend rejected password reset mail:", resp.status, detail.slice(0, 300));
-      return { ok: false, configured: true, status: resp.status, detail: detail.slice(0, 300) };
+      return { ok: false, configured: true };
     }
     return { ok: true, configured: true };
   } catch (e) {
