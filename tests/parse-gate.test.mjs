@@ -1227,8 +1227,10 @@ if (!pillFor) {
 /* script.js's boot timer must not force the home page when the URL says otherwise. */
 const BOOT_FORCES_HOME =
   'setTimeout(function(){try{window.switchAppPage("home")}catch(e){}showWrldLog()},0);';
+/* The splash can be shown immediately or deferred off the critical path; the
+   guard that keeps deep links intact is what this check is protecting. */
 const BOOT_YIELDS =
-  'setTimeout(function(){var _p=(location.pathname||"/").replace(/\\/+$/,"");if(_p!=="/"&&_p!=="")return;try{window.switchAppPage("home")}catch(e){}try{showWrldLog()}catch(e){}},0);';
+  'setTimeout(function(){var _p=(location.pathname||"/").replace(/\\/+$/,"");if(_p!=="/"&&_p!=="")return;try{window.switchAppPage("home")}catch(e){}';
 if (scriptSrc.includes(BOOT_FORCES_HOME)) {
   structureFail("script.js's boot timer still forces the home page on every load, which rewrites every deep link to /");
 } else if (!scriptSrc.includes(BOOT_YIELDS)) {

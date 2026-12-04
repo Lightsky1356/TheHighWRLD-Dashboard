@@ -144,9 +144,9 @@
       requestAnimationFrame(frame);
       return;
     }
-    /* The drift is slow and subtle: 30 paints a second look identical to 60,
-       but halve the style writes every frame the browser has to make good. */
-    if (now - lastFrame < 32) {
+    /* The drift is slow and subtle: 20 paints a second look identical to 60,
+       and every paint is a style write the browser has to make good on. */
+    if (now - lastFrame < 50) {
       requestAnimationFrame(frame);
       return;
     }
