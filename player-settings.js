@@ -336,6 +336,9 @@
          is said once, not on every retry, and said again when Discord
          comes back. */
       var drpSaidNotAnswering = false;
+      /* Retries fire every few seconds; one toast per new problem (or at most
+         one every 30s) is enough. */
+      var drpLastError = null, drpLastErrorAt = 0;
       function sayAboutDiscord(st){
         var connected = !!(st && st.loggedIn && st.available);
         var enabled = !!(st && st.enabled);
@@ -357,6 +360,17 @@
         }
       }
       window.highwrld.onDrpEvent(function(payload){
+        if(payload && payload.type === 'error'){
+          var msg = String(payload.message || 'Discord Rich Presence failed');
+          var now = Date.now();
+          if(msg !== drpLastError || now - drpLastErrorAt > 30000){
+            drpLastError = msg; drpLastErrorAt = now;
+            /* The status fallback would otherwise say the same thing twice. */
+            drpSaidNotAnswering = true;
+            if(typeof showToastSimple === 'function') showToastSimple(msg, { type: 'error' });
+          }
+          return;
+        }
         if(payload && payload.type === 'status'){
           var st = payload.status || {};
           try { sayAboutDiscord(st); } catch (e) {}

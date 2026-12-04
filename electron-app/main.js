@@ -64,7 +64,7 @@ const drp = {
 function status() {
   /* say which of the three things is actually missing, so the settings panel can
      explain itself instead of showing a dead toggle */
-  let problem = rpcError || null;
+  let problem = drp.error || rpcError || null;
   if (!problem && !rpc) problem = "the Discord client library is not installed";
   if (!problem && !CLIENT_ID) problem = "no Discord application id is set in electron-app/main.js";
 
@@ -95,12 +95,17 @@ function toPage(payload) {
 function buildActivity(a) {
   if (!a || !a.title) return null;
   /* Discord rejects a payload with no details, so only send what we really have */
-  const details = { state: a.artist || "Juice WRLD" };
-  if (a.album) details.state = a.artist ? a.artist + " - " + a.album : a.album;
-
+  /* Discord requires `state` and `details` to be plain strings. Sending an
+     object as `details` (as this did) is rejected, so nothing ever appeared. */
+  const state = a.album
+    ? (a.artist ? a.artist + " - " + a.album : a.album)
+    : (a.artist || "Juice WRLD");
   const act = {
-    details,
-    largeImageKey: a.cover || CONFIG.defaultCoverKey,
+    details: String(a.title),
+    state: String(state),
+    /* Artwork in Rich Presence must be an uploaded ASSET KEY, not a cover URL
+       or file name. Only send a key when one is configured. */
+    largeImageKey: CONFIG.defaultCoverKey || undefined,
     largeImageText: a.title,
     /* marks the activity as a media session - it is not a paused flag */
     instance: true,
@@ -160,6 +165,12 @@ function setState(patch) {
   toPage({ type: "status", status: status() });
 }
 
+/* A real failure is more than a status field: the page turns these into an
+   error toast so a member is never left wondering why the status never shows. */
+function reportDrpError(message, reason) {
+  toPage({ type: "error", message: String(message || "Discord Rich Presence failed"), reason: reason || "generic" });
+}
+
 function teardown() {
   if (drp.retry) { clearTimeout(drp.retry); drp.retry = null; }
   if (drp.retryActivity) { clearTimeout(drp.retryActivity); drp.retryActivity = null; }
@@ -173,13 +184,20 @@ function teardown() {
 }
 
 function connect() {
-  if (!rpc || !CLIENT_ID) { setState({ available: !!rpc && !!CLIENT_ID }); return; }
+  if (!rpc || !CLIENT_ID) {
+    const why = rpcError || (CLIENT_ID ? "" : "no Discord application id is set in electron-app/main.js");
+    setState({ available: !!rpc && !!CLIENT_ID, error: why || null });
+    reportDrpError(why || "Discord Rich Presence is not available in this build", "unavailable");
+    return;
+  }
   if (drp.client) return;
   let client;
   try {
     client = new rpc.Client({ transport: "ipc" });
   } catch (e) {
-    setState({ error: "could not start the Discord client" });
+    const msg = String(e && e.message || e);
+    setState({ error: msg });
+    reportDrpError(msg, "client");
     return;
   }
   drp.client = client;
@@ -189,18 +207,21 @@ function connect() {
     pushActivity();
   });
   client.on("disconnected", function () {
-    setState({ connected: false, loggedIn: false });
+    setState({ connected: false, loggedIn: false, error: "Discord disconnected" });
     scheduleRetry();
   });
   client.on("error", function (e) {
-    setState({ connected: false, loggedIn: false, error: String(e && e.message || e) });
+    const msg = String(e && e.message || e);
+    setState({ connected: false, loggedIn: false, error: msg });
+    reportDrpError(msg, "client");
   });
 
   client.login({ clientId: CLIENT_ID }).catch(function (e) {
     /* Not having Discord open yet is the common case, not a fault - the library
        rejects with "connection closed" rather than emitting "disconnected", so
        without this retry the toggle would stay dead until it was clicked again. */
-    setState({ error: "waiting for the Discord desktop app", connected: false, loggedIn: false });
+    setState({ error: "Discord desktop app is not open", connected: false, loggedIn: false });
+    reportDrpError("Discord is not open. Start the Discord desktop app to show your status.", "not-open");
     scheduleRetry();
   });
 }
