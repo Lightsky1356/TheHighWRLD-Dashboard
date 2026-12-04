@@ -1239,6 +1239,14 @@ if (scriptSrc.includes(BOOT_FORCES_HOME)) {
   structureOk("script.js's boot timer only forces home at /, so deep links survive it");
 }
 
+/* A page section with an inline display override cannot be hidden by
+   switchAppPage, so the Lobby (and its hero art) would show on every tab. */
+if (/id="page-section-[^"]+"[^>]*style="[^"]*display\s*:\s*block/i.test(html)) {
+  structureFail("a page section has an inline display override and will show on other tabs");
+} else {
+  structureOk("no page section pins display inline; .active alone controls visibility");
+}
+
 /* And account.js must send an unrecognised path home rather than leaving the page
    blank, since script.js now declines to do it. */
 if (!accountSrc.includes('window.switchAppPage(bootPage || "home")')) {
