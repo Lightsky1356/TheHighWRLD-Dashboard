@@ -1265,26 +1265,11 @@ body:has(#owner-backdrop.show)>*:not(#mini-player):not(#mini-shortcuts):not(#own
 .login-form{display:flex;flex-direction:column;gap:10px;margin-bottom:0}
 .login-form--hidden{display:none}
 .login-label{display:block;font-size:11px;font-weight:700;color:rgba(255,255,255,.5);margin-bottom:-4px}
-.login-form input[type="email"],.login-form input[type="password"],.login-form input[type="text"]{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-size:14px;color:#fff;font-family:inherit;width:100%;box-sizing:border-box}
-.login-form input[type="email"]:focus,.login-form input[type="password"]:focus,.login-form input[type="text"]:focus{outline:none;border-color:rgba(168,85,247,.45);box-shadow:0 0 0 2px rgba(168,85,247,.18)}
+.login-form input[type="email"],.login-form input[type="password"]{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:12px 14px;font-size:14px;color:#fff;font-family:inherit;width:100%;box-sizing:border-box}
+.login-form input[type="email"]:focus,.login-form input[type="password"]:focus{outline:none;border-color:rgba(168,85,247,.45);box-shadow:0 0 0 2px rgba(168,85,247,.18)}
 .login-form input::placeholder{color:rgba(255,255,255,.22)}
 .login-forgot{background:none;border:none;padding:0;color:#c4b5fd;font-family:inherit;font-size:11.5px;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left;width:max-content}
-.login-forgot-panel{margin:4px 0 0;padding:14px;font-size:11.5px;line-height:1.6;color:rgba(255,255,255,.72);background:rgba(168,85,247,.07);border:1px solid rgba(168,85,247,.22);border-radius:12px}
-.lfp-copy{margin:0 0 10px;color:#c4b5fd}
-.lfp-form{display:flex;flex-direction:column;gap:4px}
-.lfp-form .login-submit{margin-top:8px;padding:10px 14px;font-size:12.5px}
-.lfp-alt{margin:10px 0 0;color:rgba(255,255,255,.48);font-size:10.5px}
-.lfp-alt a{color:#c4b5fd}
-#resetCode{font-family:ui-monospace,Menlo,monospace;font-size:15px;letter-spacing:.34em;text-align:center}
-.login-page .pw-wrap{position:relative;display:block}
-.login-page .pw-wrap input{padding-right:44px}
-.login-page .pw-eye{position:absolute;top:50%;right:5px;transform:translateY(-50%);width:32px;height:32px;border:none;background:none;color:rgba(255,255,255,.5);cursor:pointer;border-radius:8px;display:grid;place-items:center;font-size:13px;padding:0}
-.login-page .pw-eye:hover{color:#c4b5fd;background:rgba(255,255,255,.06)}
-.login-page .pw-eye:focus-visible{outline:2px solid #a78bfa;outline-offset:1px}
-.reset-resend{margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.09)}
-.reset-resend .lfp-copy{margin:0 0 8px}
-.reset-resend-btn{margin-top:8px;padding:10px 14px;font-size:12.5px;background:transparent;color:#c4b5fd;border:1px solid rgba(168,85,247,.35)}
-.reset-resend-btn:hover{background:rgba(168,85,247,.12)}
+.login-forgot-panel{margin:0;padding:11px 13px;font-size:11px;line-height:1.6;color:#fda4af;background:rgba(248,113,113,.09);border:1px solid rgba(248,113,113,.25);border-radius:10px}
 .login-submit{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;background:#f4f1ea;color:#0d0d16;border:none;border-radius:12px;padding:14px 16px;font-size:14px;font-weight:800;letter-spacing:.02em;font-family:inherit;cursor:pointer;margin-top:4px;transition:transform .15s ease}
 .login-submit:hover{transform:translateY(-1px)}
 .login-perks{display:flex;flex-direction:column;gap:13px;margin:22px 0 0;padding:16px;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.16);border-radius:14px}
