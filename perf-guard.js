@@ -1,0 +1,32 @@
+/* Keeps the site smooth on weak devices without stripping the look from
+   fast ones. A short frame sample after load (plus low-core/low-memory and
+   reduced-motion hints) switches on perf-lite.css. The choice sticks for the
+   session so a member never sees the visual mode flip back and forth. */
+(function () {
+  "use strict";
+  var KEY = "thw_perf_lite";
+  function enable() {
+    document.documentElement.classList.add("perf-lite");
+    try { localStorage.setItem(KEY, "1"); } catch (e) {}
+  }
+  try { if (localStorage.getItem(KEY) === "1") { document.documentElement.classList.add("perf-lite"); return; } } catch (e) {}
+  try {
+    var weak = (navigator.hardwareConcurrency || 8) <= 4 ||
+      (navigator.deviceMemory || 8) <= 4 ||
+      (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (weak) { enable(); return; }
+  } catch (e) {}
+
+  function sample() {
+    var start = performance.now(), last = 0, frames = 0, slow = 0;
+    function tick(now) {
+      if (last && now - last > 26) slow++;
+      last = now; frames++;
+      if (now - start < 1200 && frames < 75) { requestAnimationFrame(tick); return; }
+      if (frames > 20 && slow / frames > 0.22) enable();
+    }
+    requestAnimationFrame(tick);
+  }
+  if (document.readyState === "complete") setTimeout(sample, 300);
+  else window.addEventListener("load", function () { setTimeout(sample, 300); }, { once: true });
+})();
