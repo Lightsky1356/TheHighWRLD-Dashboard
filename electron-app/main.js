@@ -103,21 +103,27 @@ function buildActivity(a) {
   const act = {
     details: String(a.title),
     state: String(state),
-    /* Artwork in Rich Presence must be an uploaded ASSET KEY, not a cover URL
-       or file name. Only send a key when one is configured. */
-    largeImageKey: CONFIG.defaultCoverKey || undefined,
-    largeImageText: a.title,
     /* marks the activity as a media session - it is not a paused flag */
     instance: true,
   };
+
+  /* Discord accepts an https cover URL as large_image, so the art on the
+     profile is the art of the track actually playing. Fall back to an
+     uploaded asset key only when the page could not supply a URL. */
+  const assets = { large_text: a.title };
+  if (a.cover && /^https:\/\//i.test(a.cover)) assets.large_image = String(a.cover);
+  else if (CONFIG.defaultCoverKey) assets.large_image = CONFIG.defaultCoverKey;
+  act.assets = assets;
 
   if (a.startedAt) act.startTimestamp = a.startedAt;
 
   if (a.paused) {
     /* The KEY is what makes this visible. smallImageText on its own draws
        nothing at all, which is why the paused state never appeared. */
-    act.smallImageKey = CONFIG.pauseAssetKey;
-    act.smallImageText = "Paused";
+    if (CONFIG.pauseAssetKey) {
+      assets.small_image = CONFIG.pauseAssetKey;
+      assets.small_text = "Paused";
+    }
     /* no end time while paused, otherwise the progress keeps running */
   } else if (a.duration) {
     act.endTimestamp = a.startedAt ? a.startedAt + a.duration : undefined;

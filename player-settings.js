@@ -270,12 +270,24 @@
         window.highwrld.clearActivity();
         return;
       }
-      var artist = 'Juice WRLD';
+      var artist = 'Juice WRLD', album = '', tr = null;
       try{
         if(typeof trackList !== 'undefined' && trackList && typeof currentTrackIndex === 'number'){
-          var t = trackList[currentTrackIndex];
-          if(t){ artist = t.artist || artist; if(t.album) title = t.title; }
+          tr = trackList[currentTrackIndex];
+          if(tr){ artist = tr.artist || artist; if(tr.album) title = tr.title; }
         }
+      }catch(e){}
+      /* The album/tag shown in the vault, and a real cover URL Discord can
+         fetch. The deck image may be a blob: URL from the prefetcher, which
+         Discord cannot load, so prefer the catalogue cover and resolve it. */
+      try{ if(tr && typeof getTrackAlbum === 'function') album = getTrackAlbum(tr) || ''; }catch(e){}
+      var coverUrl = '';
+      try{
+        var raw = '';
+        if(tr) raw = (typeof window.wrldCoverFor === 'function' ? window.wrldCoverFor(tr) : tr.cover) || '';
+        if(!raw) raw = cover;
+        if(raw){ coverUrl = new URL(String(raw), location.href).href; }
+        if(/^blob:/i.test(coverUrl)) coverUrl = '';
       }catch(e){}
       /* duration is NaN until the new track's metadata arrives, and sending 0
          puts a bogus "0 seconds" presence on screen for a moment. Only report a
@@ -284,8 +296,8 @@
       window.highwrld.setActivity({
         title: title,
         artist: artist,
-        /* Discord keys off the bare file name, not a path */
-        cover: cover ? String(cover).split('/').pop().replace(/\.[a-z0-9]+$/i, '') : '',
+        album: album,
+        cover: coverUrl,
         duration: dur,
         startedAt: dur ? Math.round(Date.now() / 1000 - (audio.currentTime || 0)) : 0,
         paused: !!(audio && audio.paused)
