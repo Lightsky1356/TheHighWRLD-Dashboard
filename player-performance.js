@@ -67,11 +67,18 @@
     if (count > 1) measuredColumns = count;
     return measuredColumns;
   }
+  /* The display mode only changes on a grid toggle or a resize (both call
+     forgetRowHeight). Reading computed style on every render was another
+     forced style recalc on each tab switch, so cache it with the other
+     layout measurements. */
+  var cachedIsGrid = null;
   function isGrid() {
+    if (cachedIsGrid !== null) return cachedIsGrid;
     var el = getContainer();
-    return !!el && getComputedStyle(el).display === "grid";
+    cachedIsGrid = !!el && getComputedStyle(el).display === "grid";
+    return cachedIsGrid;
   }
-  function forgetRowHeight() { measuredRowHeight = 0; measuredColumns = 1; cachedIsScroller = null; }
+  function forgetRowHeight() { measuredRowHeight = 0; measuredColumns = 1; cachedIsScroller = null; cachedIsGrid = null; }
 
   /* Whether this container is its own scroller decides between a windowed and a
      full render, and it only changes at a breakpoint. Reading overflow-y on every
