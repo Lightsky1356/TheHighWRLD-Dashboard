@@ -93,7 +93,11 @@
     }
   }
 
-  setInterval(sync, 400);
+  /* A slow fallback only. The real trigger is the page switch itself: an
+     interval that scanned eight overlays four times a second while a splash
+     was open cost more than the stale locks it was guarding against. */
+  setInterval(sync, 5000);
+  window.addEventListener("thw:pagechange", sync);
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("focus", sync);
   window.addEventListener("pageshow", sync);
