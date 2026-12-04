@@ -829,49 +829,47 @@ window.MATURE_COVERS = [
      The cover's shape is mirrored onto the badge. The WRLD Deck draws its
      cover as a circle inside a square, unclipped wrapper, so a square badge sat
      over it with its corners sticking out past the artwork. */
+  /* Measuring a badge used to read two rects, write four styles, then read
+     again on the next image. With hundreds of covers that forced a full layout
+     per image and made tab switching stutter. Batch every measurement into one
+     frame: all reads first, then all writes. */
+  var badgeQueue = [], badgeRaf = 0;
   function sizeBadge(img, badge) {
-    var parent = badge.parentElement;
-    if (!parent) return;
-    /* The badge is sized from the artwork it sits on.
-     *
-     * It used to measure the image's PARENT, which is the cover box in the
-     * places the badge was written for: the WRLD Deck, the lightbox, a
-     * playlist row. It is not the cover box everywhere. The Top Plays and
-     * Recently Played panels put the artwork straight inside the row - the row
-     * IS the button - so the row's width was published as --cov-w and the badge
-     * was drawn three hundred pixels wide across the track's title.
-     *
-     * So the artwork's own width is what is measured, and the parent is only the
-     * fallback for an image that is not laid out yet. */
-    var box = img.getBoundingClientRect();
-    var parBox = parent.getBoundingClientRect();
-    var w = box.width || parBox.width;
-    if (w > 0) badge.style.setProperty("--cov-w", w + "px");
-    /* The badge is absolutely positioned and fills its parent, which is the
-     * cover box in the places it was written for. Where it is not - the Top
-     * Plays and Recently Played panels put the artwork straight inside the
-     * row - the parent is the whole row, and the badge was drawn over the
-     * track's title.
-     *
-     * So the badge is placed over the artwork itself, not over the parent:
-     * its box is the artwork's box, wherever the artwork happens to sit. The
-     * icon and the label are already sized from the artwork's width; this puts
-     * the box in the same place. */
-    if (box.width > 0) {
-      badge.style.left = (box.left - parBox.left) + "px";
-      badge.style.top = (box.top - parBox.top) + "px";
-      badge.style.width = box.width + "px";
-      badge.style.height = box.height + "px";
-      badge.style.right = "auto";
-      badge.style.bottom = "auto";
-    }
-    if (w > 0 && w < 44) badge.classList.add("is-tiny");
-    else badge.classList.remove("is-tiny");
-    /* The reveal hint needs real room for a second line of words. */
-    if (w >= 118) badge.classList.add("has-hint");
-    else badge.classList.remove("has-hint");
-    var radius = getComputedStyle(img).borderRadius;
-    if (radius) badge.style.borderRadius = radius;
+    if (!badge || !img) return;
+    badgeQueue.push([img, badge]);
+    if (badgeRaf) return;
+    badgeRaf = requestAnimationFrame(function () {
+      badgeRaf = 0;
+      var batch = badgeQueue;
+      badgeQueue = [];
+      var measured = [];
+      for (var i = 0; i < batch.length; i++) {
+        var im = batch[i][0], bd = batch[i][1], par = bd.parentElement;
+        if (!par) continue;
+        measured.push({
+          img: im, badge: bd, parent: par,
+          box: im.getBoundingClientRect(),
+          parBox: par.getBoundingClientRect(),
+          radius: getComputedStyle(im).borderRadius
+        });
+      }
+      for (var j = 0; j < measured.length; j++) {
+        var m = measured[j];
+        var box = m.box, parBox = m.parBox, w = box.width || parBox.width;
+        if (w > 0) m.badge.style.setProperty("--cov-w", w + "px");
+        if (box.width > 0) {
+          m.badge.style.left = (box.left - parBox.left) + "px";
+          m.badge.style.top = (box.top - parBox.top) + "px";
+          m.badge.style.width = box.width + "px";
+          m.badge.style.height = box.height + "px";
+          m.badge.style.right = "auto";
+          m.badge.style.bottom = "auto";
+        }
+        m.badge.classList.toggle("is-tiny", w > 0 && w < 44);
+        m.badge.classList.toggle("has-hint", w >= 118);
+        if (m.radius) m.badge.style.borderRadius = m.radius;
+      }
+    });
   }
   /* Covers are frequently hidden at the moment they are first scanned - the
      WRLD Deck, the lightbox, anything inside a collapsed section - and a
@@ -922,7 +920,9 @@ window.MATURE_COVERS = [
         parent.insertBefore(badge, img.nextSibling);
         img.__nsfwBadge = badge;
       }
-      if (getComputedStyle(parent).position === "static") parent.style.position = "relative";
+      /* Setting this on an already-positioned parent is a no-op; reading
+         computed style here would be another forced layout on every cover. */
+      parent.style.position = "relative";
       sizeBadge(img, badge);
       watchSize(img);
       badge.classList.add("on");

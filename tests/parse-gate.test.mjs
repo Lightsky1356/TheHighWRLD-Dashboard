@@ -805,17 +805,26 @@ if (dupes.length) {
  * --cov-w and the badge was drawn across the track's title. */
 {
   const sc = readFileSync(join(ROOT, "script.js"), "utf8");
-  const sizeM = /function sizeBadge\([\s\S]{0,2400}?\r?\n {2}\}/.exec(sc);
+  const sizeM = /function sizeBadge\([\s\S]{0,3200}?\r?\n {2}\}/.exec(sc);
   if (!sizeM) {
     structureFail("sizeBadge could not be found");
-  } else if (!/img\.getBoundingClientRect\(\)/.test(sizeM[0]) ||
+  } else if (!/\.getBoundingClientRect\(\)/.test(sizeM[0]) ||
              !/(parBox\.width|parent\.getBoundingClientRect\(\)\.width)/.test(sizeM[0])) {
     structureFail("the NSFW badge is not sized from the artwork's own width");
-  } else if (!/badge\.style\.width\s*=\s*box\.width/.test(sizeM[0]) ||
-             !/badge\.style\.left\s*=\s*\(box\.left/.test(sizeM[0])) {
+  } else if (!/\.style\.width\s*=\s*box\.width/.test(sizeM[0]) ||
+             !/\.style\.left\s*=\s*\(box\.left/.test(sizeM[0])) {
     structureFail("the NSFW badge is not placed over the artwork");
   } else {
-    structureOk("the NSFW badge is sized from, and placed over, the artwork");
+    /* All measurements must happen before any style write, or every cover
+       forces a fresh layout and switching tabs stutters again. */
+    const body = sizeM[0];
+    const lastRead = Math.max(...[...body.matchAll(/getBoundingClientRect/g)].map((m) => m.index));
+    const firstWrite = body.indexOf("style.width");
+    if (lastRead > firstWrite) {
+      structureFail("NSFW badge measurements are interleaved with style writes");
+    } else {
+      structureOk("the NSFW badge is batched, sized from, and placed over, the artwork");
+    }
   }
 }
 
