@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v712';
+const VERSION = 'thw-v713';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -39,12 +39,12 @@ const PRECACHE = [
   './tracks.js?v=thw-v21',
   './browser-id3-writer.js?v=thw-v3',
   './bootstrap-client.js?v=thw-v3',
-  './account.js?v=thw-v132',
+  './account.js?v=thw-v133',
   './stats-page.js?v=thw-v1',
   './effects.js?v=thw-v2',
   './theme-drift.js?v=thw-v18',
   './i18n.js?v=11',
-  './script.js?v=thw-v142',
+  './script.js?v=thw-v143',
   './palette-picker.js?v=thw-v11',
   './favorites-layout.js?v=thw-v5',
   './desktop-mobile-notifications.js?v=thw-v9',
@@ -135,7 +135,7 @@ const PRECACHE = [
   './user-relations.js?v=thw-v3',
   './user-menu.js?v=thw-v8',
   './player-settings.js?v=thw-v24',
-  './profile.js?v=thw-v67',
+  './profile.js?v=thw-v68',
   './profile.css?v=thw-v33',
   './cover-pref.js?v=thw-v16',
   './assets/settings-era/JUTE.webp',
@@ -202,7 +202,7 @@ const PRECACHE = [
   './push-client.js?v=thw-v31',
   './simple-toast.js?v=thw-v6',
   './catalogue-watch.js?v=thw-v2',
-  './scroll-lock-sync.js?v=thw-v2',
+  './scroll-lock-sync.js?v=thw-v3',
   './cover-preview.js?v=thw-v7',
 
   /* --- misc page assets --- */

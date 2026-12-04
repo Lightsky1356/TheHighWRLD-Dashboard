@@ -20,6 +20,14 @@
 
   function visible(el) {
     if (!el) return false;
+    /* checkVisibility answers from computed style without forcing layout.
+       The old getBoundingClientRect check measured eight overlays every 400ms
+       whenever any scroll lock existed, which made switching tabs stutter. */
+    try {
+      if (typeof el.checkVisibility === "function") {
+        return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
+      }
+    } catch (_) {}
     var cs = getComputedStyle(el);
     if (cs.display === "none" || cs.visibility === "hidden") return false;
     var r = el.getBoundingClientRect();

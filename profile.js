@@ -1559,9 +1559,11 @@
       if (!locked) {
         var wl = document.getElementById("wrldlog-overlay");
         if (wl) {
-          var d = "";
-          try { d = getComputedStyle(wl).display; } catch (e) {}
-          if (d && d !== "none") locked = true;
+          try {
+            locked = typeof wl.checkVisibility === "function"
+              ? wl.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true })
+              : getComputedStyle(wl).display !== "none";
+          } catch (e) { locked = true; }
         }
       }
       if (!locked && document.querySelector(".modal-overlay.open")) locked = true;

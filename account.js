@@ -4259,6 +4259,19 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
     s.style.width = d.width + "px";
     s.classList.add("visible");
   }
+  /* A tab change rewrites display and classes first; measuring the bubble in
+     that same task forces a full layout. Move the read to the next frame, and
+     collapse rapid switches into one measurement. */
+  var _navBubbleRaf = 0, _navBubbleTarget = null;
+  function _scheduleNavBubble(el) {
+    _navBubbleTarget = el;
+    if (_navBubbleRaf) return;
+    _navBubbleRaf = requestAnimationFrame(function () {
+      _navBubbleRaf = 0;
+      _moveNavBubble(_navBubbleTarget);
+      _navBubbleTarget = null;
+    });
+  }
   function _applyNavState(page) {
     _activeTab = _navTabFor(page);
     if (page !== "profile") _ppPlaylists = null;
@@ -4273,11 +4286,11 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
       /* No nav pill exists for this page - it lives in the More menu instead.
          Only hide the pill bubble, but keep the rest of the state (nav button,
          breadcrumb, render) in sync; the tail of this function must still run. */
-      _moveNavBubble(null);
+      _scheduleNavBubble(null);
     } else {
       var pill = document.getElementById(pillId);
       if (pill) pill.classList.add("active");
-      _moveNavBubble(pill);
+      _scheduleNavBubble(pill);
     }
 
     /* Breadcrumb — Home > Page on every non-home page */
