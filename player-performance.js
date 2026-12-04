@@ -452,6 +452,13 @@
       var container = getContainer();
       if (container && container.scrollTop) container.scrollTop = 0;
       state.sig = null;
+    } else if (state.top && state.sig) {
+      /* The windowed renderer already short-circuits an unchanged paint, but
+         only after measuring rows and the container. On a tab switch neither
+         the list nor the paint changed, so skip those measurements entirely;
+         scroll, resize and track changes still go through renderVisible. */
+      var pipe = state.sig.indexOf("|");
+      if (pipe !== -1 && state.sig.slice(pipe + 1) === paintSig()) return;
     }
     renderVisible();
   }

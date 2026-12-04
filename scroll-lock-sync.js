@@ -97,7 +97,13 @@
      interval that scanned eight overlays four times a second while a splash
      was open cost more than the stale locks it was guarding against. */
   setInterval(sync, 5000);
-  window.addEventListener("thw:pagechange", sync);
+  /* Rapid tab switching must not turn this into eight visibility checks per
+     switch: collapse the burst and reconcile once after the page settles. */
+  var pageSyncTimer = 0;
+  window.addEventListener("thw:pagechange", function () {
+    clearTimeout(pageSyncTimer);
+    pageSyncTimer = setTimeout(sync, 300);
+  });
   document.addEventListener("visibilitychange", sync);
   window.addEventListener("focus", sync);
   window.addEventListener("pageshow", sync);
