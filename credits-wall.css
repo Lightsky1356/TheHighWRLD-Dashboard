@@ -61,7 +61,7 @@
    while it is open. */
 .cw-modal{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px}
 .cw-modal[hidden]{display:none}
-.cw-modal-backdrop{position:absolute;inset:0;background:rgba(4,2,10,.86);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);animation:cw-fade .2s ease both}
+.cw-modal-backdrop{position:absolute;inset:0;background:rgba(4,2,10,.86);backdrop-filter:blur(7.2px);-webkit-backdrop-filter:blur(7.2px);animation:cw-fade .2s ease both}
 .cw-modal-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;max-width:min(920px,96vw);max-height:96vh;padding:52px 26px 26px;border-radius:22px;background:linear-gradient(180deg,rgba(27,21,48,.97),rgba(12,10,26,.97));border:1px solid rgba(168,85,247,.3);box-shadow:0 40px 100px rgba(0,0,0,.72);animation:cw-rise .24s cubic-bezier(.16,1,.3,1) both}
 /* The artwork is the point of the view, so it is as large as the screen
    allows and sits on its own light, the way a picture is looked at. */

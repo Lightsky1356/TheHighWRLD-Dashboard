@@ -49,8 +49,8 @@
   border:1px solid var(--pv-border);
   border-radius:20px;
   padding:20px;
-  backdrop-filter:blur(14px);
-  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(8.4px);
+  -webkit-backdrop-filter:blur(8.4px);
   box-shadow:0 18px 48px rgba(0,0,0,.38);
   min-width:0;
 }
@@ -80,7 +80,7 @@
 .pv2-name{margin:0;font-size:clamp(20px,4.6vw,28px);font-weight:900;letter-spacing:-.02em;text-shadow:0 4px 22px rgba(0,0,0,.6)}
 .pv2-handle{color:rgba(244,242,255,.72);font-size:13px;font-weight:600;margin-top:3px}
 .pv2-joined{color:var(--pv-mute);font-size:12px;margin-top:6px}
-.pv2-era-chip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;background:rgba(6,7,15,.5);border:1px solid rgba(255,255,255,.18);font-size:11px;font-weight:700;color:#fff;backdrop-filter:blur(4px)}
+.pv2-era-chip{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:5px 11px;border-radius:999px;background:rgba(6,7,15,.5);border:1px solid rgba(255,255,255,.18);font-size:11px;font-weight:700;color:#fff;backdrop-filter:blur(6px)}
 .pv2-era-chip i{color:var(--pv-gold)}
 .pv2-hero-actions{display:flex;gap:8px;margin-top:12px}
 .pv2-mini-btn{display:inline-flex;align-items:center;gap:7px;padding:9px 13px;border-radius:9px;background:rgba(6,7,15,.55);border:1px solid rgba(255,255,255,.16);color:var(--pv-text);font-size:12px;font-weight:700;cursor:pointer;backdrop-filter:blur(6px);font-family:inherit}
@@ -334,7 +334,7 @@ a.pv2-song:hover{background:rgba(255,255,255,.06);border-color:var(--pv-border-s
    relocated into #editProfileModal when the profile page asks to edit. */
 .profile-editor{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}
 .profile-editor > .editpf-pane{flex:1 1 auto}
-#editProfileModal.editpf-overlay{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,12,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#editProfileModal.editpf-overlay{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,12,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #editProfileModal.editpf-overlay.open{display:flex}
 .editpf-shell{display:flex;flex-direction:column;width:min(880px,100%);max-height:min(88vh,860px);background:#1d1d21;border:1px solid rgba(255,255,255,.09);border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.55);animation:editpf-in .18s ease}
 @keyframes editpf-in{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
@@ -372,7 +372,7 @@ a.pv2-song:hover{background:rgba(255,255,255,.06);border-color:var(--pv-border-s
    RANK - "Your rank" centred panel, like the reference
    ========================================================================== */
 #xpPanelModal.rank-overlay,
-#achievementsModal.rank-overlay{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,12,.74);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#achievementsModal.rank-overlay{position:fixed;inset:0;z-index:420;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(5,3,12,.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 #xpPanelModal.rank-overlay.open,
 #achievementsModal.rank-overlay.open{display:flex}
 /* The achievements panel is the same size as the WRLD Player Info panel. */

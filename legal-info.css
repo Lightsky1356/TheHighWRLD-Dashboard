@@ -20,8 +20,8 @@
   justify-content: center;
   padding: 20px;
   background: rgba(5, 2, 12, .7);
-  backdrop-filter: blur(8px) saturate(1.15);
-  -webkit-backdrop-filter: blur(8px) saturate(1.15);
+  backdrop-filter: blur(6px) saturate(1.15);
+  -webkit-backdrop-filter: blur(6px) saturate(1.15);
 }
 .legal-info-overlay.open { display: flex; }
 
@@ -38,8 +38,8 @@
      containing block for FIXED descendants, and this panel has none.
      The inset top highlight is what sells it as glass: a lit edge. */
   background: linear-gradient(165deg, rgba(41, 30, 68, .58), rgba(13, 8, 26, .72));
-  -webkit-backdrop-filter: blur(22px) saturate(1.5);
-  backdrop-filter: blur(22px) saturate(1.5);
+  -webkit-backdrop-filter: blur(13.2px) saturate(1.5);
+  backdrop-filter: blur(13.2px) saturate(1.5);
   border: 1px solid rgba(167, 139, 250, .3);
   border-radius: 18px;
   box-shadow: 0 24px 70px rgba(0, 0, 0, .62), inset 0 1px 0 rgba(255, 255, 255, .1);
@@ -277,15 +277,15 @@
    !important weights match and a class outranks the universal selector. */
 @media (max-width:767px){
   .legal-info-overlay{
-    backdrop-filter:blur(8px) saturate(1.15) !important;
-    -webkit-backdrop-filter:blur(8px) saturate(1.15) !important;
+    backdrop-filter:blur(6px) saturate(1.15) !important;
+    -webkit-backdrop-filter:blur(6px) saturate(1.15) !important;
   }
   /* The panel needs the same opt-in as the overlay: without it the global
      kill-switch strips its blur and it renders as a flat translucent slab,
      which is worse than the opaque version it replaced. */
   .legal-info-panel{
-    backdrop-filter:blur(18px) saturate(1.45) !important;
-    -webkit-backdrop-filter:blur(18px) saturate(1.45) !important;
+    backdrop-filter:blur(10.8px) saturate(1.45) !important;
+    -webkit-backdrop-filter:blur(10.8px) saturate(1.45) !important;
   }
 }
 

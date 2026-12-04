@@ -30,8 +30,8 @@
 
   /* The frosted nav must stay frosted after the idle timer fires. */
   html.is-idle #nav-pill{
-    backdrop-filter:blur(18px) saturate(1.3) !important;
-    -webkit-backdrop-filter:blur(18px) saturate(1.3) !important;
+    backdrop-filter:blur(10.8px) saturate(1.3) !important;
+    -webkit-backdrop-filter:blur(10.8px) saturate(1.3) !important;
   }
 
   /* Give content pages the width of the monitor instead of a phone column. */

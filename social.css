@@ -23,7 +23,7 @@
    * of taking it out of the player. Below 681px the panel becomes the whole
    * screen anyway and this variable stops mattering. */
 :root { --thw-panel-w: clamp(360px, calc(100vw - 612px), 430px); }
-#thw-social-panel{position:absolute;top:78px;right:18px;bottom:20px;width:min(var(--thw-panel-w),calc(100vw - 24px));max-height:760px;min-height:360px;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;color:#f8fafc;background:rgba(9,12,28,.97);border:1px solid rgba(148,163,184,.24);border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.58),0 0 34px rgba(34,211,238,.08);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
+#thw-social-panel{position:absolute;top:78px;right:18px;bottom:20px;width:min(var(--thw-panel-w),calc(100vw - 24px));max-height:760px;min-height:360px;display:flex;flex-direction:column;overflow:hidden;pointer-events:auto;color:#f8fafc;background:rgba(9,12,28,.97);border:1px solid rgba(148,163,184,.24);border-radius:20px;box-shadow:0 24px 80px rgba(0,0,0,.58),0 0 34px rgba(34,211,238,.08);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
 .thw-social-head{display:flex;align-items:center;justify-content:space-between;padding:15px 17px 11px;border-bottom:1px solid rgba(148,163,184,.13)}
 .thw-social-title{margin:0;font:800 15px/1.2 system-ui;letter-spacing:.02em}
 .thw-social-subtitle{margin:4px 0 0;color:#94a3b8;font:500 11px/1.35 system-ui}
@@ -124,7 +124,7 @@
 .thw-social-status:empty,.thw-social-freshness:empty{display:none}
 /* House rules: a quiet link that earns attention only when asked for. */
 .thw-social-jump[hidden]{display:none}
-.thw-social-rules{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:rgba(4,6,16,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.thw-social-rules{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:rgba(4,6,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .thw-social-rules[hidden]{display:none!important}
 .thw-social-rules-card{width:min(440px,100%);max-height:min(78dvh,620px);display:flex;flex-direction:column;overflow:hidden;background:rgba(10,13,30,.98);border:1px solid rgba(148,163,184,.24);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 .thw-social-rules-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(148,163,184,.14)}
@@ -145,7 +145,7 @@
    three ways out (the cross, the backdrop, Escape) - because a dialog that
    behaves like the one beside it is a dialog nobody has to learn.
 --------------------------------------------------------------------------- */
-.thw-social-group{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:rgba(4,6,16,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.thw-social-group{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:18px;background:rgba(4,6,16,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
 .thw-social-group[hidden]{display:none!important}
 .thw-social-group-card{width:min(360px,100%);max-height:min(70dvh,520px);display:flex;flex-direction:column;overflow:hidden;background:rgba(10,13,30,.98);border:1px solid rgba(148,163,184,.24);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.6)}
 .thw-social-group-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 15px;border-bottom:1px solid rgba(148,163,184,.14)}
@@ -290,7 +290,7 @@ a.thw-social-name:hover,a.thw-social-name:focus-visible{text-decoration:underlin
 
 /* Drop target glow for files dragged onto the composer. */
 .thw-social-composer.is-drop-target{border-top-color:rgba(103,232,249,.55);box-shadow:inset 0 0 0 1px rgba(103,232,249,.3),0 0 34px rgba(34,211,238,.18)}
-.thw-composer-drop{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;border:2px dashed rgba(103,232,249,.55);background:rgba(8,14,33,.88);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);pointer-events:none}
+.thw-composer-drop{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border-radius:14px;border:2px dashed rgba(103,232,249,.55);background:rgba(8,14,33,.88);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);pointer-events:none}
 .thw-composer-drop[hidden]{display:none}
 .thw-composer-drop i{font-size:24px;color:#67e8f9}
 .thw-composer-drop b{font:700 12px "Sora",system-ui,sans-serif;color:#e0fbff}
@@ -430,7 +430,7 @@ a.thw-social-name:hover{color:#67e8f9;text-decoration:underline;text-underline-o
 /* ===========================================================================
    The context menu - fixed to the viewport, themed to the site
    ========================================================================== */
-.thw-social-menu{position:fixed;z-index:240;min-width:230px;max-width:300px;padding:8px;border-radius:15px;border:1px solid rgba(148,163,184,.22);background:rgba(10,13,31,.98);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 22px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset;animation:thw-menu-in .16s cubic-bezier(.2,.8,.2,1)}
+.thw-social-menu{position:fixed;z-index:240;min-width:230px;max-width:300px;padding:8px;border-radius:15px;border:1px solid rgba(148,163,184,.22);background:rgba(10,13,31,.98);backdrop-filter:blur(10.8px);-webkit-backdrop-filter:blur(10.8px);box-shadow:0 22px 60px rgba(0,0,0,.65),0 0 0 1px rgba(255,255,255,.03) inset;animation:thw-menu-in .16s cubic-bezier(.2,.8,.2,1)}
 @keyframes thw-menu-in{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
 .thw-menu-section{margin:4px 0 4px;padding:0 4px}
 .thw-menu-section:first-child{margin-top:0}
@@ -550,7 +550,7 @@ a.thw-social-name:hover{color:#67e8f9;text-decoration:underline;text-underline-o
 .thw-social-plus{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:40;pointer-events:none}
 .thw-social-plus[hidden]{display:none}
 .thw-plus-popover,.thw-plus-sheet{pointer-events:auto}
-.thw-plus-popover{width:min(300px,calc(100vw - 40px));padding:8px;border-radius:16px;border:1px solid rgba(148,163,184,.2);background:rgba(11,15,34,.97);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 18px 48px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px;animation:thw-plus-in .18s cubic-bezier(.16,1,.3,1) both}
+.thw-plus-popover{width:min(300px,calc(100vw - 40px));padding:8px;border-radius:16px;border:1px solid rgba(148,163,184,.2);background:rgba(11,15,34,.97);backdrop-filter:blur(10.8px);-webkit-backdrop-filter:blur(10.8px);box-shadow:0 18px 48px rgba(0,0,0,.5);display:flex;flex-direction:column;gap:2px;animation:thw-plus-in .18s cubic-bezier(.16,1,.3,1) both}
 .thw-plus-item{display:flex;align-items:center;gap:12px;width:100%;padding:9px 10px;border:0;border-radius:12px;background:transparent;color:#e2e8f0;text-align:left;cursor:pointer;transition:background .14s ease}
 .thw-plus-item:hover{background:rgba(34,211,238,.1)}
 .thw-plus-item:focus-visible{outline:2px solid #22d3ee;outline-offset:1px}
@@ -645,7 +645,7 @@ a.thw-social-name:hover{color:#67e8f9;text-decoration:underline;text-underline-o
 .thw-social-message.continued{margin-top:2px;background:transparent;border-color:transparent;padding-top:2px}
 .thw-social-message.continued.mine{background:transparent;border-color:transparent}
 .thw-social-message-meta{align-items:center}
-.thw-social-mentions{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:40;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:rgba(11,15,34,.98);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 16px 44px rgba(0,0,0,.5);animation:thw-plus-in .16s cubic-bezier(.16,1,.3,1) both}
+.thw-social-mentions{position:absolute;left:0;right:0;bottom:calc(100% + 8px);z-index:40;display:flex;flex-direction:column;gap:2px;padding:6px;border-radius:14px;border:1px solid rgba(148,163,184,.22);background:rgba(11,15,34,.98);backdrop-filter:blur(9.6px);-webkit-backdrop-filter:blur(9.6px);box-shadow:0 16px 44px rgba(0,0,0,.5);animation:thw-plus-in .16s cubic-bezier(.16,1,.3,1) both}
 .thw-social-mentions[hidden]{display:none}
 .thw-social-mention-row{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:10px;background:transparent;color:#e2e8f0;text-align:left;cursor:pointer;transition:background .14s ease}
 .thw-social-mention-row:hover,.thw-social-mention-row.is-active{background:rgba(34,211,238,.12)}
@@ -664,7 +664,7 @@ a.thw-social-name:hover{color:#67e8f9;text-decoration:underline;text-underline-o
 .thw-group-avatar-chip .thw-social-avatar{width:24px;height:24px;font-size:9px}
 .thw-group-avatar-more{margin-left:-8px;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;border:2px solid #0b0f22;background:#1e293b;color:#c4b5fd;font:700 9px system-ui;z-index:2}
 .thw-group-roster-btn{margin-left:auto;gap:6px}
-.thw-group-roster{position:absolute;top:calc(100% + 8px);left:10px;z-index:45;min-width:min(260px,calc(100vw - 40px));max-width:340px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:16px;border:1px solid rgba(148,163,184,.22);background:rgba(11,15,34,.98);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:0 20px 56px rgba(0,0,0,.55);animation:thw-plus-in .18s cubic-bezier(.16,1,.3,1) both}
+.thw-group-roster{position:absolute;top:calc(100% + 8px);left:10px;z-index:45;min-width:min(260px,calc(100vw - 40px));max-width:340px;max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:16px;border:1px solid rgba(148,163,184,.22);background:rgba(11,15,34,.98);backdrop-filter:blur(10.8px);-webkit-backdrop-filter:blur(10.8px);box-shadow:0 20px 56px rgba(0,0,0,.55);animation:thw-plus-in .18s cubic-bezier(.16,1,.3,1) both}
 .thw-group-roster-row{display:flex;align-items:center;gap:10px;width:100%;padding:8px;border:0;border-radius:12px;background:transparent;color:#e2e8f0;text-align:left;cursor:pointer;transition:background .14s ease}
 .thw-group-roster-row:hover{background:rgba(168,85,247,.14)}
 .thw-group-roster-row:focus-visible{outline:2px solid #c084fc;outline-offset:1px}

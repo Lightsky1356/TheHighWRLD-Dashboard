@@ -14,8 +14,8 @@ html.thw-ban-lock, html.thw-ban-lock body {
   align-items: center;
   justify-content: center;
   background: rgba(4, 2, 12, .82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(8.4px);
+  -webkit-backdrop-filter: blur(8.4px);
   padding: 20px;
   overflow-y: auto;
   overscroll-behavior: contain;

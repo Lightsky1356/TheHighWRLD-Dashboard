@@ -10,6 +10,6 @@ html.perf-lite :is(.th-blob,.stage-blob,.palette-stage .stage-blob,.player-sun,.
   animation:none !important;
   filter:none !important;
 }
-html.perf-lite .cov-mature{filter:blur(8px) saturate(.55) !important}
+html.perf-lite .cov-mature{filter:blur(6px) saturate(.55) !important}
 html.perf-lite #ap-ambient{display:none !important}
 html.perf-lite .app-page.active{animation:none !important}

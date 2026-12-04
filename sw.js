@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v718';
+const VERSION = 'thw-v719';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -74,18 +74,18 @@ const PRECACHE = [
   './tracker.js?v=thw-v4',
   './song-page.js?v=thw-v8',
   './all.min.css?v=thw-v2',
-  './account.css?v=thw-v38',
-  './account-shared.css?v=thw-v6',
-  './player-settings.css?v=thw-v248',
-  './style.css?v=thw-v62',
+  './account.css?v=thw-v39',
+  './account-shared.css?v=thw-v7',
+  './player-settings.css?v=thw-v249',
+  './style.css?v=thw-v63',
   './site-mode.css?v=thw-v10',
   './mobile.css?v=thw-v2',
-  './desktop-polish.css?v=thw-v4',
+  './desktop-polish.css?v=thw-v5',
   './mobile-overhaul.css?v=thw-v7',
-  './design-system.css?v=thw-v40',
-  './tailwind.css?v=thw-v2',
+  './design-system.css?v=thw-v41',
+  './tailwind.css?v=thw-v3',
   './themes.css?v=thw-v26',
-  './perf-lite.css?v=thw-v1',
+  './perf-lite.css?v=thw-v2',
   './css2.css?v=thw-v2',
   './about.css?v=thw-v6',
   './fonts/0-Sora-300.woff2',
@@ -126,11 +126,11 @@ const PRECACHE = [
   './icons/apple-touch-icon.png',
 
   /* --- page stylesheets --- */
-  './roadmap.css?v=thw-v26',
+  './roadmap.css?v=thw-v27',
   './failed-projects.css?v=thw-v5',
-  './legal-info.css?v=thw-v5',
+  './legal-info.css?v=thw-v6',
   './simple-toast.css?v=thw-v5',
-  './ban-screen.css?v=thw-v1',
+  './ban-screen.css?v=thw-v2',
   './cover-preview.css?v=thw-v5',
 
   /* --- page scripts --- */
@@ -138,7 +138,7 @@ const PRECACHE = [
   './user-menu.js?v=thw-v8',
   './player-settings.js?v=thw-v24',
   './profile.js?v=thw-v68',
-  './profile.css?v=thw-v33',
+  './profile.css?v=thw-v34',
   './cover-pref.js?v=thw-v16',
   './assets/settings-era/JUTE.webp',
   './assets/settings-era/AFF.webp',
@@ -173,7 +173,7 @@ const PRECACHE = [
   './roadmap-data.js?v=thw-v28',
   './roadmap.js?v=thw-v26',
   './timeline.js?v=thw-v6',
-  './wrldlog.css?v=thw-v3',
+  './wrldlog.css?v=thw-v4',
   './wrldlog-data.js?v=thw-v10',
   './wrldlog.js?v=thw-v8',
   './gallery.js?v=thw-v14',
@@ -220,7 +220,7 @@ const PRECACHE = [
   './AlbumArt/preparty.jpg',
   './cover-artists.js?v=thw-v95',
   './credits-wall.js?v=thw-v17',
-  './credits-wall.css?v=thw-v12',
+  './credits-wall.css?v=thw-v13',
 ];
 
 /* Requests that must NEVER be served from cache (privacy / correctness). */
