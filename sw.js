@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v719';
+const VERSION = 'thw-v720';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -203,7 +203,7 @@ const PRECACHE = [
   './social-panel.js?v=thw-v76',
   './push-client.js?v=thw-v31',
   './simple-toast.js?v=thw-v6',
-  './catalogue-watch.js?v=thw-v2',
+  './catalogue-watch.js?v=thw-v3',
   './scroll-lock-sync.js?v=thw-v5',
   './cover-preview.js?v=thw-v7',
 

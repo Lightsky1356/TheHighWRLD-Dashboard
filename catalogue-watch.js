@@ -91,9 +91,11 @@
     if (document.visibilityState === "visible") check();
   });
 
-  /* Ask once now — learns the current hash (or notices a deploy that
-     happened since the reader last had the site open). */
-  check();
+  /* Ask once, but off the critical path: fetching the whole 85 KB catalogue
+     while the page is painting added latency to every load. Idle time is soon
+     enough to notice a deploy since the last visit. */
+  if (typeof requestIdleCallback === "function") requestIdleCallback(check, { timeout: 3000 });
+  else setTimeout(check, 600);
   window.__thwTracksWatched = true;
   startPolling();
 })();
