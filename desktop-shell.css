@@ -82,4 +82,35 @@
   .dsk-live span{font-size:10px;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .dsk-side-stats{display:flex;gap:8px;padding:0 8px 14px;font-size:10px;color:rgba(255,255,255,.4)}
   .dsk-side-stats b{color:#c4b5fd}
+  html:not(.dsk-signed-in) [data-auth-only]{display:none!important}
+
+  /* Spotify-style bottom bar: one row, three groups, no decorative wash. */
+  #deck-player{
+    height:78px!important;padding:0 18px!important;
+    background:#101014!important;border-top:1px solid rgba(255,255,255,.1)!important;
+    border-radius:14px 14px 0 0!important;
+    box-shadow:0 -8px 34px rgba(0,0,0,.65)!important;
+  }
+  #deck-player .deck-cover-wash{display:none!important}
+  #deck-player .deck-inner{height:100%;display:block!important;padding:0!important}
+  #deck-player .deck-row{height:100%;grid-template-columns:minmax(200px,1fr) minmax(340px,1.6fr) minmax(190px,1fr);gap:18px}
+  #deck-player .deck-cover-wrap{width:54px;height:54px}
+  #deck-player .deck-cover{width:54px;height:54px;border-radius:8px}
+  #deck-player .deck-tag{display:none!important}
+  #deck-player .deck-title{font-size:13px!important}
+  #deck-player #deck-opacity,#deck-player #deck-keys-btn,#deck-player #song-comments-btn{display:none!important}
+  #deck-player .deck-actions{justify-content:flex-end}
+
+  .dsk-tabs{display:flex;gap:5px;padding:6px 4px 10px;border-bottom:1px solid rgba(255,255,255,.07)}
+  .dsk-tab{flex:1;height:34px;border:none;border-radius:8px;background:rgba(255,255,255,.045);color:rgba(255,255,255,.5);cursor:pointer;font-size:12px}
+  .dsk-tab:hover{background:rgba(255,255,255,.09);color:#fff}
+  .dsk-tab.is-active{background:rgba(168,85,247,.2);color:#fff}
+  .dsk-tab-panel{display:none}
+  .dsk-tab-panel.is-active{display:block}
+  .dsk-queue,.dsk-info{display:flex;flex-direction:column;gap:5px;padding-top:10px}
+  .dsk-q-row{display:flex;align-items:center;gap:8px;padding:7px;border-radius:9px;background:rgba(255,255,255,.04);font-size:11px;color:#fff;cursor:pointer}
+  .dsk-q-row img{width:30px;height:30px;object-fit:cover;border-radius:5px;background:#15121f}
+  .dsk-q-row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dsk-info-row{display:flex;justify-content:space-between;gap:10px;padding:8px 4px;border-bottom:1px solid rgba(255,255,255,.06);font-size:11px}
+  .dsk-info-row span:first-child{color:rgba(255,255,255,.45)}
 }
