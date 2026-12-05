@@ -32,6 +32,9 @@ jobs:
       # twice: a malformed PRECACHE entry in sw.js, which parses as nothing useful
       # and silently kills the service worker on every device. parse-gate exists
       # for exactly that and was never wired to anything automatic.
+      - name: Build LRC download manifest from WRLD Lyrics
+        run: npm run lyrics:manifest
+
       - name: Gate - sw.js parse and push crypto
         run: |
           node tests/parse-gate.test.mjs
