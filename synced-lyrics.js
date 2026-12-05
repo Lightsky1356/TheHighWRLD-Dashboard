@@ -5,6 +5,7 @@
   "use strict";
   function el(id) { return document.getElementById(id); }
   var data = null, lines = [], activeIdx = -1, lastTitle = "";
+  var lastLit = -1, lastActiveLine = null;
 
   function keyFor(title) {
     return String(title || "").toLowerCase().replace(/\s*\(.*$/, "").replace(/[^a-z0-9]+/g, "");
@@ -20,7 +21,7 @@
   function empty(msg) {
     var box = el("dsk-lyrics");
     if (box) box.innerHTML = '<p class="dsk-note">' + msg + "</p>";
-    lines = []; activeIdx = -1;
+    lines = []; activeIdx = -1; lastLit = -1; lastActiveLine = null;
   }
   function render() {
     var box = el("dsk-lyrics");
@@ -36,7 +37,7 @@
       });
       box.appendChild(row);
     });
-    activeIdx = -1;
+    activeIdx = -1; lastActiveLine = null;
   }
   function updateLyrics() {
     var t = track();
@@ -71,9 +72,14 @@
     if (!a) return;
     var host = el("deck-waveform");
     if (host && a.duration && host.children.length) {
-      var p = Math.min(1, (a.currentTime || 0) / a.duration);
       var n = host.children.length;
-      for (var j = 0; j < n; j++) host.children[j].classList.toggle("on", j / n <= p);
+      var lit = Math.min(n, Math.floor(Math.min(1, (a.currentTime || 0) / a.duration) * n));
+      /* Only rewrite the bars when the lit count actually changes. Toggling
+        72 classes on every tick forced a style recalc several times a second. */
+      if (lit !== lastLit) {
+        for (var j = 0; j < n; j++) host.children[j].classList.toggle("on", j < lit);
+        lastLit = lit;
+      }
     }
     if (!lines.length) return;
     var at = a.currentTime || 0, idx = -1;
@@ -84,9 +90,15 @@
       activeIdx = idx;
       var box = el("dsk-lyrics");
       if (box) {
-        for (var k = 0; k < box.children.length; k++) box.children[k].classList.toggle("is-active", k === idx);
+        if (lastActiveLine) lastActiveLine.classList.remove("is-active");
         var active = box.children[idx];
-        if (active && active.scrollIntoView) active.scrollIntoView({ block: "center", behavior: "smooth" });
+        if (active) {
+          active.classList.add("is-active");
+          /* Auto scroll, but no smooth animation: it made every line change
+             animate the whole rail and stuttered playback. */
+          if (active.scrollIntoView) active.scrollIntoView({ block: "nearest" });
+        }
+        lastActiveLine = active || null;
       }
     }
   }
@@ -102,8 +114,9 @@
       .then(function (d) { data = d; updateLyrics(); })
       .catch(function () { empty("Lyrics are unavailable right now."); });
     updateLyrics(); buildWaveform(); tick();
-    setInterval(tick, 200);
-    setInterval(function () { lastTitle = ""; updateLyrics(); buildWaveform(); }, 2000);
+    /* The LRC list is rebuilt only on a real track change (the event below),
+       never on a timer. */
+    setInterval(tick, 250);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();

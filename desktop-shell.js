@@ -4,6 +4,7 @@
   "use strict";
   function el(id) { return document.getElementById(id); }
   var LEFT_KEY = "thw_dsk_left_hidden", RIGHT_KEY = "thw_dsk_right_hidden";
+  var queueSig = "\0", infoSig = "\0";
   /* Restore before the first paint so the rails do not flash open. */
   try {
     if (localStorage.getItem(LEFT_KEY) === "1") document.documentElement.classList.add("dsk-left-hidden");
@@ -25,6 +26,9 @@
     if (!box) return;
     var q = [];
     try { q = (typeof trackQueue !== "undefined" && trackQueue) || []; } catch (e) {}
+    var sig = q.join(",") + "|" + (typeof currentTrackIndex === "number" ? currentTrackIndex : -1);
+    if (sig === queueSig) return;
+    queueSig = sig;
     box.textContent = "";
     if (!q.length) {
       box.innerHTML = '<p class="dsk-note">Nothing queued yet. Add tracks from the player.</p>';
@@ -55,6 +59,9 @@
     if (t.recorded) rows.push(["Recorded", t.recorded]);
     if (t.producer) rows.push(["Producer", t.producer]);
     if (t.category) rows.push(["Category", t.category]);
+    var sig = JSON.stringify(rows);
+    if (sig === infoSig) return;
+    infoSig = sig;
     rows.forEach(function (r) {
       var row = document.createElement("div"); row.className = "dsk-info-row";
       var a = document.createElement("span"), b = document.createElement("span");
@@ -188,7 +195,7 @@
     renderTab(activeTab());
     /* Auth and the queue can change without a page switch; a cheap class/list
        refresh keeps the shell honest. */
-    setInterval(function () { syncAuth(); renderTab(activeTab()); }, 1500);
+    setInterval(function () { syncAuth(); renderTab(activeTab()); }, 3000);
     window.addEventListener("storage", syncAuth);
     window.addEventListener("thw:pagechange", syncAuth);
   }
