@@ -4293,35 +4293,11 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
       _scheduleNavBubble(pill);
     }
 
-    /* Breadcrumb — Home > Page on every non-home page */
-    var bc = document.getElementById("app-breadcrumb");
-    if (bc) {
-      if (page === "stats" && typeof window.renderStatsPage === "function") { try { window.renderStatsPage(); } catch (e) {} }
+    /* The breadcrumb was removed: the desktop shell's sidebar is the way
+       around. Keep the per-page render hooks that used to sit in that block. */
+    if (page === "stats" && typeof window.renderStatsPage === "function") { try { window.renderStatsPage(); } catch (e) {} }
     if (page === "updates" && typeof window.renderUpdatesPage === "function") { try { window.renderUpdatesPage(); } catch (e) {} }
     if (page === "tracker" && typeof window.renderTrackerPage === "function") { try { window.renderTrackerPage(); } catch (e) {} }
-    var labels = { player: "WRLD Player", hub: "The Vault", era: "Era Pages", leaderboard: "Leaderboard", stats: "Stats", updates: "Updates", tracker: "The Tracker", messages: "Messages", developers: "Public API", wanted: "Wanted Vault", suggestions: "Suggestions", "community-themes": "Community Themes", downloads: "Downloads", failed: "Failed Projects", credits: "Covers", gallery: "Gallery", roadmap: "Roadmap", about: "About the project", partner: "Partnership", tos: "Terms of Service", pp: "Privacy Policy", dmca: "Copyright & DMCA", copyright: "Copyright", settings: "Account Settings", profile: "Profile", account: "Account Settings", "account-gate": "Sign In", register: "Register", login: "Sign In", lyrics: "Lyrics", song: "Track", owner: "Owner Dashboard" };
-      var label = labels[page];
-      var bcRoot = bc.querySelector("#bc-root");
-      var bcSepDetail = bc.querySelector("#bc-sep-detail");
-      var bcDetail = bc.querySelector("#bc-detail");
-      if (label) {
-        if (bcRoot) {
-          var navURL = (typeof NAV_URL !== "undefined" && NAV_URL[page]) || "/";
-          bcRoot.textContent = label;
-          bcRoot.href = navURL;
-          bcRoot.style.display = "inline";
-        }
-        if (bcSepDetail) bcSepDetail.style.display = "none";
-        if (bcDetail) bcDetail.style.display = "none";
-        bc.style.display = "flex";
-        bc.classList.add("visible");
-        if (document.body) document.body.classList.add("bc-visible");
-      } else {
-        bc.classList.remove("visible");
-        if (document.body) document.body.classList.remove("bc-visible");
-        if (page === "home") bc.style.display = "none";
-      }
-    }
   }
   /* Signed out: the sidebar keeps Appearance / Playback / Notifications
      only, and the same is true of the page itself. data-signed-in marks

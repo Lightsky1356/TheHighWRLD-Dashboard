@@ -20,8 +20,18 @@
   /* The old horizontal nav is replaced by the sidebar on wide screens. */
   body>nav{display:none!important}
   main.w-full{margin-left:var(--dsk-left);margin-right:var(--dsk-right);width:auto!important;max-width:none!important}
-  footer.foot{margin-left:var(--dsk-left);margin-right:var(--dsk-right)}
-  #app-breadcrumb{margin-left:0!important}
+  /* The footer lives inside <main>; centring its inner block is enough. */
+  footer.foot{margin-left:0!important;margin-right:0!important}
+  footer.foot .foot-inner{max-width:1000px;margin:0 auto;text-align:center}
+  /* The Deck belongs to the centre column and sits flush at the bottom. */
+  #deck-player{
+    left:calc(var(--dsk-left) + 14px)!important;
+    right:calc(var(--dsk-right) + 14px)!important;
+    margin-left:0!important;
+    width:auto!important;
+    bottom:0!important;
+    border-radius:16px 16px 0 0!important;
+  }
 
   .dsk-brand{display:flex;align-items:center;gap:9px;padding:4px 8px 20px}
   .dsk-brand-mark{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;font:800 11px "Sora",system-ui;color:#fff;background:linear-gradient(140deg,#7c3aed,#22d3ee)}
@@ -58,4 +68,18 @@
   .dsk-rail-foot b{color:#c4b5fd}
   html.dsk-rail-hidden{--dsk-right:0px}
   html.dsk-rail-hidden #thw-desktop-rail{display:none}
+  html.dsk-left-hidden{--dsk-left:0px}
+  html.dsk-left-hidden #thw-desktop-sidebar{display:none}
+  .dsk-collapse{margin-left:auto;background:none;border:none;color:rgba(255,255,255,.45);cursor:pointer;font-size:12px;padding:4px}
+  .dsk-collapse:hover{color:#fff}
+  .dsk-rail-open{display:none;position:fixed;top:50%;z-index:81;width:26px;height:54px;transform:translateY(-50%);border:1px solid rgba(255,255,255,.12);background:rgba(16,13,30,.95);color:#c4b5fd;cursor:pointer;border-radius:0 10px 10px 0;font-size:11px}
+  .dsk-right-open{right:0;border-radius:10px 0 0 10px}
+  html.dsk-left-hidden .dsk-left-open,html.dsk-rail-hidden .dsk-right-open{display:grid;place-items:center}
+  .dsk-live{display:flex;gap:9px;align-items:center;padding:8px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06);margin-bottom:6px}
+  .dsk-live img{width:38px;height:38px;object-fit:cover;border-radius:7px;background:#15121f;flex:0 0 38px}
+  .dsk-live div{min-width:0;display:flex;flex-direction:column;gap:2px}
+  .dsk-live b{font-size:11px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dsk-live span{font-size:10px;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dsk-side-stats{display:flex;gap:8px;padding:0 8px 14px;font-size:10px;color:rgba(255,255,255,.4)}
+  .dsk-side-stats b{color:#c4b5fd}
 }
