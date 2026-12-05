@@ -2,7 +2,7 @@
    only when the browser reports a weak device or drops frames. It removes the
    expensive per-element blurs and ambient motion, not layout or the bottom
    nav's look. NSFW cover masking is deliberately kept (with a cheaper blur). */
-html.perf-lite *:not(.cov-mature){
+html.perf-lite *:not(.cov-mature):not(.lyrics-modal-card){
   backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important;
 }
