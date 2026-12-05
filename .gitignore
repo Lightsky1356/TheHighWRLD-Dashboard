@@ -27,6 +27,9 @@ Thumbs.db
 .vscode/
 .idea/
 
+# Lyrics live in the vault, not in the deployed site
+WRLD Lyrics/
+
 # Audio files (too large for git, served via CDN/Pages)
 Audio/
 *.mp3
