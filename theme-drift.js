@@ -128,7 +128,10 @@
    * the two stay in step. */
   function paused() {
     var root = document.documentElement;
-    return document.hidden || root.classList.contains("is-scrolling") || root.classList.contains("exe-hidden");
+    /* Music decoding already keeps the main thread busy; pause the decorative
+       drift while audio plays so the controls and lyrics stay responsive. */
+    return document.hidden || root.classList.contains("is-scrolling") ||
+      root.classList.contains("exe-hidden") || root.classList.contains("audio-playing");
   }
 
   var last = 0;
@@ -252,6 +255,16 @@
   function stop() {
     running = false;
   }
+
+  /* Track playback pauses the drift (see paused()). */
+  try {
+    var audio = document.querySelector("audio");
+    if (audio) {
+      audio.addEventListener("play", function () { document.documentElement.classList.add("audio-playing"); });
+      audio.addEventListener("pause", function () { document.documentElement.classList.remove("audio-playing"); });
+      audio.addEventListener("ended", function () { document.documentElement.classList.remove("audio-playing"); });
+    }
+  } catch (e) {}
 
   placeAll();
   start();
