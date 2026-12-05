@@ -610,6 +610,7 @@
             '<h1 class="dpl-title" data-dpl="title">' + esc(title) + '</h1>' +
             '<button type="button" class="dpl-act" data-dpl="fav" aria-label="Favourite" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i></button>' +
             '<button type="button" class="dpl-act" data-dpl="addqueue" aria-label="Add to the queue"><i class="fas fa-list-ul" aria-hidden="true"></i></button>' +
+            '<button type="button" class="dpl-act" data-dpl="lyrics" aria-label="Synced lyrics"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
             '<button type="button" class="dpl-act" data-dpl="songpage" aria-label="Open the song page"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>' +
           '</div>' +
           '<p class="dpl-albumline" data-dpl="albumline"></p>' +
@@ -762,6 +763,7 @@
           else if (typeof window.switchAppPage === "function") window.switchAppPage("player");
           return;
         }
+        if (a === "lyrics") { if (window.thwToggleLyrics) window.thwToggleLyrics(); return; }
         if (a === "songpage") { var tt3 = currentTitle(); if (window.openSongPage) { window.openSongPage(tt3); close(); } return; }
         if (a === "play") { var mp = document.getElementById("deck-play"); if (mp) mp.click(); return; }
         if (a === "prev") { var pb = document.getElementById("prev-btn"); if (pb) pb.click(); else if (document.getElementById("deck-prev")) document.getElementById("deck-prev").click(); return; }

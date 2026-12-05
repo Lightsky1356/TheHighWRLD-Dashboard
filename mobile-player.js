@@ -1480,6 +1480,11 @@
   }
 
   function ctxAction(ov, action) {
+    if (action === "lyrics") {
+      closeCtx(ov);
+      if (window.thwToggleLyrics) window.thwToggleLyrics();
+      return;
+    }
     var t = ctxTarget();
     var title = cloneTitleOf(t);
 
@@ -2215,6 +2220,7 @@
       '</div>' +
 
       '<nav class="mp2-bottom">' +
+        '<button type="button" class="mp2-vbtn" data-mp="view-lyrics" aria-label="Synced lyrics" aria-pressed="false"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
         '<button type="button" class="mp2-vbtn" data-mp="view-comments" aria-label="Comments" aria-pressed="false"><i class="far fa-comment" aria-hidden="true"></i></button>' +
         '<button type="button" class="mp2-vbtn" data-mp="view-playlists" aria-label="Playlists" aria-pressed="false"><i class="fas fa-compact-disc" aria-hidden="true"></i></button>' +
         '<button type="button" class="mp2-vbtn" data-mp="view-queue" aria-label="Queue" aria-pressed="false"><i class="fas fa-bars-staggered" aria-hidden="true"></i></button>' +
@@ -2227,6 +2233,7 @@
         '<p class="mp2-ctx-title" data-mp="ctx-title">' + esc(t) + '</p>' +
         '<button type="button" class="mp2-ctx-item" data-ctx="like"><i class="far fa-heart" aria-hidden="true"></i><span>Like</span></button>' +
         '<button type="button" class="mp2-ctx-item" data-ctx="addqueue"><i class="fas fa-list-ul" aria-hidden="true"></i><span>Add to the queue</span></button>' +
+        '<button type="button" class="mp2-ctx-item" data-ctx="lyrics"><i class="fas fa-quote-left" aria-hidden="true"></i><span>Synced lyrics</span></button>' +
         '<button type="button" class="mp2-ctx-item" data-ctx="addplaylist"><i class="fas fa-plus" aria-hidden="true"></i><span>Add to playlist</span><i class="fas fa-chevron-right mp2-ctx-chev" aria-hidden="true"></i></button>' +
         '<button type="button" class="mp2-ctx-item" data-ctx="myplaylists"><i class="fas fa-compact-disc" aria-hidden="true"></i><span>My playlists<span class="mp2-ctx-sub">Play or queue what you saved</span></span></button>' +
         '<button type="button" class="mp2-ctx-item" data-ctx="cover"><i class="fas fa-image" aria-hidden="true"></i><span>Change cover<span class="mp2-ctx-sub">Only you see it</span></span></button>' +
@@ -2441,6 +2448,8 @@
         } else if (action === "opensong") {
           var tt3 = currentTitle();
           if (window.openSongPage) { window.openSongPage(tt3); close(); }
+        } else if (action === "view-lyrics") {
+          if (window.thwToggleLyrics) window.thwToggleLyrics();
         } else if (action === "view-comments") {
           toggleView(ov, "comments");
         } else if (action === "view-queue") {

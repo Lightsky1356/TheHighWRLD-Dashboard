@@ -1,12 +1,12 @@
 {
-  "count": 28,
+  "count": 35,
   "files": [
     {
       "title": "999",
       "artist": "Juice WRLD",
       "album": "Goodbye & Good Riddance (Sessions)",
-      "file": "999.lrc",
-      "url": "/WRLD%20Lyrics/999.lrc"
+      "file": "Alkaline.lrc",
+      "url": "/WRLD%20Lyrics/Alkaline.lrc"
     },
     {
       "title": "A-OK",
@@ -161,6 +161,55 @@
       "album": "SoundCloud Singles & Features",
       "file": "DEMO WRECK.lrc",
       "url": "/WRLD%20Lyrics/DEMO%20WRECK.lrc"
+    },
+    {
+      "title": "Dover",
+      "artist": "Juice WRLD",
+      "album": "Goodbye & Good Riddance (Sessions)",
+      "file": "Dover.lrc",
+      "url": "/WRLD%20Lyrics/Dover.lrc"
+    },
+    {
+      "title": "Dummy",
+      "artist": "Juice WRLD",
+      "album": "Goodbye & Good Riddance (Sessions)",
+      "file": "Dummy.lrc",
+      "url": "/WRLD%20Lyrics/Dummy.lrc"
+    },
+    {
+      "title": "Empty",
+      "artist": "Juice WRLD",
+      "album": "Death Race For Love",
+      "file": "Empty.lrc",
+      "url": "/WRLD%20Lyrics/Empty.lrc"
+    },
+    {
+      "title": "Eyes Closed (v1)",
+      "artist": "Juice WRLD",
+      "album": "Goodbye & Good Riddance (Sessions)",
+      "file": "Eyes Closed.lrc",
+      "url": "/WRLD%20Lyrics/Eyes%20Closed.lrc"
+    },
+    {
+      "title": "Floating (v1.2)",
+      "artist": "Juice WRLD",
+      "album": "Death Race For Love (Sessions)",
+      "file": "Floating.lrc",
+      "url": "/WRLD%20Lyrics/Floating.lrc"
+    },
+    {
+      "title": "For A Tee",
+      "artist": "Juice WRLD",
+      "album": "Death Race For Love (Sessions)",
+      "file": "For A Tee.lrc",
+      "url": "/WRLD%20Lyrics/For%20A%20Tee.lrc"
+    },
+    {
+      "title": "K Like A Russian",
+      "artist": "Juice WRLD",
+      "album": "Outsiders (Sessions)",
+      "file": "K Like A Russian.lrc",
+      "url": "/WRLD%20Lyrics/K%20Like%20A%20Russian.lrc"
     },
     {
       "title": "Not Supposed To Be Here (v1.1)",
