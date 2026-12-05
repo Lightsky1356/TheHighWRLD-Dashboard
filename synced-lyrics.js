@@ -5,7 +5,7 @@
   "use strict";
   function el(id) { return document.getElementById(id); }
   var data = null, lines = [], activeIdx = -1, lastTitle = "";
-  var lastLit = -1, lastActiveLine = null;
+  var lastActiveLine = null;
 
   function keyFor(title) {
     return String(title || "").toLowerCase().replace(/\s*\(.*$/, "").replace(/[^a-z0-9]+/g, "");
@@ -21,7 +21,7 @@
   function empty(msg) {
     var box = el("dsk-lyrics");
     if (box) box.innerHTML = '<p class="dsk-note">' + msg + "</p>";
-    lines = []; activeIdx = -1; lastLit = -1; lastActiveLine = null;
+    lines = []; activeIdx = -1; lastActiveLine = null;
   }
   function render() {
     var box = el("dsk-lyrics");
@@ -50,37 +50,9 @@
     else render();
   }
 
-  /* A stable decorative waveform from the track title; progress itself is
-     always the audio element's real currentTime / duration. */
-  function buildWaveform() {
-    var host = el("deck-waveform"), t = track();
-    if (!host) return;
-    var title = t ? String(t.title || "") : "idle";
-    if (host.getAttribute("data-title") === title) return;
-    host.setAttribute("data-title", title);
-    var seed = 2166136261;
-    for (var c = 0; c < title.length; c++) { seed ^= title.charCodeAt(c); seed = Math.imul(seed, 16777619); }
-    var html = "";
-    for (var i = 0; i < 72; i++) {
-      seed = (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
-      html += '<i style="--h:' + (16 + (seed % 84)) + '%"></i>';
-    }
-    host.innerHTML = html;
-  }
   function tick() {
     var a = document.querySelector("audio");
     if (!a) return;
-    var host = el("deck-waveform");
-    if (host && a.duration && host.children.length) {
-      var n = host.children.length;
-      var lit = Math.min(n, Math.floor(Math.min(1, (a.currentTime || 0) / a.duration) * n));
-      /* Only rewrite the bars when the lit count actually changes. Toggling
-        72 classes on every tick forced a style recalc several times a second. */
-      if (lit !== lastLit) {
-        for (var j = 0; j < n; j++) host.children[j].classList.toggle("on", j < lit);
-        lastLit = lit;
-      }
-    }
     if (!lines.length) return;
     var at = a.currentTime || 0, idx = -1;
     for (var i = 0; i < lines.length; i++) {
@@ -103,17 +75,27 @@
     }
   }
 
-  window.thwShowLyrics = function () {
-    var tab = document.querySelector('.dsk-tab[data-tab="lyrics"]');
-    if (tab) tab.click();
+  /* The deck bar opens the lyrics panel in the normal layout. */
+  window.thwToggleLyrics = function (force) {
+    var modal = el("lyrics-modal");
+    if (!modal) return;
+    var open = typeof force === "boolean" ? force : !modal.classList.contains("open");
+    modal.classList.toggle("open", open);
+    if (open) tick();
   };
-  window.addEventListener("thw:trackplaying", function () { lastTitle = ""; updateLyrics(); buildWaveform(); });
+  window.addEventListener("thw:trackplaying", function () { lastTitle = ""; updateLyrics(); });
   function boot() {
     fetch("/lyrics-data.json", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (d) { data = d; updateLyrics(); })
       .catch(function () { empty("Lyrics are unavailable right now."); });
-    updateLyrics(); buildWaveform(); tick();
+    var close = el("lyrics-modal-close");
+    if (close) close.addEventListener("click", function () { window.thwToggleLyrics(false); });
+    var modal = el("lyrics-modal");
+    if (modal) modal.addEventListener("click", function (e) {
+      if (e.target === modal) window.thwToggleLyrics(false);
+    });
+    updateLyrics(); tick();
     /* The LRC list is rebuilt only on a real track change (the event below),
        never on a timer. */
     setInterval(tick, 250);
