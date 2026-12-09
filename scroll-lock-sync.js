@@ -18,20 +18,17 @@
 (function () {
   "use strict";
 
+  /* State-only check: no getComputedStyle/checkVisibility/layout read. Those
+     forced a full style recalc every time this ran during playback. */
   function visible(el) {
-    if (!el) return false;
-    /* checkVisibility answers from computed style without forcing layout.
-       The old getBoundingClientRect check measured eight overlays every 400ms
-       whenever any scroll lock existed, which made switching tabs stutter. */
-    try {
-      if (typeof el.checkVisibility === "function") {
-        return el.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true });
-      }
-    } catch (_) {}
-    var cs = getComputedStyle(el);
-    if (cs.display === "none" || cs.visibility === "hidden") return false;
-    var r = el.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
+    if (!el || el.hidden) return false;
+    if (el.style && el.style.display === "none") return false;
+    if (typeof el.classList === "object") {
+      if (el.classList.contains("hidden") || el.classList.contains("deck-away")) return false;
+    }
+    var page = el.closest && el.closest(".app-page");
+    if (page && !page.classList.contains("active")) return false;
+    return true;
   }
   function has(el, cls) { return !!(el && el.classList && el.classList.contains(cls)); }
   function isMobile() { return !(window.matchMedia && window.matchMedia("(min-width: 681px)").matches); }

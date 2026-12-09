@@ -1560,9 +1560,7 @@
         var wl = document.getElementById("wrldlog-overlay");
         if (wl) {
           try {
-            locked = typeof wl.checkVisibility === "function"
-              ? wl.checkVisibility({ checkOpacity: false, checkVisibilityCSS: true })
-              : getComputedStyle(wl).display !== "none";
+            locked = !wl.hidden && wl.style.display !== "none" && !wl.classList.contains("hidden");
           } catch (e) { locked = true; }
         }
       }

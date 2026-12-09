@@ -58,27 +58,17 @@
      all count as hidden. The walk matters: visibility is inherited, and opacity
      is not, so the iframe's own computed opacity reads 1 even when the
      container that holds it is at 0. */
+  /* A state check, not a style read: checkVisibility/getComputedStyle forced
+     a full style recalc several times a second during playback. The captcha
+     frames are only ever hidden by these known wrappers. */
   function reallyVisible(el) {
-    try {
-      if (typeof el.checkVisibility === "function") {
-        var seen = el.checkVisibility({
-          opacityProperty: true,
-          visibilityProperty: true,
-          checkOpacity: true,
-          checkVisibilityCSS: true
-        });
-        if (!seen) return false;
-      }
-    } catch (e) {}
-    var node = el;
-    while (node && node.nodeType === 1) {
-      var st = window.getComputedStyle(node);
-      if (!st) break;
-      if (st.display === "none") return false;
-      if (st.visibility === "hidden" || st.visibility === "collapse") return false;
-      if (st.opacity === "0") return false;
-      node = node.parentElement;
-    }
+    if (!el || el.hidden) return false;
+    if (el.style && el.style.display === "none") return false;
+    if (el.closest("[hidden]") || el.closest(".login-form--hidden")) return false;
+    var page = el.closest(".app-page");
+    if (page && !page.classList.contains("active")) return false;
+    var modal = el.closest(".modal-overlay");
+    if (modal && !modal.classList.contains("open")) return false;
     return true;
   }
 
