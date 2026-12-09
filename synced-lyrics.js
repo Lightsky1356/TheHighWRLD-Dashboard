@@ -11,6 +11,61 @@
   function keyFor(title) {
     return String(title || "").toLowerCase().replace(/\s*\(.*$/, "").replace(/[^a-z0-9]+/g, "");
   }
+  /* The active line wears a colour from the playing cover's own gradient —
+     never a made-up accent. It is lightened only enough to stay readable. */
+  function parseColor(v) {
+    var s = String(v || "").trim();
+    var hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(s);
+    if (hex) {
+      var h = hex[1];
+      if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+      var n = parseInt(h, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+    }
+    var rgb = /rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/i.exec(s);
+    if (rgb) return [Number(rgb[1]), Number(rgb[2]), Number(rgb[3])];
+    var hsl = /hsl\(\s*(\d+)\s*,\s*(\d+)%\s*,\s*(\d+)%\s*\)/i.exec(s);
+    if (hsl) {
+      var hh = Number(hsl[1]) / 360, ss = Number(hsl[2]) / 100, ll = Number(hsl[3]) / 100;
+      var q = ll < 0.5 ? ll * (1 + ss) : ll + ss - ll * ss;
+      var p = 2 * ll - q;
+      function channel(t) {
+        if (t < 0) t += 1; if (t > 1) t -= 1;
+        if (t < 1 / 6) return p + (q - p) * 6 * t;
+        if (t < 1 / 2) return q;
+        if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+        return p;
+      }
+      return [Math.round(channel(hh + 1 / 3) * 255), Math.round(channel(hh) * 255), Math.round(channel(hh - 1 / 3) * 255)];
+    }
+    return null;
+  }
+  function coverAccent() {
+    var raw = "";
+    try {
+      var t = track();
+      var cover = t && (typeof window.wrldCoverFor === "function" ? window.wrldCoverFor(t) : t.cover);
+      if (cover && typeof getCoverGradientValue === "function") raw = getCoverGradientValue(cover) || "";
+    } catch (e) {}
+    if (!raw) {
+      try { raw = getComputedStyle(document.documentElement).getPropertyValue("--thw-cover-c1") || ""; } catch (e) {}
+    }
+    var found = null;
+    if (raw) {
+      var m = String(raw).match(/#[0-9a-fA-F]{3,8}|hsl\([^)]+\)|rgba?\([^)]+\)/);
+      if (m) found = parseColor(m[0]);
+    }
+    if (!found) found = [255, 179, 71];
+    var c = found.map(function (x) { return Math.round(x + (255 - x) * 0.28); });
+    return { solid: "rgb(" + c.join(",") + ")", glow: "rgba(" + c.join(",") + ",.45)" };
+  }
+  function paintAccent() {
+    var c = coverAccent();
+    boxes.forEach(function (box) {
+      box.style.setProperty("--lyric-active", c.solid);
+      box.style.setProperty("--lyric-active-glow", c.glow);
+    });
+  }
   function track() {
     try {
       if (typeof trackList !== "undefined" && trackList && typeof currentTrackIndex === "number") {
@@ -52,6 +107,7 @@
     if (lastTitle === key) return;
     lastTitle = key;
     lines = (data[key] && data[key].lines) || [];
+    paintAccent();
     if (!lines.length) empty("No word-synced lyrics found.");
     else render();
   }
@@ -85,6 +141,7 @@
     if (!box || boxes.indexOf(box) !== -1) return;
     if (center) box.setAttribute("data-lyrics-center", "1");
     boxes.push(box);
+    paintAccent();
     if (lines.length) renderBox(box);
     else emptyBox(box, "No timed LRC file for this track yet.");
     tick();
