@@ -20,6 +20,32 @@
     if(u){var o={};try{o=JSON.parse(u)}catch(e){}if(o&&o.uid)document.documentElement.classList.add("thw-auth-cached");}
   }catch(e){}
 })();
+</script><script>
+/* Several modules asked for the same account/xp/bootstrap payload on one load.
+   Cache only short-lived, read-only GETs and drop everything on a write, so a
+   save is never followed by a stale answer. Every other request is untouched. */
+(function(){
+  var nativeFetch = window.fetch && window.fetch.bind(window);
+  if (!nativeFetch) return;
+  var cache = new Map();
+  var READS = /^\/api\/(account\?|xp(\?|$)|bootstrap(\?|$)|social\/bootstrap(\?|$)|stats(\?|$)|trending(\?|$))/;
+  var TTL = 15000;
+  window.fetch = function(input, init){
+    var url = typeof input === "string" ? input : (input && input.url) || "";
+    var method = (init && init.method) || (input && input.method) || "GET";
+    if (method !== "GET") {
+      if (/\/api\//.test(url)) cache.clear();
+      return nativeFetch(input, init);
+    }
+    if (!READS.test(url)) return nativeFetch(input, init);
+    var hit = cache.get(url);
+    if (hit && Date.now() - hit.t < TTL) return Promise.resolve(hit.r.clone());
+    return nativeFetch(input, init).then(function(r){
+      if (r.ok) { try { cache.set(url, { t: Date.now(), r: r.clone() }); } catch(e) {} }
+      return r;
+    });
+  };
+})();
 </script><style>
 html.thw-auth-cached #navPillAuthBtn{display:none!important}
 html.thw-auth-cached #nav-account-wrap{display:flex!important}
