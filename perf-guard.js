@@ -20,10 +20,12 @@
   function sample() {
     var start = performance.now(), last = 0, frames = 0, slow = 0;
     function tick(now) {
-      if (last && now - last > 26) slow++;
+      if (last && now - last > 24) slow++;
       last = now; frames++;
-      if (now - start < 1200 && frames < 75) { requestAnimationFrame(tick); return; }
-      if (frames > 20 && slow / frames > 0.22) enable();
+      if (now - start < 2200 && frames < 120) { requestAnimationFrame(tick); return; }
+      /* A busy machine or a heavy page shows up here even when the hardware
+         looks strong. Drop the expensive glass/blur before it feels laggy. */
+      if (frames > 25 && slow / frames > 0.12) enable();
     }
     requestAnimationFrame(tick);
   }
