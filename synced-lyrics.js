@@ -118,20 +118,28 @@
     for (var i = 0; i < lines.length; i++) {
       if (lines[i].t <= at + 0.12) idx = i; else break;
     }
-    if (idx === activeIdx) return;
-    activeIdx = idx;
+    var changed = idx !== activeIdx;
+    if (changed) activeIdx = idx;
+    /* Karaoke fill: how far through this timed line the audio is, measured
+       against the next real timestamp from the LRC file. */
+    var start = idx >= 0 ? lines[idx].t : 0;
+    var end = idx >= 0 && lines[idx + 1] ? lines[idx + 1].t : start + 4;
+    var progress = idx < 0 ? 0 : Math.max(0, Math.min(1, (at - start) / Math.max(0.2, end - start)));
+    var pos = ((1 - progress) * 100).toFixed(1) + "%";
     boxes.forEach(function (box) {
-      var old = activeLines.get(box);
-      if (old) old.classList.remove("is-active");
       var active = box.children[idx];
-      if (active) {
-        active.classList.add("is-active");
-        /* No smooth animation: it made every line change stutter playback. */
-        if (active.scrollIntoView && box.offsetParent) {
-          active.scrollIntoView({ block: box.getAttribute("data-lyrics-center") === "1" ? "center" : "nearest" });
+      if (changed) {
+        var old = activeLines.get(box);
+        if (old) old.classList.remove("is-active");
+        if (active) {
+          active.classList.add("is-active");
+          if (active.scrollIntoView && box.offsetParent) {
+            active.scrollIntoView({ block: box.getAttribute("data-lyrics-center") === "1" ? "center" : "nearest" });
+          }
         }
+        activeLines.set(box, active || null);
       }
-      activeLines.set(box, active || null);
+      if (active) active.style.setProperty("--lyric-pos", pos);
     });
   }
 
