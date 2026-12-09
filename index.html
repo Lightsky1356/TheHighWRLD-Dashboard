@@ -45,7 +45,9 @@
     var waiting = inflight.get(url);
     if (waiting) return waiting.then(function(r){ return r.clone(); });
     var p = nativeFetch(input, init).then(function(r){
-      if (r.ok) { try { cache.set(url, { t: Date.now(), r: r.clone() }); } catch(e) {} }
+      /* Even an error answer is worth sharing for a few seconds: two panels
+        asking for a signed-out endpoint should not make two failing calls. */
+      try { cache.set(url, { t: Date.now(), r: r.clone() }); } catch(e) {}
       inflight.delete(url);
       return r;
     }, function(e){ inflight.delete(url); throw e; });
