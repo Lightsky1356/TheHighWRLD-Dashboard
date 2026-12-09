@@ -27,7 +27,7 @@
 (function(){
   var nativeFetch = window.fetch && window.fetch.bind(window);
   if (!nativeFetch) return;
-  var cache = new Map();
+  var cache = new Map(), inflight = new Map();
   var READS = /^\/api\/(account\?|xp(\?|$)|bootstrap(\?|$)|social\/bootstrap(\?|$)|stats(\?|$)|trending(\?|$))/;
   var TTL = 15000;
   window.fetch = function(input, init){
@@ -42,10 +42,15 @@
     if (!READS.test(probe)) return nativeFetch(input, init);
     var hit = cache.get(url);
     if (hit && Date.now() - hit.t < TTL) return Promise.resolve(hit.r.clone());
-    return nativeFetch(input, init).then(function(r){
+    var waiting = inflight.get(url);
+    if (waiting) return waiting.then(function(r){ return r.clone(); });
+    var p = nativeFetch(input, init).then(function(r){
       if (r.ok) { try { cache.set(url, { t: Date.now(), r: r.clone() }); } catch(e) {} }
+      inflight.delete(url);
       return r;
-    });
+    }, function(e){ inflight.delete(url); throw e; });
+    inflight.set(url, p);
+    return p.then(function(r){ return r.clone(); });
   };
 })();
 </script><style>
