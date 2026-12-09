@@ -45,9 +45,12 @@
     const badge = document.getElementById(badgeId);
     if (badge) {
       badge.setAttribute('title', txt + (val === 1 ? singular : plural));
-      badge.classList.remove('ps-pulse');
-      void badge.offsetWidth;
-      badge.classList.add('ps-pulse');
+      /* The old forced reflow (void badge.offsetWidth) made every count
+        change a synchronous layout pass. Restart the pulse without it. */
+      if (!badge.classList.contains('ps-pulse')) {
+        badge.classList.add('ps-pulse');
+        setTimeout(function () { badge.classList.remove('ps-pulse'); }, 800);
+      }
     }
   }
 

@@ -386,7 +386,7 @@
       ".mp2-view.is-active{display:flex}" +
       ".mp2-view[data-view='lyrics']{display:none;flex-direction:column;align-items:stretch;overflow-y:auto;padding:14px 18px 24px;overscroll-behavior:contain}" +
       ".mp2-view[data-view='lyrics'].is-active{display:flex}" +
-      ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:10px 8px;color:rgba(255,255,255,.45);font:600 15px/1.55 system-ui,sans-serif;filter:blur(2.2px);opacity:.62;transition:filter .16s,opacity .16s,color .16s,background .16s}" +
+      ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:10px 8px;color:rgba(255,255,255,.45);font:600 15px/1.55 system-ui,sans-serif;filter:blur(2.2px);opacity:.62;transition:filter .16s,opacity .16s,color .16s,background .16s;content-visibility:auto;contain-intrinsic-size:auto 34px}" +
       ".mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{filter:blur(0);opacity:1;color:#fff;background:rgba(168,85,247,.18)}" +
 
       /* the equalizer bars (now-playing card + queue rows) */
