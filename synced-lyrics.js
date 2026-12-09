@@ -52,7 +52,7 @@
     if (lastTitle === key) return;
     lastTitle = key;
     lines = (data[key] && data[key].lines) || [];
-    if (!lines.length) empty("No timed LRC file for this track yet.");
+    if (!lines.length) empty("No word-synced lyrics found.");
     else render();
   }
   function tick() {
@@ -71,7 +71,9 @@
       if (active) {
         active.classList.add("is-active");
         /* No smooth animation: it made every line change stutter playback. */
-        if (active.scrollIntoView && box.offsetParent) active.scrollIntoView({ block: "nearest" });
+        if (active.scrollIntoView && box.offsetParent) {
+          active.scrollIntoView({ block: box.getAttribute("data-lyrics-center") === "1" ? "center" : "nearest" });
+        }
       }
       activeLines.set(box, active || null);
     });
@@ -79,8 +81,9 @@
 
   /* A view can register its own lyric list; it is painted from the same real
      LRC data as the modal and follows the same active line. */
-  window.thwRegisterLyricsContainer = function (box) {
+  window.thwRegisterLyricsContainer = function (box, center) {
     if (!box || boxes.indexOf(box) !== -1) return;
+    if (center) box.setAttribute("data-lyrics-center", "1");
     boxes.push(box);
     if (lines.length) renderBox(box);
     else emptyBox(box, "No timed LRC file for this track yet.");

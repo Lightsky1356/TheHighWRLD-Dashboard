@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v742';
+const VERSION = 'thw-v743';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -44,7 +44,7 @@ const PRECACHE = [
   './effects.js?v=thw-v2',
   './theme-drift.js?v=thw-v20',
   './perf-guard.js?v=thw-v2',  './lyrics.js?v=thw-v1',
-  './synced-lyrics.js?v=thw-v5',
+  './synced-lyrics.js?v=thw-v6',
   './i18n.js?v=11',
   './script.js?v=thw-v147',
   './palette-picker.js?v=thw-v11',
@@ -114,6 +114,8 @@ const PRECACHE = [
   './fonts/22-Unbounded-900.woff2',
   './fonts/23-Unbounded-900.woff2',
   './fonts/24-Unbounded-900.woff2',
+  './fonts/Caveat-Regular.ttf',
+  './fonts/Caveat-SemiBold.ttf',
   './JW-Favi.png',
   './icons/icon-48.png',
   './icons/icon-72.png',
@@ -193,7 +195,7 @@ const PRECACHE = [
   './holiday-art/thanksgiving.jpg',
   './holiday-art/christmas.jpg',
   './presets.js?v=thw-v3',
-  './mobile-player.js?v=thw-v70',
+  './mobile-player.js?v=thw-v71',
   './follows.js?v=thw-v3',
   './privacy.js?v=thw-v4',
   './playlists-ui.js?v=thw-v15',

@@ -384,10 +384,13 @@
          from under the finger and the page behind never moves. */
       ".mp2-view{display:none;flex:1;min-height:0;width:100%;flex-direction:column;align-items:center;overflow:hidden;overscroll-behavior:contain}" +
       ".mp2-view.is-active{display:flex}" +
-      ".mp2-view[data-view='lyrics']{display:none;flex-direction:column;align-items:stretch;overflow-y:auto;padding:14px 18px 24px;overscroll-behavior:contain}" +
+      "@font-face{font-family:'THWHand';src:url('/fonts/Caveat-Regular.ttf') format('truetype');font-display:swap}" +
+      "@font-face{font-family:'THWHand';src:url('/fonts/Caveat-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}" +
+      ".mp2-view[data-view='lyrics']{display:none;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;overflow-y:auto;padding:22vh 20px 26px;overscroll-behavior:contain}" +
       ".mp2-view[data-view='lyrics'].is-active{display:flex}" +
-      ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:10px 8px;color:rgba(255,255,255,.45);font:600 15px/1.55 system-ui,sans-serif;filter:blur(2.2px);opacity:.62;transition:filter .16s,opacity .16s,color .16s,background .16s;content-visibility:auto;contain-intrinsic-size:auto 34px}" +
-      ".mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{filter:blur(0);opacity:1;color:#fff;background:rgba(168,85,247,.18)}" +
+      ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:center;background:none;border:none;border-radius:12px;padding:8px 6px;font-family:'THWHand','Segoe Print',cursive;font-size:clamp(22px,6vw,30px);line-height:1.22;color:rgba(255,255,255,.34);filter:blur(1.4px);opacity:.58;transition:filter .18s,opacity .18s,color .18s,font-size .18s;text-shadow:0 2px 12px rgba(0,0,0,.5);content-visibility:auto;contain-intrinsic-size:auto 44px}" +
+      ".mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{filter:blur(0);opacity:1;color:#ffb347;font-weight:600;font-size:clamp(25px,6.6vw,34px);text-shadow:0 0 22px rgba(255,160,70,.4)}" +
+      ".mp2-view[data-view='lyrics'] .dsk-note{font-size:12px;color:rgba(255,255,255,.45)}" +
 
       /* the equalizer bars (now-playing card + queue rows) */
       ".mp2-eq{display:flex;align-items:flex-end;gap:2.5px;height:17px}" +
@@ -1684,7 +1687,7 @@
     });
     if (name === "lyrics") {
       var list = q(ov, "[data-mp='lyrics-list']");
-      if (list && window.thwRegisterLyricsContainer) window.thwRegisterLyricsContainer(list);
+      if (list && window.thwRegisterLyricsContainer) window.thwRegisterLyricsContainer(list, true);
     }
     else if (name === "comments") { paintComposeState(ov); loadComments(ov); }
     else if (name === "queue") { paintQueuePage(ov, true); syncQueueSelection(ov); }
