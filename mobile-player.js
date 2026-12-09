@@ -384,6 +384,10 @@
          from under the finger and the page behind never moves. */
       ".mp2-view{display:none;flex:1;min-height:0;width:100%;flex-direction:column;align-items:center;overflow:hidden;overscroll-behavior:contain}" +
       ".mp2-view.is-active{display:flex}" +
+      ".mp2-view[data-view='lyrics']{display:none;flex-direction:column;align-items:stretch;overflow-y:auto;padding:14px 18px 24px;overscroll-behavior:contain}" +
+      ".mp2-view[data-view='lyrics'].is-active{display:flex}" +
+      ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:left;background:none;border:none;border-radius:10px;padding:10px 8px;color:rgba(255,255,255,.45);font:600 15px/1.55 system-ui,sans-serif;filter:blur(2.2px);opacity:.62;transition:filter .16s,opacity .16s,color .16s,background .16s}" +
+      ".mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{filter:blur(0);opacity:1;color:#fff;background:rgba(168,85,247,.18)}" +
 
       /* the equalizer bars (now-playing card + queue rows) */
       ".mp2-eq{display:flex;align-items:flex-end;gap:2.5px;height:17px}" +
@@ -1482,7 +1486,11 @@
   function ctxAction(ov, action) {
     if (action === "lyrics") {
       closeCtx(ov);
-      if (window.thwToggleLyrics) window.thwToggleLyrics();
+      if (typeof window.openMobilePlayer === "function") window.openMobilePlayer();
+      setTimeout(function () {
+        var sheet = document.getElementById("mplayer-ov");
+        if (sheet) switchView(sheet, "lyrics");
+      }, 60);
       return;
     }
     var t = ctxTarget();
@@ -1668,12 +1676,17 @@
     qa(ov, ".mp2-vbtn").forEach(function (b) {
       var mp = b.getAttribute("data-mp");
       var on = (mp === "view-comments" && name === "comments") ||
+               (mp === "view-lyrics" && name === "lyrics") ||
                (mp === "view-playlists" && name === "playlists") ||
                (mp === "view-queue" && name === "queue");
       b.classList.toggle("on", on);
       b.setAttribute("aria-pressed", on ? "true" : "false");
     });
-    if (name === "comments") { paintComposeState(ov); loadComments(ov); }
+    if (name === "lyrics") {
+      var list = q(ov, "[data-mp='lyrics-list']");
+      if (list && window.thwRegisterLyricsContainer) window.thwRegisterLyricsContainer(list);
+    }
+    else if (name === "comments") { paintComposeState(ov); loadComments(ov); }
     else if (name === "queue") { paintQueuePage(ov, true); syncQueueSelection(ov); }
     else if (name === "playlists") {
       syncPickBar(ov);
@@ -2096,6 +2109,8 @@
           '</div>' +
         '</section>' +
 
+        '<section class="mp2-view" data-view="lyrics"><div class="mp2-lyrics" data-mp="lyrics-list"></div></section>' +
+
         '<section class="mp2-view" data-view="queue">' +
           '<div class="mp2-qsel" data-mp="qsel" hidden>' +
             '<span data-mp="qsel-count">0 selected</span>' +
@@ -2449,7 +2464,7 @@
           var tt3 = currentTitle();
           if (window.openSongPage) { window.openSongPage(tt3); close(); }
         } else if (action === "view-lyrics") {
-          if (window.thwToggleLyrics) window.thwToggleLyrics();
+          toggleView(ov, "lyrics");
         } else if (action === "view-comments") {
           toggleView(ov, "comments");
         } else if (action === "view-queue") {

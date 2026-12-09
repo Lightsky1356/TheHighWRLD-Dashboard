@@ -1,11 +1,12 @@
 /* Synced lyrics from the real LRC files in WRLD Lyrics. Timestamps are read
    from those files at build time; this module only matches them to the
-   playing track and highlights the line at the audio's current time. */
+   playing track, highlights the current line, and can paint several views
+   (the modal and the mobile full sheet) at once. */
 (function () {
   "use strict";
   function el(id) { return document.getElementById(id); }
   var data = null, lines = [], activeIdx = -1, lastTitle = "";
-  var lastActiveLine = null;
+  var boxes = [], activeLines = new WeakMap();
 
   function keyFor(title) {
     return String(title || "").toLowerCase().replace(/\s*\(.*$/, "").replace(/[^a-z0-9]+/g, "");
@@ -18,16 +19,17 @@
     } catch (e) {}
     return null;
   }
-  function empty(msg) {
-    var box = el("dsk-lyrics");
+  function emptyBox(box, msg) {
     if (box) box.innerHTML = '<p class="dsk-note">' + msg + "</p>";
-    lines = []; activeIdx = -1; lastActiveLine = null;
   }
-  function render() {
-    var box = el("dsk-lyrics");
+  function empty(msg) {
+    boxes.forEach(function (box) { emptyBox(box, msg); });
+    lines = []; activeIdx = -1;
+  }
+  function renderBox(box) {
     if (!box) return;
     box.textContent = "";
-    lines.forEach(function (ln, i) {
+    lines.forEach(function (ln) {
       var row = document.createElement("button");
       row.type = "button";
       row.className = "dsk-lyric-line";
@@ -37,7 +39,11 @@
       });
       box.appendChild(row);
     });
-    activeIdx = -1; lastActiveLine = null;
+    activeLines.delete(box);
+  }
+  function render() {
+    boxes.forEach(renderBox);
+    activeIdx = -1;
   }
   function updateLyrics() {
     var t = track();
@@ -49,33 +55,39 @@
     if (!lines.length) empty("No timed LRC file for this track yet.");
     else render();
   }
-
   function tick() {
     var a = document.querySelector("audio");
-    if (!a) return;
-    if (!lines.length) return;
+    if (!a || !lines.length) return;
     var at = a.currentTime || 0, idx = -1;
     for (var i = 0; i < lines.length; i++) {
       if (lines[i].t <= at + 0.12) idx = i; else break;
     }
-    if (idx !== activeIdx) {
-      activeIdx = idx;
-      var box = el("dsk-lyrics");
-      if (box) {
-        if (lastActiveLine) lastActiveLine.classList.remove("is-active");
-        var active = box.children[idx];
-        if (active) {
-          active.classList.add("is-active");
-          /* Auto scroll, but no smooth animation: it made every line change
-             animate the whole rail and stuttered playback. */
-          if (active.scrollIntoView) active.scrollIntoView({ block: "nearest" });
-        }
-        lastActiveLine = active || null;
+    if (idx === activeIdx) return;
+    activeIdx = idx;
+    boxes.forEach(function (box) {
+      var old = activeLines.get(box);
+      if (old) old.classList.remove("is-active");
+      var active = box.children[idx];
+      if (active) {
+        active.classList.add("is-active");
+        /* No smooth animation: it made every line change stutter playback. */
+        if (active.scrollIntoView && box.offsetParent) active.scrollIntoView({ block: "nearest" });
       }
-    }
+      activeLines.set(box, active || null);
+    });
   }
 
-  /* The deck bar opens the lyrics panel in the normal layout. */
+  /* A view can register its own lyric list; it is painted from the same real
+     LRC data as the modal and follows the same active line. */
+  window.thwRegisterLyricsContainer = function (box) {
+    if (!box || boxes.indexOf(box) !== -1) return;
+    boxes.push(box);
+    if (lines.length) renderBox(box);
+    else emptyBox(box, "No timed LRC file for this track yet.");
+    tick();
+  };
+
+  /* The deck bar opens the modal in the normal layout. */
   window.thwToggleLyrics = function (force) {
     var modal = el("lyrics-modal");
     if (!modal) return;
@@ -85,6 +97,8 @@
   };
   window.addEventListener("thw:trackplaying", function () { lastTitle = ""; updateLyrics(); });
   function boot() {
+    var modalBox = el("dsk-lyrics");
+    if (modalBox) boxes.push(modalBox);
     fetch("/lyrics-data.json", { cache: "no-store" })
       .then(function (r) { return r.ok ? r.json() : {}; })
       .then(function (d) { data = d; updateLyrics(); })
@@ -96,8 +110,6 @@
       if (e.target === modal) window.thwToggleLyrics(false);
     });
     updateLyrics(); tick();
-    /* The LRC list is rebuilt only on a real track change (the event below),
-       never on a timer. */
     setInterval(tick, 250);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
