@@ -35,10 +35,10 @@
     var method = (init && init.method) || (input && input.method) || "GET";
     var probe = url;
     try { var u = new URL(url, location.href); probe = u.pathname + u.search; } catch (e) {}
-    if (method !== "GET") {
-      if (/\/api\//.test(probe)) cache.clear();
-      return nativeFetch(input, init);
-    }
+    /* Writes are never cached. They also do not flush the short read cache:
+       the page's own state updates immediately, and clearing on every POST
+       meant the next module re-downloaded the same account payload. */
+    if (method !== "GET") return nativeFetch(input, init);
     if (!READS.test(probe)) return nativeFetch(input, init);
     var hit = cache.get(url);
     if (hit && Date.now() - hit.t < TTL) return Promise.resolve(hit.r.clone());
