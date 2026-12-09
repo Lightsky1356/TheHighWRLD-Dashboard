@@ -390,6 +390,13 @@
       ".mp2-view[data-view='lyrics'].is-active{display:flex}" +
       ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:center;background:none;border:none;border-radius:12px;padding:8px 6px;font-family:'THWHand','Segoe Print',cursive;font-size:clamp(22px,6vw,30px);line-height:1.22;color:rgba(255,255,255,.34);filter:blur(1.4px);opacity:.58;transition:filter .18s,opacity .18s,color .18s,font-size .18s;text-shadow:0 2px 12px rgba(0,0,0,.5);content-visibility:auto;contain-intrinsic-size:auto 44px}" +
       "@keyframes mp2LyricMove{0%{transform:translateY(12px) scale(.94);opacity:.4}55%{transform:translateY(-4px) scale(1.045)}100%{transform:translateY(0) scale(1);opacity:1}}" +
+      "@keyframes mp2Interlude{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1.4);opacity:1}}" +
+      ".mp2-view[data-view='lyrics'] .thw-interlude{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;color:rgba(255,255,255,.36);opacity:.3;transition:opacity .2s}" +
+      ".mp2-view[data-view='lyrics'] .thw-interlude span{width:8px;height:8px;border-radius:50%;background:currentColor}" +
+      ".mp2-view[data-view='lyrics'] .thw-interlude.is-on{opacity:1;color:var(--lyric-active,#ffb347)}" +
+      ".mp2-view[data-view='lyrics'] .thw-interlude.is-on span{animation:mp2Interlude 1.2s ease-in-out infinite}" +
+      ".mp2-view[data-view='lyrics'] .thw-interlude.is-on span:nth-child(2){animation-delay:.18s}" +
+      ".mp2-view[data-view='lyrics'] .thw-interlude.is-on span:nth-child(3){animation-delay:.36s}" +
       ".mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{filter:blur(0) drop-shadow(0 0 12px var(--lyric-active-glow,rgba(255,160,70,.4)));opacity:1;color:var(--lyric-active,#ffb347);font-weight:600;font-size:clamp(25px,6.6vw,34px);background-image:linear-gradient(90deg,var(--lyric-active,#ffb347) 0 50%,rgba(255,255,255,.34) 50% 100%);background-size:200% 100%;background-position:var(--lyric-pos,100%) 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:mp2LyricMove .36s cubic-bezier(.2,.8,.2,1) both;transition:background-position .22s linear}" +
       "@media (prefers-reduced-motion:reduce){.mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{animation:none}}" +
       "html.perf-lite .mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{animation:none}" +

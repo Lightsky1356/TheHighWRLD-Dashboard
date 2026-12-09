@@ -81,13 +81,26 @@
     boxes.forEach(function (box) { emptyBox(box, msg); });
     lines = []; activeIdx = -1;
   }
+  /* A gap between two real timestamps is an instrumental interlude. Show
+     dots there instead of inventing words or timings. */
+  var INTERLUDE_GAP = 6;
   function renderBox(box) {
     if (!box) return;
     box.textContent = "";
-    lines.forEach(function (ln) {
+    lines.forEach(function (ln, i) {
+      if (i > 0 && ln.t - lines[i - 1].t >= INTERLUDE_GAP) {
+        var inter = document.createElement("div");
+        inter.className = "thw-interlude";
+        inter.setAttribute("data-start", String(lines[i - 1].t));
+        inter.setAttribute("data-end", String(ln.t));
+        inter.setAttribute("aria-hidden", "true");
+        inter.innerHTML = "<span></span><span></span><span></span>";
+        box.appendChild(inter);
+      }
       var row = document.createElement("button");
       row.type = "button";
       row.className = "dsk-lyric-line";
+      row.setAttribute("data-line", String(i));
       row.textContent = ln.text;
       row.addEventListener("click", function () {
         try { var a = document.querySelector("audio"); if (a) a.currentTime = ln.t; } catch (e) {}
@@ -127,7 +140,13 @@
     var progress = idx < 0 ? 0 : Math.max(0, Math.min(1, (at - start) / Math.max(0.2, end - start)));
     var pos = ((1 - progress) * 100).toFixed(1) + "%";
     boxes.forEach(function (box) {
-      var active = box.children[idx];
+      var dots = box.querySelectorAll(".thw-interlude");
+      for (var d = 0; d < dots.length; d++) {
+        var from = Number(dots[d].getAttribute("data-start"));
+        var to = Number(dots[d].getAttribute("data-end"));
+        dots[d].classList.toggle("is-on", at > from + 1 && at < to - 0.5);
+      }
+      var active = idx >= 0 ? box.querySelector('[data-line="' + idx + '"]') : null;
       if (changed) {
         var old = activeLines.get(box);
         if (old) old.classList.remove("is-active");
