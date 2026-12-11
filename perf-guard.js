@@ -29,6 +29,23 @@
     }
     requestAnimationFrame(tick);
   }
+  /* The load sample can miss a busy spell later (a long decode, a big modal,
+     a slow tab). Watch continuously and engage lightweight rendering as soon
+     as frames stay slow, without waiting for the next reload. */
+  function watchdog() {
+    var last = 0, slow = 0;
+    function tick(now) {
+      if (document.hidden) { last = 0; slow = 0; requestAnimationFrame(tick); return; }
+      if (last) {
+        slow = (now - last > 40) ? slow + 1 : 0;
+        if (slow >= 3) { enable(); return; }
+      }
+      last = now;
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
   if (document.readyState === "complete") setTimeout(sample, 300);
   else window.addEventListener("load", function () { setTimeout(sample, 300); }, { once: true });
+  watchdog();
 })();
