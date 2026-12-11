@@ -399,7 +399,7 @@
       ".mp2-view[data-view='lyrics'] .thw-interlude.is-on span:nth-child(3){animation-delay:.36s}" +
       ".mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{filter:blur(0) drop-shadow(0 0 12px var(--lyric-active-glow,rgba(255,160,70,.4)));opacity:1;color:var(--lyric-active,#ffb347);font-weight:600;font-size:clamp(25px,6.6vw,34px);background-image:linear-gradient(90deg,var(--lyric-active,#ffb347) 0 50%,rgba(255,255,255,.34) 50% 100%);background-size:200% 100%;background-position:var(--lyric-pos,100%) 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:mp2LyricMove .36s cubic-bezier(.2,.8,.2,1) both;transition:background-position .22s linear}" +
       "@media (prefers-reduced-motion:reduce){.mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{animation:none}}" +
-      "html.perf-lite .mp2-view[data-view='lyrics'] .dsk-lyric-line.is-active{animation:none}" +
+
       ".mp2-view[data-view='lyrics'] .dsk-note{font-size:12px;color:rgba(255,255,255,.45)}" +
 
       /* the equalizer bars (now-playing card + queue rows) */

@@ -9,7 +9,18 @@
     document.documentElement.classList.add("perf-lite");
     try { localStorage.setItem(KEY, "1"); } catch (e) {}
   }
-  try { if (localStorage.getItem(KEY) === "1") { document.documentElement.classList.add("perf-lite"); return; } } catch (e) {}
+  /* No-lag rendering is the default. Set thw_perf_lite to "0" to opt back
+     into full glass and ambient effects on a powerful machine. */
+  try {
+    if (localStorage.getItem(KEY) !== "0") {
+      document.documentElement.classList.add("perf-lite");
+      localStorage.setItem(KEY, "1");
+      return;
+    }
+  } catch (e) {
+    document.documentElement.classList.add("perf-lite");
+    return;
+  }
   try {
     var weak = (navigator.hardwareConcurrency || 8) <= 4 ||
       (navigator.deviceMemory || 8) <= 4 ||
