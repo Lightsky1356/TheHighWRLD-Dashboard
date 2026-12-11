@@ -4410,7 +4410,8 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
     var save = document.getElementById("privacySaveBtn");
     var result = document.getElementById("privacyResult");
     if (!pub && !listen) return;
-    /* GET once at boot to mirror /api/privacy; signed-out paths 401 quietly. */
+    /* The panel is hidden while signed out; do not spend a request on a 401. */
+    if (!isSignedInNow()) return;
     fetch("/api/privacy", { credentials: "same-origin", cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {

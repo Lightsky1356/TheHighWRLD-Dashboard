@@ -68,7 +68,11 @@ function seed(db) {
   for (let day = 0; day < 40; day++) {
     const plays = day % 7 === 3 ? 0 : 2 + (day % 5);
     for (let p = 0; p < plays; p++) {
-      const d = new Date(Date.UTC(2026, 8, 1 + day, 3 + (p * 7) % 20, 15, 5));
+      /* Relative to today: a fixed calendar date eventually falls outside
+         the 100-day history window and pruneHistory() deletes it mid-test. */
+      const d = new Date();
+      d.setUTCDate(d.getUTCDate() - day);
+      d.setUTCHours(3 + (p * 7) % 20, 15, 5, 0);
       insert.run("tester", tracks[(day + p) % tracks.length], 30 + p * 3, d.toISOString());
       n++;
     }
