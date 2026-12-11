@@ -1,0 +1,7 @@
+/* Progress without layout: the filled length is a clip-path driven by one
+   custom property, and the thumb is positioned from the same value. */
+#progress-container{--progress:0}
+#progress-bar{width:100%!important;clip-path:inset(0 calc((1 - var(--progress,0)) * 100%) 0 0);will-change:clip-path}
+#progress-thumb{left:calc(var(--progress,0) * 100%);transform:translate(-50%,-50%) scale(0)}
+#progress-container:hover #progress-thumb,#progress-container.scrubbing #progress-thumb{transform:translate(-50%,-50%) scale(1)}
+#progress-container.scrubbing #progress-thumb{transform:translate(-50%,-50%) scale(1.15)}
