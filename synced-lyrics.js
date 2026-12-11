@@ -6,7 +6,7 @@
   "use strict";
   function el(id) { return document.getElementById(id); }
   var data = null, lines = [], activeIdx = -1, lastTitle = "";
-  var boxes = [], activeLines = new WeakMap();
+  var boxes = [], activeLines = new WeakMap(), userScrollUntil = 0;
 
   function keyFor(title) {
     return String(title || "").toLowerCase().replace(/\s*\(.*$/, "").replace(/[^a-z0-9]+/g, "");
@@ -97,14 +97,14 @@
         inter.innerHTML = "<span></span><span></span><span></span>";
         box.appendChild(inter);
       }
-      var row = document.createElement("button");
-      row.type = "button";
+      /* Plain text rows, not buttons: dozens of focusable buttons with
+        listeners made scrolling the panel expensive. Seeking is already on
+        the player's progress bar. */
+      var row = document.createElement("div");
       row.className = "dsk-lyric-line";
       row.setAttribute("data-line", String(i));
+      row.setAttribute("aria-hidden", "true");
       row.textContent = ln.text;
-      row.addEventListener("click", function () {
-        try { var a = document.querySelector("audio"); if (a) a.currentTime = ln.t; } catch (e) {}
-      });
       box.appendChild(row);
     });
     activeLines.delete(box);
@@ -152,7 +152,9 @@
         if (old) old.classList.remove("is-active");
         if (active) {
           active.classList.add("is-active");
-          if (active.scrollIntoView && box.offsetParent) {
+          /* While someone is scrolling the panel, leave it alone; fighting
+             them with auto-centring is what made the list feel sticky. */
+          if (active.scrollIntoView && box.offsetParent && Date.now() > userScrollUntil) {
             active.scrollIntoView({ block: box.getAttribute("data-lyrics-center") === "1" ? "center" : "nearest" });
           }
         }
@@ -167,6 +169,10 @@
   window.thwRegisterLyricsContainer = function (box, center) {
     if (!box || boxes.indexOf(box) !== -1) return;
     if (center) box.setAttribute("data-lyrics-center", "1");
+    function holdScroll() { userScrollUntil = Date.now() + 4000; }
+    box.addEventListener("wheel", holdScroll, { passive: true });
+    box.addEventListener("touchmove", holdScroll, { passive: true });
+    box.addEventListener("pointerdown", holdScroll, { passive: true });
     boxes.push(box);
     paintAccent();
     if (lines.length) renderBox(box);

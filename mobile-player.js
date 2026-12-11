@@ -386,9 +386,9 @@
       ".mp2-view.is-active{display:flex}" +
       "@font-face{font-family:'THWHand';src:url('/fonts/Caveat-Regular.ttf') format('truetype');font-display:swap}" +
       "@font-face{font-family:'THWHand';src:url('/fonts/Caveat-SemiBold.ttf') format('truetype');font-weight:600;font-display:swap}" +
-      ".mp2-view[data-view='lyrics']{display:none;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;overflow-y:auto;padding:22vh 20px 26px;overscroll-behavior:contain}" +
+      ".mp2-view[data-view='lyrics']{display:none;flex-direction:column;align-items:stretch;justify-content:center;text-align:center;overflow-y:auto;padding:22vh 20px 26px;overscroll-behavior:contain;overflow-anchor:none}" +
       ".mp2-view[data-view='lyrics'].is-active{display:flex}" +
-      ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:center;background:none;border:none;border-radius:12px;padding:8px 6px;font-family:'THWHand','Segoe Print',cursive;font-size:clamp(22px,6vw,30px);line-height:1.22;color:rgba(255,255,255,.34);filter:blur(1.4px);opacity:.58;transition:filter .18s,opacity .18s,color .18s,font-size .18s;text-shadow:0 2px 12px rgba(0,0,0,.5);content-visibility:auto;contain-intrinsic-size:auto 44px}" +
+      ".mp2-lyric-line,.mp2-view[data-view='lyrics'] .dsk-lyric-line{display:block;width:100%;text-align:center;background:none;border:none;border-radius:12px;cursor:default;padding:8px 6px;font-family:'THWHand','Segoe Print',cursive;font-size:clamp(22px,6vw,30px);line-height:1.22;color:rgba(255,255,255,.34);filter:blur(1.4px);opacity:.58;transition:filter .18s,opacity .18s,color .18s,font-size .18s;text-shadow:0 2px 12px rgba(0,0,0,.5);content-visibility:auto;contain-intrinsic-size:auto 44px}" +
       "@keyframes mp2LyricMove{0%{transform:translateY(12px) scale(.94);opacity:.4}55%{transform:translateY(-4px) scale(1.045)}100%{transform:translateY(0) scale(1);opacity:1}}" +
       "@keyframes mp2Interlude{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1.4);opacity:1}}" +
       ".mp2-view[data-view='lyrics'] .thw-interlude{display:flex;align-items:center;justify-content:center;gap:10px;height:40px;color:rgba(255,255,255,.36);opacity:.3;transition:opacity .2s}" +
