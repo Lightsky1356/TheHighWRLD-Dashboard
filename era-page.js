@@ -329,7 +329,10 @@
       } catch (e) {}
     }
     if (window.__eraPlaySync) { clearInterval(window.__eraPlaySync); window.__eraPlaySync = null; }
-    window.__eraPlaySync = setInterval(function () { paintEraPlayState(false); }, 1000);
+    window.__eraPlaySync = setInterval(function () {
+      var page = document.getElementById("page-section-era");
+      if (page && page.classList.contains("active") && !document.hidden) paintEraPlayState(false);
+    }, 1000);
     paintEraPlayState(true);
 
     /* most played */

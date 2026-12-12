@@ -378,6 +378,8 @@
 
   function tick() {
     if (!els.nextEl) return;
+    if (!els.panel || els.panel.style.display === "none" ||
+        (els.panel.classList && els.panel.classList.contains("hidden")) || document.hidden) return;
     /* the scheduled run fires at every :00 and :30 */
     var ms = CRON_MIN * 60 * 1000;
     var next = Math.ceil((Date.now() + 1000) / ms) * ms;

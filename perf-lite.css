@@ -13,3 +13,9 @@ html.perf-lite :is(.th-blob,.stage-blob,.palette-stage .stage-blob,.player-sun,.
 html.perf-lite .cov-mature{filter:blur(6px) saturate(.55) !important}
 html.perf-lite #ap-ambient{display:none !important}
 html.perf-lite .app-page.active{animation:none !important}
+/* Long lists only paint the rows on screen; offscreen rows still take part
+   in layout via their intrinsic size. */
+html.perf-lite :is(.lb-row,.wanted-item,.sugg-card,.tracker-row,.gal-card){
+  content-visibility:auto;
+  contain-intrinsic-size:auto 72px;
+}

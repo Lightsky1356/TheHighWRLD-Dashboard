@@ -1220,13 +1220,24 @@
   function secs(x) { x = Math.max(0, Number(x) || 0); var m = Math.floor(x / 60), s = Math.floor(x % 60); return m + ":" + (s < 10 ? "0" : "") + s; }
   function presenceTick() {
     if (document.hidden || !presenceState || !presenceState.title) return;
+    var host = document.getElementById("pv2NowBarFill");
+    if (host) {
+      var page = host.closest(".app-page");
+      if (page && !page.classList.contains("active")) return;
+      var overlay = host.closest(".modal-overlay");
+      if (overlay && !overlay.classList.contains("open")) return;
+    }
     var now = Date.now();
     var pos = presenceState.anchorMs;
     if (presenceState.playing) pos += now - presenceState.anchorAt;
     pos = Math.max(0, Math.min(presenceState.durationMs || pos, pos));
     var pct = presenceState.durationMs ? Math.min(100, (pos / presenceState.durationMs) * 100) : 0;
     var fill = document.getElementById("pv2NowBarFill");
-    if (fill) fill.style.width = pct + "%";
+    var rounded = Math.round(pct);
+    if (fill && rounded !== presenceTick.lastPct) {
+      presenceTick.lastPct = rounded;
+      fill.style.width = rounded + "%";
+    }
     var cur = document.getElementById("pv2NowCur");
     if (cur) cur.textContent = secs(pos / 1000);
     var dur = document.getElementById("pv2NowDur");
