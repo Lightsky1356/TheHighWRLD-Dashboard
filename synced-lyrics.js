@@ -203,7 +203,7 @@
       if (e.target === modal) window.thwToggleLyrics(false);
     });
     updateLyrics(); tick();
-    setInterval(tick, 250);
+    setInterval(tick, 400);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
