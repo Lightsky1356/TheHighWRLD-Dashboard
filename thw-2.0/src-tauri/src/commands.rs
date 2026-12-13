@@ -1,3 +1,4 @@
+use crate::events;
 use tauri::{AppHandle, Emitter, Window};
 
 /// Real package version, never hard-coded in the frontend.

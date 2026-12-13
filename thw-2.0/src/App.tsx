@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
+import { listen } from "@tauri-apps/api/event";
 import { apiGet } from "./lib/api/client";
 import { config } from "./lib/config";
 import { log } from "./lib/logging";
@@ -50,6 +51,26 @@ export default function App() {
       }
     })();
     return () => { live = false; };
+  }, []);
+
+  // Rust emits these when the window hides to the tray and is restored.
+  useEffect(() => {
+    let unlisten: Array<() => void> = [];
+    (async () => {
+      try {
+        unlisten = [
+          await listen("thw://window-hidden", () => {
+            document.documentElement.classList.add("exe-hidden");
+          }),
+          await listen("thw://window-shown", () => {
+            document.documentElement.classList.remove("exe-hidden");
+          }),
+        ];
+      } catch (error) {
+        log.warn("events", "window event listeners unavailable", error);
+      }
+    })();
+    return () => unlisten.forEach((stop) => stop());
   }, []);
 
   const win = async (command: "win_minimize" | "win_maximize" | "win_close") => {

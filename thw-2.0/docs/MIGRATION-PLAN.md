@@ -24,11 +24,12 @@ Deliverables:
 - Settings persistence in app data dir (JSON), not a duplicate database.
 - Phase 1 verification: `npm run typecheck`, `npm run build`, `npm run verify:phase1` (17/17 passed), `cargo check` (running with portable MinGW toolchain; MSVC linker unavailable without admin), `npm run tauri build` (after the Rust check passes).
 
-### Phase 1 status
+### Phase 1 status — COMPLETE (verified 2026-12-13)
 - Frontend build: PASS (`tsc --noEmit` + Vite production build).
 - Structural verification: PASS (17/17).
-- Rust check: in progress using `stable-x86_64-pc-windows-gnu` + portable WinLibs MinGW, because Visual Studio Build Tools installation requires administrator rights.
-- No Phase 2 work starts until the Rust check passes.
+- Rust check: PASS (`stable-x86_64-pc-windows-gnu` + portable WinLibs MinGW; no admin required).
+- Tauri installer: PASS — `D:\thw2-target\release\bundle\nsis\TheHighWRLD 2.0_2.0.0_x64-setup.exe` (5.03 MiB), plus `thehighwrld-2.exe`.
+- Build warning: GNU linker reports multiple non-default manifests; non-fatal, to clean up in Phase 9.
 
 ## Phase 2 — UI/UX and design system
 Dark charcoal surfaces, purple/pink gradients, glass, typography, spacing, transitions, responsive desktop navigation. Build reusable components; no generic admin look. Verify with component-level screenshots and typecheck.
