@@ -22,7 +22,13 @@ Deliverables:
 - Shared types, API client, configuration, logging.
 - Window config, icon, NSIS installer target, app id `com.thehighwrld.dashboard.2`, version `2.0.0`.
 - Settings persistence in app data dir (JSON), not a duplicate database.
-- Phase 1 verification: `npm run typecheck`, `npm run build`, `cargo check`, `npm run tauri build` (when MSVC tools are available).
+- Phase 1 verification: `npm run typecheck`, `npm run build`, `npm run verify:phase1` (17/17 passed), `cargo check` (running with portable MinGW toolchain; MSVC linker unavailable without admin), `npm run tauri build` (after the Rust check passes).
+
+### Phase 1 status
+- Frontend build: PASS (`tsc --noEmit` + Vite production build).
+- Structural verification: PASS (17/17).
+- Rust check: in progress using `stable-x86_64-pc-windows-gnu` + portable WinLibs MinGW, because Visual Studio Build Tools installation requires administrator rights.
+- No Phase 2 work starts until the Rust check passes.
 
 ## Phase 2 — UI/UX and design system
 Dark charcoal surfaces, purple/pink gradients, glass, typography, spacing, transitions, responsive desktop navigation. Build reusable components; no generic admin look. Verify with component-level screenshots and typecheck.
