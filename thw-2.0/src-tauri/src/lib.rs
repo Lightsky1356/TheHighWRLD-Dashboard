@@ -1,0 +1,65 @@
+pub mod audio;
+pub mod commands;
+pub mod events;
+pub mod filesystem;
+pub mod logging;
+pub mod notifications;
+pub mod rpc;
+pub mod settings;
+
+use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
+use tauri::Manager;
+
+pub fn run() {
+    logging::init();
+
+    tauri::Builder::default()
+        .plugin(tauri_plugin_shell::init())
+        .plugin(tauri_plugin_notification::init())
+        .plugin(tauri_plugin_global_shortcut::init())
+        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+            if let Some(window) = app.get_webview_window("main") {
+                let _ = window.show();
+                let _ = window.set_focus();
+            }
+        }))
+        .setup(|app| {
+            if let Some(icon) = app.default_window_icon().cloned() {
+                let _tray = TrayIconBuilder::with_id("main")
+                    .icon(icon)
+                    .tooltip("TheHighWRLD 2.0")
+                    .on_tray_icon_event(|tray, event| {
+                        if let TrayIconEvent::Click {
+                            button: MouseButton::Left,
+                            button_state: MouseButtonState::Up,
+                            ..
+                        } = event
+                        {
+                            let handle = tray.app_handle();
+                            if let Some(window) = handle.get_webview_window("main") {
+                                let _ = window.show();
+                                let _ = window.set_focus();
+                            }
+                        }
+                    })
+                    .build(app)?;
+            }
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            commands::app_version,
+            commands::win_minimize,
+            commands::win_maximize,
+            commands::win_close,
+            settings::get_settings,
+            settings::set_setting,
+            audio::scan_music_folder,
+            notifications::notify,
+            rpc::drp_status,
+            rpc::drp_set_enabled,
+            rpc::drp_set_activity,
+            rpc::drp_clear
+        ])
+        .run(tauri::generate_context!())
+        .expect("failed to run TheHighWRLD 2.0");
+}

@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --thw-bg: #07060c;
+  --thw-panel: rgba(18, 16, 28, 0.82);
+  --thw-line: rgba(255, 255, 255, 0.09);
+  --thw-purple: #a855f7;
+  --thw-pink: #ec4899;
+  --thw-gold: #fcd34d;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--thw-bg);
+  color: #f4f1ff;
+  font-family: "Sora", system-ui, sans-serif;
+  overflow: hidden;
+}
+
+.thw-glass {
+  background: var(--thw-panel);
+  border: 1px solid var(--thw-line);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+
+.thw-gradient {
+  background: linear-gradient(120deg, var(--thw-purple), var(--thw-pink), var(--thw-gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+[data-tauri-drag-region] {
+  -webkit-user-select: none;
+  user-select: none;
+}
