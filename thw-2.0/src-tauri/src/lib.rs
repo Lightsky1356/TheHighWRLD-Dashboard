@@ -10,7 +10,7 @@ pub mod settings;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager, WindowEvent};
 
-const APP_URL: &str = "https://thehighwrlddashboard.pages.dev";
+const APP_URL: &str = "https://thehighwrlddashboard.pages.dev/";
 
 pub fn run() {
     logging::init();
