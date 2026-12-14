@@ -7,6 +7,7 @@ pub mod notifications;
 pub mod rpc;
 pub mod settings;
 
+use std::thread;
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager, WindowEvent};
 
@@ -27,6 +28,16 @@ pub fn run() {
             }
         }))
         .setup(|app| {
+            // Rust-side audio cache: the first play downloads, all later plays
+            // and seeks come from disk through a loopback Range server.
+            let cache_dir = app
+                .path()
+                .app_data_dir()
+                .map_err(|e| format!("app data directory: {e}"))?
+                .join("audio-cache");
+            let audio_port = audio::start_audio_proxy(cache_dir)?;
+            log::info!("audio cache proxy on port {audio_port}");
+
             if let Some(window) = app.get_webview_window("main") {
                 // The 2.0 shell shows the exact live THW site, as the Electron app did.
                 if let Ok(url) = tauri::Url::parse(APP_URL) {
@@ -34,6 +45,19 @@ pub fn run() {
                         log::warn!("could not open live site: {error}");
                     }
                 }
+                // Patch the site's Audio element to use the Rust cache without
+                // changing any deployed website code.
+                let patched = window.clone();
+                thread::spawn(move || {
+                    let script = audio::audio_patch_script(audio_port);
+                    for _ in 0..20 {
+                        thread::sleep(audio::patch_delay());
+                        if patched.eval(script.clone()).is_ok() {
+                            log::info!("audio cache patch installed");
+                            break;
+                        }
+                    }
+                });
             }
 
             if let Some(icon) = app.default_window_icon().cloned() {

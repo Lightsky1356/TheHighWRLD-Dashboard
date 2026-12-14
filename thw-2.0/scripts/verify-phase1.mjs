@@ -17,6 +17,7 @@ ok("native window controls", conf.app.windows.every((w) => w.decorations !== fal
 const rustLib = read("src-tauri/src/lib.rs");
 ok("opens the exact live site", rustLib.includes('const APP_URL: &str = "https://thehighwrlddashboard.pages.dev/"') && rustLib.includes("window.navigate(url)"));
 ok("close hides to tray", rustLib.includes("WindowEvent::CloseRequested") && rustLib.includes("api.prevent_close()"));
+ok("Rust audio cache proxy", rustLib.includes("start_audio_proxy") && rustLib.includes("audio_patch_script"));
 
 const caps = JSON.parse(read("src-tauri/capabilities/default.json"));
 ok("capabilities limited to main window", caps.windows.length === 1 && caps.windows[0] === "main");
