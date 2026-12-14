@@ -196,20 +196,19 @@ if (!curAbout || (baseline.ok && !baseAbout)) {
   const expectedDelta = [
     ['<section class="abp-sec"', 0],
     ['class="abp-social"', 0],
-    /* The desktop links moved to the v1.0.5 release; the retired Intel .dmg
-       and .deb links were dropped, leaving three current installers. */
+    /* The old multi-platform release links are gone. The desktop app is now
+       Windows-only and lives in its own repository as a 2.0 release. */
     ['releases/download/v1\\.0\\.1', -5],
     ['releases/download/v1\\.0\\.2', 0],
     ['releases/download/v1\\.0\\.3', 0],
     ['releases/download/v1\\.0\\.4', 0],
-    ['releases/download/v1\\.0\\.5', 2],
+    ['releases/download/v1\\.0\\.5', 0],
     ['releases/download/v1\\.0\\.6', 0],
     ['releases/download/v1\\.0\\.7', 0],
     ['releases/download/v1\\.0\\.8', 0],
     ['releases/download/v1\\.0\\.9', 0],
-    /* v1.1.0 replaced the versioned Windows installer name with the plain
-       TheHighWRLD.Dashboard-Setup.exe asset. */
-    ['releases/download/v1\\.1\\.0', 1],
+    ['releases/download/v1\\.1\\.0', 0],
+    ['releases/download/v2\\.0\\.0', 1],
     ['class="abp-card-top abp-link"', 0],
   ];
   let contentOk = true;

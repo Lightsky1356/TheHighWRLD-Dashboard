@@ -1,4 +1,5 @@
-/* The site's Windows download points at the published 1.0.6 installer. */
+/* The Desktop App page offers one download: the Windows-only 2.0 installer,
+   published in its own repository. No macOS, Linux or old release links. */
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -8,10 +9,15 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
 const out = [];
 const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
 
-check("Windows download uses v1.1.0", (html.match(/releases\/download\/v1\.1\.0\/TheHighWRLD\.Dashboard-Setup\.exe/g) || []).length === 2);
-check("no stale Windows links remain", !html.includes("Setup.1.1.0.exe") && !html.includes("Setup.1.0.9.exe") && !html.includes("Setup.1.0.8.exe"));
-check("checksum matches the new installer", /TheHighWRLD\.Dashboard-Setup\.exe\s+75A077F93753E383B1E2317CE3E70269F939C14A8A5156A79F46E7F2752E41E5/.test(html));
-check("download page shows the new version", /Version <span class="text-white\/80">v1\.1\.0<\/span>/.test(html));
+const release = "https://github.com/Lightsky1356/TheHighWRLD-2.0/releases/download/v2.0.0/TheHighWRLD.2.0-Setup.exe";
+const checksum = "01A609A740B1FB1F2CBE347884D16B32DB74EA9C18E1D761FC864FC1B8BBD6D2";
+
+check("Windows download uses the 2.0 release", html.split(release).length - 1 === 2);
+check("no stale platform or release links remain", !/v1\.[01]\.\d|arm64\.dmg|\.deb|AppImage|See all releases/.test(html));
+check("checksum matches the new installer", html.includes(checksum));
+check("download page shows the new version", /Version 2\.0\.0/.test(html));
+check("navigation calls it Desktop App", html.includes("<span>Desktop App</span>") && html.includes('<span class="nmi-t">Desktop App</span>'));
+check("source links to the new repository", (html.match(/github\.com\/Lightsky1356\/TheHighWRLD-2\.0"/g) || []).length >= 1);
 
 console.log(out.join("\n"));
 if (out.some((l) => l.startsWith("FAIL"))) process.exit(1);

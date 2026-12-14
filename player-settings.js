@@ -198,7 +198,7 @@
       drpToggle.checked = false;
       if(row) row.style.opacity = '0.5';
       if(window.highwrld && window.highwrld.setEnabled) window.highwrld.setEnabled(false).catch(function(){});
-      if(drpDesc) drpDesc.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile. (Desktop app only - Windows, macOS & Linux)';
+      if(drpDesc) drpDesc.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile. (Desktop app only - Windows)';
       refreshDrpStatus();
       return;
     }

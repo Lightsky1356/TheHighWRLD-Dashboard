@@ -331,3 +331,52 @@ html[data-blobs="off"] .th-blob{display:none!important}
   .thw-social-actions .thw-social-action{padding:7px 10px;font-size:11px}
   .thw-social-section-label{margin:10px 4px 6px}
 }
+
+
+/* Desktop App page — a single Windows download, modelled on the juicewrld.io app page. */
+.thw-app-page{padding:40px 0 96px}
+.thw-app-wrap{max-width:860px;margin:0 auto;padding:0 20px}
+.thw-app-crumbs{display:flex;gap:8px;align-items:center;font-size:11px;color:rgba(255,255,255,.42);margin-bottom:24px}
+.thw-app-crumbs a{color:rgba(255,255,255,.55);text-decoration:none}
+.thw-app-crumbs a:hover{color:#fff}
+.thw-app-eyebrow{font-size:11px;font-weight:900;letter-spacing:.3em;text-transform:uppercase;color:var(--th-accent,#a855f7)}
+.thw-app-title{font-size:clamp(32px,6vw,52px);line-height:1.08;letter-spacing:-.03em;margin:8px 0 12px;color:#fff;font-weight:900}
+.thw-app-meta{font-size:12px;color:rgba(255,255,255,.5);margin:0}
+.thw-app-meta span{margin:0 6px;opacity:.5}
+.thw-app-lead{font-size:15px;line-height:1.75;color:rgba(255,255,255,.68);margin:20px 0 0;max-width:680px}
+.thw-app-hero{margin-top:32px;padding:28px;border-radius:18px;border:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,rgba(168,85,247,.14),rgba(236,72,153,.06) 60%,rgba(255,255,255,.02))}
+.thw-app-download{display:flex;align-items:center;gap:16px;text-decoration:none;color:#fff;padding:16px 22px;border-radius:12px;background:linear-gradient(90deg,#8b5cf6,#d946ef);box-shadow:0 10px 30px rgba(168,85,247,.28);transition:transform .18s ease,box-shadow .18s ease}
+.thw-app-download:hover{transform:translateY(-2px);box-shadow:0 16px 38px rgba(168,85,247,.4)}
+.thw-app-download i{font-size:24px}
+.thw-app-dl-main{display:block;font-size:18px;font-weight:800;line-height:1.2}
+.thw-app-dl-sub{display:block;font-size:11px;opacity:.8;margin-top:3px}
+.thw-app-hero-note{font-size:12px;color:rgba(255,255,255,.6);margin:16px 0 0}
+.thw-app-hero-note span{margin:0 6px;opacity:.4}
+.thw-app-smart{font-size:11px;color:rgba(255,255,255,.4);margin:10px 0 0}
+.thw-app-smart strong{color:rgba(255,255,255,.72)}
+.thw-app-shot{margin:36px 0 0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02)}
+.thw-app-shot img{display:block;width:100%;height:auto}
+.thw-app-shot figcaption{padding:12px 16px;font-size:11px;color:rgba(255,255,255,.4)}
+.thw-app-sec{margin-top:44px}
+.thw-app-sec h2{font-size:22px;font-weight:800;margin:0 0 18px;color:#fff}
+.thw-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.thw-app-feature{padding:18px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.025)}
+.thw-app-feature i{font-size:18px;color:var(--th-accent,#a855f7)}
+.thw-app-feature h3{font-size:13px;font-weight:800;margin:10px 0 6px;color:rgba(255,255,255,.9)}
+.thw-app-feature p{font-size:12px;line-height:1.65;color:rgba(255,255,255,.5);margin:0}
+.thw-app-specs{margin:0;border:1px solid rgba(255,255,255,.09);border-radius:14px;overflow:hidden}
+.thw-app-specs>div{display:grid;grid-template-columns:180px 1fr;gap:16px;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.thw-app-specs>div:last-child{border-bottom:0}
+.thw-app-specs dt{font-size:12px;font-weight:700;color:rgba(255,255,255,.75)}
+.thw-app-specs dd{font-size:12px;line-height:1.6;color:rgba(255,255,255,.5);margin:0}
+.thw-app-body{font-size:13px;line-height:1.7;color:rgba(255,255,255,.55)}
+.thw-app-linkbtn{display:inline-flex;align-items:center;gap:10px;padding:11px 16px;border-radius:10px;border:1px solid rgba(255,255,255,.16);color:rgba(255,255,255,.85);font-size:12px;font-weight:700;text-decoration:none}
+.thw-app-linkbtn:hover{background:rgba(255,255,255,.07)}
+.thw-app-details{margin-top:28px;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px 18px}
+.thw-app-details summary{cursor:pointer;font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
+.thw-app-details pre{margin:12px 0 0;font-size:10px;line-height:1.6;color:rgba(255,255,255,.5);word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media(max-width:640px){
+  .thw-app-grid{grid-template-columns:1fr}
+  .thw-app-specs>div{grid-template-columns:1fr;gap:4px}
+  .thw-app-download{padding:14px 16px}
+}
