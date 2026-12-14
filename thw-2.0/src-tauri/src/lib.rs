@@ -8,7 +8,9 @@ pub mod rpc;
 pub mod settings;
 
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
-use tauri::{Emitter, Manager};
+use tauri::{Emitter, Manager, WindowEvent};
+
+const APP_URL: &str = "https://thehighwrlddashboard.pages.dev";
 
 pub fn run() {
     logging::init();
@@ -25,6 +27,15 @@ pub fn run() {
             }
         }))
         .setup(|app| {
+            if let Some(window) = app.get_webview_window("main") {
+                // The 2.0 shell shows the exact live THW site, as the Electron app did.
+                if let Ok(url) = tauri::Url::parse(APP_URL) {
+                    if let Err(error) = window.navigate(url) {
+                        log::warn!("could not open live site: {error}");
+                    }
+                }
+            }
+
             if let Some(icon) = app.default_window_icon().cloned() {
                 let _tray = TrayIconBuilder::with_id("main")
                     .icon(icon)
@@ -47,6 +58,13 @@ pub fn run() {
                     .build(app)?;
             }
             Ok(())
+        })
+        .on_window_event(|window, event| {
+            if let WindowEvent::CloseRequested { api, .. } = event {
+                api.prevent_close();
+                let _ = window.hide();
+                let _ = window.emit(events::WINDOW_HIDDEN, ());
+            }
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_version,

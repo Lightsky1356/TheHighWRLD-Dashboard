@@ -24,6 +24,9 @@
 - D1 compatibility traps: partial unique indexes for empty provider ids; `playlist_favorites` has no `id` column (PK uid+playlist); `idx_listens_ts_track` named index is required by `INDEXED BY`; `site_mode` fallback to `glass`; `suggestions.created_at` uses `datetime('now')` while most tables use ISO `T` strings; runtime-created tables (`dm_attachments`, `friend_activity`, listen rollups, `xp`) must not break if migrations lag; soft-delete tombstones; XP backfill ledger `xp_play_backfill` prevents double awards.
 - Media: `/media/<file>` serves audio with Range; static LRC files; OAuth redirects hardcoded to `thehighwrlddashboard.pages.dev` (desktop must use a small window and return through existing callbacks).
 
+## Runtime decision (owner requirement)
+The 2.0 app window loads **`https://thehighwrlddashboard.pages.dev`** directly at startup, so the visible product is the exact same site as the web version. Native Windows controls are used; closing hides to the tray. The React/TypeScript/Tailwind build remains in the project as the offline fallback and as the base for future native-only surfaces, but it does not replace the live site.
+
 ## New app layout (`thw-2.0/`)
 - `src/` React + TypeScript + Tailwind frontend, one folder per feature domain, `lib/api` client, `lib/types` shared types, `lib/config`, `lib/logging`.
 - `src-tauri/src/` Rust backend, one module per subsystem: `audio`, `filesystem`, `notifications`, `settings`, `rpc`, `commands`, `events`, `logging`.

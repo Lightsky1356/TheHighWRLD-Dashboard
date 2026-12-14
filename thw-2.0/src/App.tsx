@@ -5,120 +5,175 @@ import { apiGet } from "./lib/api/client";
 import { config } from "./lib/config";
 import { log } from "./lib/logging";
 import type { Bootstrap } from "./lib/types";
+import { TitleBar } from "./components/TitleBar";
+import { Sidebar, type NavItem } from "./components/Sidebar";
+import { Panel } from "./components/ui/Panel";
+import { StatCard } from "./components/ui/StatCard";
+import { Badge } from "./components/ui/Badge";
+import { Tabs } from "./components/ui/Tabs";
+import { Toggle } from "./components/ui/Toggle";
+import { EmptyState } from "./components/ui/EmptyState";
+import { PlayerBar } from "./components/PlayerBar";
+import { ToastStack, type ToastMessage } from "./components/ui/Toast";
+import { useTheme } from "./theme/ThemeProvider";
 
-interface FoundationState {
-  version: string;
-  api: string;
-  settings: string;
-}
+const navGroups: { title: string; items: NavItem[] }[] = [
+  {
+    title: "Foundation",
+    items: [
+      { id: "foundation", label: "Foundation", icon: "fa-cube" },
+      { id: "appearance", label: "Appearance", icon: "fa-palette", phase: 8 },
+    ],
+  },
+  {
+    title: "Listen",
+    items: [
+      { id: "player", label: "WRLD Player", icon: "fa-headphones", phase: 4 },
+      { id: "vault", label: "Vault", icon: "fa-compact-disc", phase: 5 },
+    ],
+  },
+  {
+    title: "Community",
+    items: [
+      { id: "account", label: "Account", icon: "fa-user", phase: 6 },
+      { id: "community", label: "Community", icon: "fa-users", phase: 6 },
+      { id: "suggestions", label: "Suggestions", icon: "fa-lightbulb", phase: 7 },
+    ],
+  },
+  {
+    title: "The Project",
+    items: [{ id: "wrldlog", label: "WRLD Log", icon: "fa-book", phase: 8 }],
+  },
+];
 
-const planned = [
-  { name: "WRLD Player", phase: 4 },
-  { name: "Vault & music library", phase: 5 },
-  { name: "Account & Community", phase: 6 },
-  { name: "Suggestions & notifications", phase: 7 },
-  { name: "Customization & WRLD Log", phase: 8 },
+const foundationTabs = [
+  { id: "status" as const, label: "Status" },
+  { id: "settings" as const, label: "Settings" },
 ];
 
 export default function App() {
-  const [state, setState] = useState<FoundationState>({
-    version: "checking…",
-    api: "checking…",
-    settings: "checking…",
-  });
+  const theme = useTheme();
+  const [version, setVersion] = useState("checking…");
+  const [api, setApi] = useState("checking…");
+  const [tab, setTab] = useState<"status" | "settings">("status");
+  const [messages, setMessages] = useState<ToastMessage[]>([]);
 
   useEffect(() => {
     let live = true;
     (async () => {
       try {
-        const version = await invoke<string>("app_version");
-        if (live) setState((s) => ({ ...s, version }));
-      } catch (error) {
-        log.warn("foundation", "app_version unavailable", error);
-      }
+        const v = await invoke<string>("app_version");
+        if (live) setVersion(v);
+      } catch (error) { log.warn("foundation", "version unavailable", error); }
       try {
         await apiGet<Bootstrap>("/api/bootstrap");
-        if (live) setState((s) => ({ ...s, api: "connected" }));
+        if (live) setApi("connected");
       } catch (error) {
         log.warn("foundation", "bootstrap unavailable", error);
-        if (live) setState((s) => ({ ...s, api: "unavailable" }));
-      }
-      try {
-        const settings = await invoke<{ theme: string; mode: string }>("get_settings");
-        if (live) setState((s) => ({ ...s, settings: `${settings.theme} / ${settings.mode}` }));
-      } catch (error) {
-        log.warn("foundation", "settings unavailable", error);
+        if (live) setApi("unavailable");
       }
     })();
     return () => { live = false; };
   }, []);
 
-  // Rust emits these when the window hides to the tray and is restored.
   useEffect(() => {
     let unlisten: Array<() => void> = [];
     (async () => {
       try {
         unlisten = [
-          await listen("thw://window-hidden", () => {
-            document.documentElement.classList.add("exe-hidden");
-          }),
-          await listen("thw://window-shown", () => {
-            document.documentElement.classList.remove("exe-hidden");
+          await listen("thw://window-hidden", () => document.documentElement.classList.add("exe-hidden")),
+          await listen("thw://window-shown", () => document.documentElement.classList.remove("exe-hidden")),
+          await listen<{ title: string; body: string }>("thw://notification", (event) => {
+            setMessages((old) => [...old, { id: Date.now(), text: event.payload.title, tone: "info" }]);
           }),
         ];
-      } catch (error) {
-        log.warn("events", "window event listeners unavailable", error);
-      }
+      } catch (error) { log.warn("events", "listeners unavailable", error); }
     })();
     return () => unlisten.forEach((stop) => stop());
   }, []);
 
-  const win = async (command: "win_minimize" | "win_maximize" | "win_close") => {
-    try { await invoke(command); } catch (error) { log.warn("window", command, error); }
+  useEffect(() => {
+    if (!messages.length) return;
+    const id = window.setTimeout(() => setMessages((old) => old.slice(1)), 4000);
+    return () => window.clearTimeout(id);
+  }, [messages]);
+
+  const setMotion = async (checked: boolean) => {
+    try { await invoke("set_setting", { key: "movingColors", value: checked }); }
+    catch (error) { log.warn("settings", "movingColors", error); }
   };
 
   return (
     <div className="flex h-full flex-col bg-thw-bg text-[#f4f1ff]">
-      <header
-        data-tauri-drag-region
-        className="flex h-10 shrink-0 select-none items-center gap-3 border-b border-white/10 bg-[#0d0d12] px-3"
-      >
-        <span className="rounded bg-violet-600 px-1.5 py-0.5 text-[10px] font-black text-white">999</span>
-        <span className="text-xs font-bold tracking-wide">TheHighWRLD 2.0</span>
-        <div className="ml-auto flex gap-1">
-          <button type="button" className="h-7 w-8 rounded hover:bg-white/10" onClick={() => void win("win_minimize")} aria-label="Minimize">─</button>
-          <button type="button" className="h-7 w-8 rounded hover:bg-white/10" onClick={() => void win("win_maximize")} aria-label="Maximize">□</button>
-          <button type="button" className="h-7 w-8 rounded hover:bg-red-500/20" onClick={() => void win("win_close")} aria-label="Close">×</button>
+      <TitleBar />
+      <main className="grid min-h-0 flex-1 grid-cols-[236px_1fr] gap-6 p-6">
+        <Sidebar
+          groups={navGroups}
+          active="foundation"
+          onNavigate={() => undefined}
+          footer={
+            <div className="px-2 text-[10px] text-white/30">
+              <p className="font-bold text-white/50">TheHighWRLD 2.0</p>
+              <p className="mt-1">{config.apiOrigin.replace("https://", "")}</p>
+            </div>
+          }
+        />
+
+        <div className="flex min-h-0 flex-col gap-6">
+          <header className="flex items-end justify-between">
+            <div>
+              <p className="thw-eyebrow">Phase 1 verified</p>
+              <h1 className="mt-1 text-3xl font-black tracking-tight">
+                TheHighWRLD <span className="thw-gradient">2.0</span>
+              </h1>
+            </div>
+            <Badge tone="purple">Tauri + Rust</Badge>
+          </header>
+
+          <Tabs items={foundationTabs} active={tab} onChange={setTab} />
+
+          {tab === "status" ? (
+            <div className="grid min-h-0 flex-1 grid-cols-3 gap-4">
+              <StatCard label="App version" value={version} hint="from Rust Cargo.toml" />
+              <StatCard label="Cloudflare API" value={api} hint="/api/bootstrap" />
+              <StatCard label="Theme / mode" value={`${theme.theme} / ${theme.mode}`} hint="persisted by Rust" />
+              <Panel title="Architecture" eyebrow="Foundation" className="col-span-2">
+                <p className="text-sm leading-6 text-white/50">
+                  The original Electron app remains untouched. This shell runs on Tauri 2 with a modular Rust backend and talks to the existing Cloudflare Workers and D1 database.
+                </p>
+                <div className="mt-4 flex gap-2">
+                  <Badge tone="gold">No duplicate database</Badge>
+                  <Badge tone="cyan">Existing accounts</Badge>
+                </div>
+              </Panel>
+              <Panel title="Next" eyebrow="Phase 2">
+                <EmptyState
+                  title="Design system ready"
+                  body="Components are in place for the upcoming player, vault, account and community screens."
+                />
+              </Panel>
+            </div>
+          ) : (
+            <Panel title="Appearance" eyebrow="Settings" className="flex-1">
+              <Toggle
+                label="Moving colours"
+                hint="Animate the ambient background"
+                checked={theme.movingColors}
+                onChange={(value) => void setMotion(value)}
+              />
+              <Toggle
+                label="Background blobs"
+                hint="Decorative drifting shapes"
+                checked={theme.blobsEnabled}
+                onChange={(value) => void invoke("set_setting", { key: "blobsEnabled", value }).catch((e) => log.warn("settings", "blobsEnabled", e))}
+              />
+            </Panel>
+          )}
         </div>
-      </header>
-
-      <main className="grid min-h-0 flex-1 grid-cols-[240px_1fr] gap-6 p-6">
-        <aside className="thw-glass rounded-2xl p-4">
-          <p className="mb-3 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">Foundation</p>
-          <ul className="space-y-2 text-xs text-white/60">
-            <li>Version: <b className="text-white">{state.version}</b></li>
-            <li>Cloudflare API: <b className="text-white">{state.api}</b></li>
-            <li>Settings: <b className="text-white">{state.settings}</b></li>
-          </ul>
-          <p className="mb-2 mt-6 text-[10px] font-bold uppercase tracking-[0.18em] text-white/40">Planned phases</p>
-          <ul className="space-y-2 text-xs text-white/45">
-            {planned.map((item) => (
-              <li key={item.name} title={`Phase ${item.phase}`}>{item.name} <span className="text-white/25">· P{item.phase}</span></li>
-            ))}
-          </ul>
-        </aside>
-
-        <section className="thw-glass flex flex-col justify-center rounded-2xl p-10">
-          <p className="text-xs font-bold uppercase tracking-[0.24em] text-violet-300">Phase 1 complete when verified</p>
-          <h1 className="mt-3 text-4xl font-black tracking-tight">
-            TheHighWRLD <span className="thw-gradient">2.0</span>
-          </h1>
-          <p className="mt-4 max-w-xl text-sm leading-6 text-white/55">
-            Rust/Tauri foundation connected to the existing THW Cloudflare ecosystem. The Electron application remains untouched.
-          </p>
-          <p className="mt-6 font-mono text-[11px] text-white/30">{config.apiOrigin}</p>
-        </section>
       </main>
+
+      <PlayerBar playing={false} progress={0} onPlayPause={() => undefined} onNext={() => undefined} onPrev={() => undefined} />
+      <ToastStack messages={messages} />
     </div>
   );
 }

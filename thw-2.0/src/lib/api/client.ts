@@ -3,7 +3,7 @@ import type { ApiError } from "../types";
 
 /** One API client for the existing Cloudflare Workers. No credentials here. */
 export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
-  const url = path.startsWith("http") ? path : `${config.apiOrigin}${path}`;
+  const url = path.startsWith("http") ? path : import.meta.env.DEV ? path : `${config.apiOrigin}${path}`;
   const response = await fetch(url, {
     credentials: "include",
     cache: "no-store",
@@ -14,7 +14,7 @@ export async function apiGet<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export async function apiPost<T>(path: string, body: unknown, init?: RequestInit): Promise<T> {
-  const url = path.startsWith("http") ? path : `${config.apiOrigin}${path}`;
+  const url = path.startsWith("http") ? path : import.meta.env.DEV ? path : `${config.apiOrigin}${path}`;
   const response = await fetch(url, {
     credentials: "include",
     cache: "no-store",

@@ -12,6 +12,11 @@ ok("version is 2.0.0", conf.version === "2.0.0");
 ok("identifier is unique", conf.identifier === "com.thehighwrld.dashboard.v2");
 ok("NSIS bundle target", conf.bundle.targets.includes("nsis"));
 ok("main window configured", conf.app.windows.some((w) => w.label === "main"));
+ok("native window controls", conf.app.windows.every((w) => w.decorations !== false));
+
+const rustLib = read("src-tauri/src/lib.rs");
+ok("opens the exact live site", rustLib.includes('const APP_URL: &str = "https://thehighwrlddashboard.pages.dev"') && rustLib.includes("window.navigate(url)"));
+ok("close hides to tray", rustLib.includes("WindowEvent::CloseRequested") && rustLib.includes("api.prevent_close()"));
 
 const caps = JSON.parse(read("src-tauri/capabilities/default.json"));
 ok("capabilities limited to main window", caps.windows.length === 1 && caps.windows[0] === "main");

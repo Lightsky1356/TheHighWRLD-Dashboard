@@ -11,6 +11,9 @@
 - **Current frontend:** ~85 deferred JS modules around a hand-rolled SPA router in `script.js`. Local catalogue (`tracks.js`) + GitHub-hosted MP3s, Cache API blob prefetch, virtualised playlist, WRLD Deck, full-screen player sheets, synced LRC lyrics, themes, account/profile, social, suggestions, Wanted, notifications, WRLD Log content.
 - **Backend:** Cloudflare Pages Functions under `functions/api/*`, D1 `wanted-vault`, session cookie auth, `/api/bootstrap` aggregate, and many feature endpoints. All must remain compatible.
 
+## Owner clarification
+The app must show the exact live site (`thehighwrlddashboard.pages.dev`), not a redesigned React interface. The Rust shell navigates the WebView to the live site at startup; the React build remains as offline fallback and for native-only surfaces.
+
 ## Phase gate
 A phase is complete only when its build/typecheck/tests pass on Windows 11 and its behaviour is recorded here.
 
