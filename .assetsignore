@@ -14,4 +14,15 @@
 # Everything else here is deliberately NOT ignored: the site really is served
 # from the repo root, so functions/, migrations/ and the artwork are all part of
 # the upload the way they are today.
+#
+# The desktop projects and local scratch are not part of the web app. They hold
+# large installers and build output that Cloudflare refuses (25 MiB per file)
+# and that no browser ever requests. Audio is streamed from the GitHub repo in
+# tracks.js, so the local Audio/ folder is not needed on Pages either.
 .wrangler/
+node_modules/
+electron-app/
+thw-2.0/
+tests/
+Audio/
+*.exe
