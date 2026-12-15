@@ -8,10 +8,22 @@ pub mod rpc;
 pub mod settings;
 
 use std::thread;
+use std::time::Duration;
+use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{Emitter, Manager, WindowEvent};
 
 const APP_URL: &str = "https://thehighwrlddashboard.pages.dev/";
+
+/// Bring the single window back from a minimise or a tray hide.
+fn open_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
+    if let Some(window) = app.get_webview_window("main") {
+        let _ = window.show();
+        let _ = window.unminimize();
+        let _ = window.set_focus();
+        let _ = app.emit(events::WINDOW_SHOWN, ());
+    }
+}
 
 pub fn run() {
     logging::init();
@@ -21,11 +33,7 @@ pub fn run() {
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
         .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(window) = app.get_webview_window("main") {
-                let _ = window.show();
-                let _ = window.set_focus();
-                let _ = app.emit(events::WINDOW_SHOWN, ());
-            }
+            open_window(app);
         }))
         .setup(|app| {
             // Rust-side audio cache: the first play downloads, all later plays
@@ -39,7 +47,7 @@ pub fn run() {
             log::info!("audio cache proxy on port {audio_port}");
 
             if let Some(window) = app.get_webview_window("main") {
-                // The 2.0 shell shows the exact live THW site, as the Electron app did.
+                // The shell shows the exact live THW site, as the Electron app did.
                 if let Ok(url) = tauri::Url::parse(APP_URL) {
                     if let Err(error) = window.navigate(url) {
                         log::warn!("could not open live site: {error}");
@@ -61,26 +69,62 @@ pub fn run() {
             }
 
             if let Some(icon) = app.default_window_icon().cloned() {
+                let open_item =
+                    MenuItem::with_id(app, "open", "Open TheHighWRLD Dashboard", true, None::<&str>)?;
+                let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
+                let tray_menu = Menu::with_items(
+                    app,
+                    &[&open_item, &PredefinedMenuItem::separator(app)?, &quit_item],
+                )?;
+
                 let _tray = TrayIconBuilder::with_id("main")
                     .icon(icon)
-                    .tooltip("TheHighWRLD 2.0")
+                    .tooltip("TheHighWRLD Dashboard")
+                    .menu(&tray_menu)
+                    // Left click restores the window; right click opens this menu.
+                    .show_menu_on_left_click(false)
+                    .on_menu_event(|app, event| match event.id().as_ref() {
+                        "open" => open_window(app),
+                        "quit" => app.exit(0),
+                        _ => {}
+                    })
                     .on_tray_icon_event(|tray, event| {
-                        if let TrayIconEvent::Click {
-                            button: MouseButton::Left,
-                            button_state: MouseButtonState::Up,
-                            ..
-                        } = event
-                        {
-                            let handle = tray.app_handle();
-                            if let Some(window) = handle.get_webview_window("main") {
-                                let _ = window.show();
-                                let _ = window.set_focus();
-                                let _ = handle.emit(events::WINDOW_SHOWN, ());
+                        let opens = matches!(
+                            event,
+                            TrayIconEvent::Click {
+                                button: MouseButton::Left,
+                                button_state: MouseButtonState::Up,
+                                ..
+                            } | TrayIconEvent::DoubleClick {
+                                button: MouseButton::Left,
+                                ..
                             }
+                        );
+                        if opens {
+                            open_window(tray.app_handle());
                         }
                     })
                     .build(app)?;
             }
+
+            // Tauri has no Minimize WindowEvent. Watch the real window state so
+            // the native Windows button produces the same notice as hiding.
+            let watcher = app.handle().clone();
+            thread::spawn(move || {
+                let mut was_minimized = false;
+                loop {
+                    thread::sleep(Duration::from_millis(500));
+                    let Some(window) = watcher.get_webview_window("main") else {
+                        continue;
+                    };
+                    let minimized = window.is_minimized().unwrap_or(false);
+                    if minimized && !was_minimized {
+                        notifications::show_tray_notice(&watcher);
+                    }
+                    was_minimized = minimized;
+                }
+            });
+
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -88,6 +132,7 @@ pub fn run() {
                 api.prevent_close();
                 let _ = window.hide();
                 let _ = window.emit(events::WINDOW_HIDDEN, ());
+                notifications::show_tray_notice(&window.app_handle());
             }
         })
         .invoke_handler(tauri::generate_handler![
@@ -105,5 +150,5 @@ pub fn run() {
             rpc::drp_clear
         ])
         .run(tauri::generate_context!())
-        .expect("failed to run TheHighWRLD 2.0");
+        .expect("failed to run TheHighWRLD Dashboard");
 }

@@ -5,6 +5,12 @@ description = "TheHighWRLD 2.0 desktop application"
 authors = ["TheHighWRLD"]
 edition = "2021"
 
+# Cargo crate names cannot contain dots, so the bin uses an underscore. The
+# installed Windows executable is named by `productName` in tauri.conf.json.
+[[bin]]
+name = "thehighwrld_dashboard"
+path = "src/main.rs"
+
 [build-dependencies]
 tauri-build = { version = "2", features = [] }
 

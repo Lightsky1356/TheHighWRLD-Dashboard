@@ -1,4 +1,4 @@
-use crate::events;
+use crate::{events, notifications};
 use tauri::{AppHandle, Emitter, Window};
 
 /// Real package version, never hard-coded in the frontend.
@@ -8,8 +8,10 @@ pub fn app_version() -> String {
 }
 
 #[tauri::command]
-pub fn win_minimize(window: Window) -> Result<(), String> {
-    window.minimize().map_err(|e| e.to_string())
+pub fn win_minimize(app: AppHandle, window: Window) -> Result<(), String> {
+    window.minimize().map_err(|e| e.to_string())?;
+    notifications::show_tray_notice(&app);
+    Ok(())
 }
 
 #[tauri::command]
@@ -22,6 +24,7 @@ pub fn win_maximize(window: Window) -> Result<(), String> {
 #[tauri::command]
 pub fn win_close(app: AppHandle, window: Window) -> Result<(), String> {
     window.hide().map_err(|e| e.to_string())?;
+    notifications::show_tray_notice(&app);
     app.emit(events::WINDOW_HIDDEN, ())
         .map_err(|e| e.to_string())
 }

@@ -9,8 +9,8 @@ const html = readFileSync(join(ROOT, "index.html"), "utf8");
 const out = [];
 const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
 
-const release = "https://github.com/Lightsky1356/TheHighWRLD-2.0/releases/download/v2.0.0/TheHighWRLD.2.0-Setup.exe";
-const checksum = "01A609A740B1FB1F2CBE347884D16B32DB74EA9C18E1D761FC864FC1B8BBD6D2";
+const release = "https://github.com/Lightsky1356/TheHighWRLD-2.0/releases/download/v2.0.0/TheHighWRLD.Dashboard-Setup.exe";
+const checksum = "6F3C163B7ABDF111DC5FBF2DA440BDC0A8D12E3088F47CC862A840692E986CDA";
 
 check("Windows download uses the 2.0 release", html.split(release).length - 1 === 2);
 check("no stale platform or release links remain", !/v1\.[01]\.\d|arm64\.dmg|\.deb|AppImage|See all releases/.test(html));

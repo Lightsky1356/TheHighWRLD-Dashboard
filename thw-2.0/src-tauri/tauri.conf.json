@@ -1,6 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "TheHighWRLD 2.0",
+  "productName": "TheHighWRLD.Dashboard",
   "version": "2.0.0",
   "identifier": "com.thehighwrld.dashboard.v2",
   "build": {
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "TheHighWRLD 2.0",
+        "title": "TheHighWRLD Dashboard",
         "width": 1280,
         "height": 820,
         "minWidth": 960,

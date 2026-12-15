@@ -7,7 +7,9 @@ const checks = [];
 const ok = (name, condition) => checks.push({ name, condition: Boolean(condition) });
 
 const conf = JSON.parse(read("src-tauri/tauri.conf.json"));
-ok("product name is TheHighWRLD 2.0", conf.productName === "TheHighWRLD 2.0");
+ok("product name is TheHighWRLD.Dashboard", conf.productName === "TheHighWRLD.Dashboard");
+ok("window title is TheHighWRLD Dashboard", conf.app.windows.every((w) => w.title === "TheHighWRLD Dashboard"));
+ok("EXE bundle uses TheHighWRLD.Dashboard", read("src-tauri/Cargo.toml").includes('name = "thehighwrld_dashboard"'));
 ok("version is 2.0.0", conf.version === "2.0.0");
 ok("identifier is unique", conf.identifier === "com.thehighwrld.dashboard.v2");
 ok("NSIS bundle target", conf.bundle.targets.includes("nsis"));
@@ -18,6 +20,8 @@ const rustLib = read("src-tauri/src/lib.rs");
 ok("opens the exact live site", rustLib.includes('const APP_URL: &str = "https://thehighwrlddashboard.pages.dev/"') && rustLib.includes("window.navigate(url)"));
 ok("close hides to tray", rustLib.includes("WindowEvent::CloseRequested") && rustLib.includes("api.prevent_close()"));
 ok("Rust audio cache proxy", rustLib.includes("start_audio_proxy") && rustLib.includes("audio_patch_script"));
+ok("tray has Open and Quit", rustLib.includes('"open" => open_window(app)') && rustLib.includes('"quit" => app.exit(0)'));
+ok("minimise shows a native notice", rustLib.includes("is_minimized()") && rustLib.includes("show_tray_notice"));
 
 const caps = JSON.parse(read("src-tauri/capabilities/default.json"));
 ok("capabilities limited to main window", caps.windows.length === 1 && caps.windows[0] === "main");
