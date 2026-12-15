@@ -127,17 +127,29 @@
   function tick() {
     var a = document.querySelector("audio");
     if (!a || !lines.length) return;
-    var at = a.currentTime || 0, idx = -1;
-    for (var i = 0; i < lines.length; i++) {
-      if (lines[i].t <= at + 0.12) idx = i; else break;
+    var at = a.currentTime || 0;
+    /* The active line and its karaoke fill come from the small Rust/WASM
+       module when it loaded; thw-wasm.js falls back to the same calculation
+       in JavaScript, so lyrics work with or without WebAssembly. */
+    var stamps = [];
+    for (var s = 0; s < lines.length; s++) stamps.push(lines[s].t);
+    var state = window.thwLyrics && typeof window.thwLyrics.compute === "function"
+      ? window.thwLyrics.compute(stamps, at)
+      : null;
+    var idx = -1, progress = 0;
+    if (state) {
+      idx = state.index;
+      progress = state.fill;
+    } else {
+      for (var i = 0; i < lines.length; i++) {
+        if (lines[i].t <= at + 0.12) idx = i; else break;
+      }
+      var start = idx >= 0 ? lines[idx].t : 0;
+      var end = idx >= 0 && lines[idx + 1] ? lines[idx + 1].t : start + 4;
+      progress = idx < 0 ? 0 : Math.max(0, Math.min(1, (at - start) / Math.max(0.2, end - start)));
     }
     var changed = idx !== activeIdx;
     if (changed) activeIdx = idx;
-    /* Karaoke fill: how far through this timed line the audio is, measured
-       against the next real timestamp from the LRC file. */
-    var start = idx >= 0 ? lines[idx].t : 0;
-    var end = idx >= 0 && lines[idx + 1] ? lines[idx + 1].t : start + 4;
-    var progress = idx < 0 ? 0 : Math.max(0, Math.min(1, (at - start) / Math.max(0.2, end - start)));
     var pos = ((1 - progress) * 100).toFixed(1) + "%";
     boxes.forEach(function (box) {
       var dots = box.querySelectorAll(".thw-interlude");
