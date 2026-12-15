@@ -1170,7 +1170,7 @@ if (!navBlock) {
     { page: "about", path: "/about" },
     { page: "partner", path: "/partner" },
     { page: "gallery", path: "/gallery" },
-    { page: "downloads", path: "/downloads" },
+    { page: "desktop", path: "/desktop" },
     { page: "failed", path: "/failed" },
     { page: "login", path: "/login" },
     // Not requested, but showAuthPage() switches between login and register with
@@ -1212,7 +1212,7 @@ if (!pillFor) {
   structureFail("could not find _navPillFor in account.js");
 } else {
   const body = pillFor[1];
-  const needsNoPill = ["gallery", "downloads", "failed", "login", "register"];
+  const needsNoPill = ["gallery", "desktop", "failed", "login", "register"];
   const explicit = new Set();
   for (const m of body.matchAll(/page === "([a-z]+)"/g)) explicit.add(m[1]);
   const missing = needsNoPill.filter((p) => !explicit.has(p));

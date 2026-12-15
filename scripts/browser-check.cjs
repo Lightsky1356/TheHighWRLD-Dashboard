@@ -319,7 +319,7 @@ const expectations = [
     // so these also confirm the pill is handled rather than left pointing at an id
     // that does not exist.
     { path: "/gallery", want: "page-section-gallery", note: "gallery" },
-    { path: "/downloads", want: "page-section-downloads", note: "downloads" },
+    { path: "/desktop", want: "page-section-desktop", note: "desktop app" },
     { path: "/failed", want: "page-section-failed", note: "failed projects" },
     { path: "/login", want: "page-section-login", note: "login" },
     { path: "/register", want: "page-section-login", note: "register redirects to the sign-in card with the Create account tab selected" },

@@ -3935,7 +3935,7 @@ window.profileSectionShown = function () {
     });
     card.querySelector(".thw-suggest-yes").addEventListener("click", function () {
       removeSuggestionCard();
-      if (window.switchAppPage) window.switchAppPage("downloads");
+      if (window.switchAppPage) window.switchAppPage("desktop");
       try { localStorage.setItem("wrldSuggestCardAt", String(Date.now())); } catch (e) {}
     });
     document.body.appendChild(card);
@@ -4171,7 +4171,7 @@ window.profileSectionShown = function () {
    meant two sources of truth for the same job. _navPillFor already resolves both
    to their real nav buttons (page-nav-about, page-nav-partner), so nothing else
    needed changing to highlight them. */
-var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", downloads: "/downloads", failed: "/failed", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography", lyrics: "/lyrics" };
+var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", desktop: "/desktop", failed: "/failed", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography", lyrics: "/lyrics" };
   var NAV_URL_REV = {};
   Object.keys(NAV_URL).forEach(function (k) { NAV_URL_REV[NAV_URL[k]] = k; });
   /* The router, for a link that has to be a link but must not reload the
@@ -4220,14 +4220,14 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
     /* Discography has its own page but no pill button - it is reached from the
        footer and from the Discography switch inside The Vault. */
     if (page === "discography") return "";
-    /* These have no button in the nav bar at all - Gallery and Downloads are
+    /* These have no button in the nav bar at all - Gallery and Desktop App are
        reached from elsewhere in the vault, Failed Projects from its own card, and
        the sign-in button is navPillAuthBtn rather than a page-nav-* id. Returning
        "" hides the pill deliberately, instead of relying on getElementById
        returning null for a button that was never there. */
     if (page === "gallery") return "page-nav-gallery";
     if (page === "credits") return "page-nav-credits";
-    if (page === "downloads" || page === "failed" || page === "login" || page === "register" || page === "lyrics" || page === "tracker" || page === "developers") return "";
+    if (page === "desktop" || page === "failed" || page === "login" || page === "register" || page === "lyrics" || page === "tracker" || page === "developers") return "";
     if (page === "tos" || page === "pp" || page === "dmca" || page === "copyright") return "page-nav-home";
     return "page-nav-" + page;
   }
