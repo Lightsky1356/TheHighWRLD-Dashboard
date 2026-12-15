@@ -124,9 +124,25 @@
     if (note) note.hidden = !guest;
   }
 
+  /* In the desktop shell Rust injects thwNotifyNative, which raises a real
+     Windows toast. On the web it is absent and the paths below are used. */
+  function nativeNotice(payload) {
+    try {
+      if (typeof window.thwNotifyNative === "function") {
+        window.thwNotifyNative(
+          payload.title || "TheHighWRLD Dashboard",
+          payload.body || "Test notification. If you can read this, notifications are working."
+        );
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  }
+
   /* Guest delivery: the page itself shows the notification, so anyone can
      press the button without an account or a push subscription. */
   function showLocal(payload) {
+    if (nativeNotice(payload)) return;
     try {
       if (navigator.serviceWorker) {
         navigator.serviceWorker.ready.then(function (reg) {
@@ -162,7 +178,10 @@
       .then(function (r) { return r.json().catch(function () { return { ok: false, error: "http_" + r.status }; }); })
       .then(function (d) {
         if (d && d.skipped) return "Just tested — give it a moment.";
-        if (d && d.ok && d.sent) return "Test push sent to this device.";
+        if (d && d.ok && d.sent) {
+          nativeNotice({ title: "TheHighWRLD Dashboard", body: "Test notification. If you can read this, push is working." });
+          return "Test push sent to this device.";
+        }
         /* Signed in with no subscription, or signed out: the page shows exactly
            one local notification so the button always does something visible. */
         if (d && d.ok) {

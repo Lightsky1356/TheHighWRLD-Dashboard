@@ -4,6 +4,23 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{AppHandle, Emitter};
 use tauri_plugin_notification::NotificationExt;
 
+/// Injected into the live site by the shell. The site is not modified; this
+/// only gives its existing notification UI a way to reach native Windows
+/// toasts from inside the WebView.
+pub fn native_bridge_script() -> &'static str {
+    r#"(function(){
+  if (window.thwNotifyNative) return;
+  window.thwNotifyNative = function(title, body){
+    try {
+      return window.__TAURI_INTERNALS__.invoke('notify', {
+        title: String(title || 'TheHighWRLD Dashboard'),
+        body: String(body || '')
+      });
+    } catch (e) { return Promise.reject(e); }
+  };
+})();"#
+}
+
 #[derive(Debug, Clone, Serialize)]
 pub struct Notice {
     pub title: String,
@@ -32,6 +49,14 @@ pub fn show_tray_notice(app: &AppHandle) {
 /// toasts are delivered through tauri-plugin-notification from the frontend.
 #[tauri::command]
 pub fn notify(app: AppHandle, title: String, body: String) -> Result<(), String> {
+    // Show the real Windows toast. A blocked/failed toast must not stop the
+    // in-page event, so the rest of the notification UI still updates.
+    let _ = app
+        .notification()
+        .builder()
+        .title(&title)
+        .body(&body)
+        .show();
     app.emit(events::NOTIFICATION, Notice { title, body })
         .map_err(|e| e.to_string())
 }

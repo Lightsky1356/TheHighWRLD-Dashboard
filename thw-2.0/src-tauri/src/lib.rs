@@ -57,11 +57,15 @@ pub fn run() {
                 // changing any deployed website code.
                 let patched = window.clone();
                 thread::spawn(move || {
-                    let script = audio::audio_patch_script(audio_port);
+                    let script = format!(
+                        "{}\n{}",
+                        audio::audio_patch_script(audio_port),
+                        notifications::native_bridge_script()
+                    );
                     for _ in 0..20 {
                         thread::sleep(audio::patch_delay());
                         if patched.eval(script.clone()).is_ok() {
-                            log::info!("audio cache patch installed");
+                            log::info!("audio cache and native notification bridge installed");
                             break;
                         }
                     }

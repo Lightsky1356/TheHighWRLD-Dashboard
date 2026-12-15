@@ -22,6 +22,7 @@ ok("close hides to tray", rustLib.includes("WindowEvent::CloseRequested") && rus
 ok("Rust audio cache proxy", rustLib.includes("start_audio_proxy") && rustLib.includes("audio_patch_script"));
 ok("tray has Open and Quit", rustLib.includes('"open" => open_window(app)') && rustLib.includes('"quit" => app.exit(0)'));
 ok("minimise shows a native notice", rustLib.includes("is_minimized()") && rustLib.includes("show_tray_notice"));
+ok("native notification bridge", rustLib.includes("native_bridge_script()") && read("src-tauri/src/notifications.rs").includes("window.thwNotifyNative"));
 
 const caps = JSON.parse(read("src-tauri/capabilities/default.json"));
 ok("capabilities limited to main window", caps.windows.length === 1 && caps.windows[0] === "main");

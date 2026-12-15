@@ -1,0 +1,22 @@
+/* Keyboard shortcuts, repeat modes and desktop notification delivery. */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
+const read = (f) => readFileSync(join(ROOT, f), "utf8");
+const script = read("script.js");
+const notes = read("desktop-mobile-notifications.js");
+const out = [];
+const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
+
+check("V opens keyboard shortcuts", script.includes('"KeyV"===e.code)toggleShortcutsView()'));
+const viewStart = script.indexOf("function toggleShortcutsView()");
+const viewFn = script.slice(viewStart, viewStart + 280);
+check("V falls back to the full overlay", viewFn.includes("deck-player") && viewFn.includes("toggleShortcuts()"));
+check("Repeat One replays the same track", script.includes("2===repeatMode?(audio.currentTime=0,playAudio()):nextTrack()"));
+check("Repeat One has no one-shot guard", !script.includes("_hasRepeated"));
+check("desktop test notification uses native bridge", notes.includes("function nativeNotice") && notes.includes("window.thwNotifyNative"));
+
+console.log(out.join("\n"));
+if (out.some((l) => l.startsWith("FAIL"))) process.exit(1);
