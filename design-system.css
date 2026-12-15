@@ -375,8 +375,18 @@ html[data-blobs="off"] .th-blob{display:none!important}
 .thw-app-details{margin-top:28px;border:1px solid rgba(255,255,255,.09);border-radius:12px;padding:14px 18px}
 .thw-app-details summary{cursor:pointer;font-size:12px;font-weight:700;color:rgba(255,255,255,.7)}
 .thw-app-details pre{margin:12px 0 0;font-size:10px;line-height:1.6;color:rgba(255,255,255,.5);word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+.thw-app-window{background:rgba(255,255,255,.02)}
+.thw-app-titlebar{display:flex;align-items:center;gap:10px;height:34px;padding:0 12px;background:#101017;border-bottom:1px solid rgba(255,255,255,.08)}
+.thw-app-dots{display:flex;gap:5px;flex:1}
+.thw-app-dots i{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.16)}
+.thw-app-dots i:first-child{background:#a855f7}
+.thw-app-dots i:nth-child(2){background:#ec4899}
+.thw-app-window-title{flex:1;text-align:center;font-size:10px;font-weight:700;color:rgba(255,255,255,.65);white-space:nowrap}
+.thw-app-window-title i{color:var(--th-accent,#a855f7);margin-right:6px}
+.thw-app-wincontrols{display:flex;justify-content:flex-end;gap:12px;flex:1;font-size:11px;color:rgba(255,255,255,.4)}
 @media(max-width:640px){
   .thw-app-grid{grid-template-columns:1fr}
   .thw-app-specs>div{grid-template-columns:1fr;gap:4px}
   .thw-app-download{padding:14px 16px}
+  .thw-app-window-title{font-size:9px}
 }
