@@ -17,6 +17,9 @@ check("V falls back to the full overlay", viewFn.includes("deck-player") && view
 check("Repeat One replays the same track", script.includes("2===repeatMode?(audio.currentTime=0,playAudio()):nextTrack()"));
 check("Repeat One has no one-shot guard", !script.includes("_hasRepeated"));
 check("desktop test notification uses native bridge", notes.includes("function nativeNotice") && notes.includes("window.thwNotifyNative"));
+const mediaStart = script.indexOf("function setupMediaSession");
+const mediaBlock = script.slice(mediaStart, script.indexOf("function updateMediaSession"));
+check("lock screen uses track skip, not 10s seek", mediaBlock.includes('"previoustrack"') && mediaBlock.includes('"nexttrack"') && !mediaBlock.includes('"seekbackward"') && !mediaBlock.includes('"seekforward"'));
 
 console.log(out.join("\n"));
 if (out.some((l) => l.startsWith("FAIL"))) process.exit(1);
