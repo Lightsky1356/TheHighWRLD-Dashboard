@@ -87,7 +87,7 @@
     if (!document.getElementById("gs-style")) {
       var st = document.createElement("style");
       st.id = "gs-style";
-      st.textContent = ".gs-wrap{display:inline-flex;align-items:center;margin-left:2px}" +
+      st.textContent = ".gs-wrap{display:inline-flex;align-items:center;margin:0 6px}" +
         ".gs-toggle{display:inline-flex;align-items:center;justify-content:center;width:30px;height:24px;border-radius:9999px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.75);font-size:11px;cursor:pointer}" +
         ".gs-toggle:hover{background:rgba(255,255,255,.12);color:#fff}" +
         ".gs-panel{position:fixed;left:50%;top:14vh;transform:translateX(-50%);width:min(560px,92vw);max-height:70vh;overflow:auto;z-index:10001;background:#14101f;border:1px solid rgba(255,255,255,.12);border-radius:14px;box-shadow:0 24px 80px rgba(0,0,0,.6);padding:12px}" +

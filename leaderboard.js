@@ -67,19 +67,31 @@
     if (empty) empty.hidden = true;
   }
 
+  /* The server falls back to "Member" when an account has no profile name.
+     Several real members can then look identical in the list. Keep every one
+     of them and add a short piece of their real account id, so rows are
+     distinguishable without inventing a name or hiding anybody. */
+  function displayName(m) {
+    var name = String(m && m.name || "Member");
+    if (name !== "Member") return name;
+    var id = String(m && m.uid || "").replace(/^um/, "").slice(0, 6);
+    return id ? "Member · " + id : "Member";
+  }
+
   function rowHTML(m) {
     var isMe = state.data && state.data.me && state.data.me.uid === m.uid;
+    var name = displayName(m);
     var avatar = m.avatar
       ? '<img decoding="async" loading="lazy" src="' + esc(m.avatar) + '" alt="" onerror="this.onerror=null;this.outerHTML=\'<i class=&quot;fas fa-user&quot;></i>\'">'
       : '<i class="fas fa-user" aria-hidden="true"></i>';
     var pct = Math.round(levelProgress(m.xp) * 100);
     var tag = isMe ? '<span class="lb-name-tag">You</span>' : "";
     return (
-      '<li class="lb-row' + (isMe ? " is-me" : "") + '" role="link" tabindex="0" data-lb-uid="' + esc(m.uid) + '" aria-label="Open ' + esc(m.name) + '’s profile">' +
+      '<li class="lb-row' + (isMe ? " is-me" : "") + '" role="link" tabindex="0" data-lb-uid="' + esc(m.uid) + '" aria-label="Open ' + esc(name) + '’s profile">' +
         '<span class="lb-rank">' + m.rank + "</span>" +
         '<span class="lb-avatar">' + avatar + "</span>" +
         '<span class="lb-meta">' +
-          '<span class="lb-name">' + esc(m.name) + tag + "</span>" +
+          '<span class="lb-name">' + esc(name) + tag + "</span>" +
           '<span class="lb-level">' +
             '<span class="lb-level-chip">Level ' + m.level + "</span>" +
             '<span class="lb-bar"><span class="lb-bar-fill" style="width:' + pct + '%"></span></span>' +
