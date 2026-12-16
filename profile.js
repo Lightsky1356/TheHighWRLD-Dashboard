@@ -684,7 +684,11 @@
     html += '<div class="pv2-card" style="margin-top:16px"><div class="pv2-card-h"><h2 class="pv2-card-title"><i class="fas fa-list-music"></i>Playlists</h2><span class="pv2-card-note">' + plists.length + ' saved</span></div>' +
       (plists.length
         ? '<div class="pv2-playlists">' + plists.map(function (p) {
-            return '<div class="pv2-playlist"><span class="pv2-playlist-name">' + esc2(p.name || "Untitled") + '</span><span class="pv2-playlist-count">' + (Number(p.count) || 0) + ' songs</span></div>';
+            var curator = esc2(name || "Member");
+            var handle = String(uname || "").replace(/^@/, "");
+            return '<div class="pv2-playlist"><div class="pv2-playlist-top"><span class="pv2-playlist-name">' + esc2(p.name || "Untitled") + '</span><span class="pv2-playlist-count">' + (Number(p.count) || 0) + ' songs</span></div>' +
+              (p.desc ? '<p class="pv2-playlist-note">' + esc2(p.desc) + '</p>' : '') +
+              '<span class="pv2-playlist-curator"><i class="fas fa-user" aria-hidden="true"></i> Curated by ' + curator + (handle ? ' &middot; @' + esc2(handle) : '') + '</span></div>';
           }).join('') + '</div>'
         : '<p class="pv2-none">No public playlists yet.</p>') + '</div>';
 

@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v767';
+const VERSION = 'thw-v769';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -24,6 +24,7 @@ const VERSION = 'thw-v767';
  * that device forever. Only 200s are stored now. */
 const SHELL_CACHE = 'thw-shell';
 const RUNTIME_CACHE = 'thw-runtime';
+const OFFLINE_AUDIO = 'thw-offline-audio';
 
 /* Static app-shell assets (no private data, safe to precache). Keep in sync
  * with the <head>/<body> asset references in index.html. */
@@ -48,7 +49,7 @@ const PRECACHE = [
   './thw-lyrics.wasm?v=thw-v1',
   './synced-lyrics.js?v=thw-v12',
   './i18n.js?v=11',
-  './script.js?v=thw-v156',
+  './script.js?v=thw-v158',
   './palette-picker.js?v=thw-v11',
   './favorites-layout.js?v=thw-v5',
   './desktop-mobile-notifications.js?v=thw-v10',
@@ -85,7 +86,7 @@ const PRECACHE = [
   './mobile.css?v=thw-v2',
   './desktop-polish.css?v=thw-v5',
   './mobile-overhaul.css?v=thw-v7',
-  './design-system.css?v=thw-v44',
+  './design-system.css?v=thw-v46',
   './thw-app-preview.png?v=thw-v1',
   './tailwind.css?v=thw-v3',
   './themes.css?v=thw-v26',
@@ -144,7 +145,7 @@ const PRECACHE = [
   './user-relations.js?v=thw-v3',
   './user-menu.js?v=thw-v8',
   './player-settings.js?v=thw-v28',
-  './profile.js?v=thw-v70',
+  './profile.js?v=thw-v71',
   './profile.css?v=thw-v34',
   './cover-pref.js?v=thw-v16',
   './assets/settings-era/JUTE.webp',
@@ -438,7 +439,16 @@ self.addEventListener('fetch', (event) => {
   if (req.method !== 'GET') return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return; // cross-origin (Discord/CDN) -> network only
+  if (url.origin !== self.location.origin) {
+    // Audio the listener explicitly saved for offline. Everything else
+    // cross-origin stays network-only.
+    if (/raw\.githubusercontent\.com/i.test(url.hostname) && /\/Audio\//i.test(url.pathname) && /\.mp3$/i.test(url.pathname)) {
+      event.respondWith(
+        caches.open(OFFLINE_AUDIO).then((cache) => cache.match(req).then((hit) => hit || fetch(req)))
+      );
+    }
+    return;
+  }
 
   // 1) Sensitive (API/auth/audio): network only, never cached.
   if (isSensitive(url)) {

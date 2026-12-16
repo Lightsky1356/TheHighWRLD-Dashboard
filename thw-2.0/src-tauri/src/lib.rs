@@ -1,5 +1,6 @@
 pub mod audio;
 pub mod commands;
+pub mod deeplink;
 pub mod events;
 pub mod filesystem;
 pub mod logging;
@@ -32,8 +33,9 @@ pub fn run() {
         .plugin(tauri_plugin_shell::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             open_window(app);
+            deeplink::open_from_args(app, &args);
         }))
         .setup(|app| {
             // Rust-side audio cache: the first play downloads, all later plays
@@ -128,6 +130,15 @@ pub fn run() {
                     was_minimized = minimized;
                 }
             });
+
+            // Windows protocol registration (current user only, no admin).
+            if let Ok(exe) = std::env::current_exe() {
+                if let Err(error) = deeplink::register(&exe) {
+                    log::warn!("could not register thehighwrld protocol: {error}");
+                }
+            }
+            let launch_args: Vec<String> = std::env::args().collect();
+            deeplink::open_from_args(app.handle(), &launch_args);
 
             Ok(())
         })
