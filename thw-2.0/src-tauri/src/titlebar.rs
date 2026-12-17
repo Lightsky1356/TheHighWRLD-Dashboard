@@ -55,8 +55,12 @@ pub fn script() -> &'static str {
       if (action === 'win_reload') { location.reload(); return; }
       /* Core window plugin commands are grantable on a remote origin; app
          commands are not, so the bar never invokes app-defined commands. */
+      if (action === 'win-maximize') {
+        bar._fullscreen = !bar._fullscreen;
+        try { window.__TAURI_INTERNALS__.invoke('plugin:window|set_fullscreen', { value: bar._fullscreen }); } catch (e) {}
+        return;
+      }
       var core = action === 'win-minimize' ? 'plugin:window|minimize'
-        : action === 'win-maximize' ? 'plugin:window|maximize'
         : action === 'win-close' ? 'plugin:window|hide' : null;
       if (!core) return;
       try { window.__TAURI_INTERNALS__.invoke(core); } catch (e) {}
