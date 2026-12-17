@@ -18,9 +18,9 @@ pub fn script() -> &'static str {
       '<button data-a="win_reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>' +
     '</div>' +
     '<div class="thw-tb-right">' +
-      '<button data-a="win_minimize" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
-      '<button data-a="win_maximize" aria-label="Maximize" title="Maximize"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>' +
-      '<button data-a="win_close" aria-label="Close to tray" title="Close to tray"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<button data-a="win-minimize" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
+      '<button data-a="win-maximize" aria-label="Maximize" title="Maximize"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>' +
+      '<button data-a="win-close" aria-label="Close to tray" title="Close to tray"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
     '</div>';
 
   var st = document.createElement('style');
@@ -51,7 +51,13 @@ pub fn script() -> &'static str {
     if (action === 'win_back') { history.back(); return; }
     if (action === 'win_forward') { history.forward(); return; }
     if (action === 'win_reload') { location.reload(); return; }
-    try { window.__TAURI_INTERNALS__.invoke(action); } catch (e) {}
+    /* Core window plugin commands are grantable on a remote origin; app
+       commands are not, so the bar never invokes app-defined commands. */
+    var core = action === 'win-minimize' ? 'plugin:window|minimize'
+      : action === 'win-maximize' ? 'plugin:window|toggle-maximize'
+      : action === 'win-close' ? 'plugin:window|hide' : null;
+    if (!core) return;
+    try { window.__TAURI_INTERNALS__.invoke(core); } catch (e) {}
   });
 })();"#
 }

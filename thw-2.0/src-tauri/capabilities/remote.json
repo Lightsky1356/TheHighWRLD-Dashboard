@@ -13,9 +13,7 @@
     "core:window:allow-hide",
     "core:window:allow-set-focus",
     "core:window:allow-start-dragging",
-    "win_minimize",
-    "win_maximize",
-    "win_close",
-    "notify"
+    "core:window:allow-toggle-maximize",
+    "notification:allow-notify"
   ]
 }

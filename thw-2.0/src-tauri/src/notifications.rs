@@ -12,9 +12,11 @@ pub fn native_bridge_script() -> &'static str {
   if (window.thwNotifyNative) return;
   window.thwNotifyNative = function(title, body){
     try {
-      return window.__TAURI_INTERNALS__.invoke('notify', {
-        title: String(title || 'TheHighWRLD Dashboard'),
-        body: String(body || '')
+      return window.__TAURI_INTERNALS__.invoke('plugin:notification|notify', {
+        options: {
+          title: String(title || 'TheHighWRLD Dashboard'),
+          body: String(body || '')
+        }
       });
     } catch (e) { return Promise.reject(e); }
   };

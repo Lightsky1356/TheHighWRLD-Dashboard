@@ -2,12 +2,12 @@ import { invoke } from "@tauri-apps/api/core";
 import { log } from "../lib/logging";
 
 type Command =
-  | "win_back"
-  | "win_forward"
-  | "win_reload"
-  | "win_minimize"
-  | "win_maximize"
-  | "win_close";
+  | "win-back"
+  | "win-forward"
+  | "win-reload"
+  | "win-minimize"
+  | "win-maximize"
+  | "win-close";
 
 const Icon = ({ path }: { path: string }) => (
   <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -42,14 +42,14 @@ export function TitleBar() {
       className="flex h-[39px] shrink-0 select-none items-center justify-between bg-[#050505] px-2"
     >
       <nav className="flex items-center gap-0.5" aria-label="Navigation">
-        {button("win_back", "Back", "M15 18l-6-6 6-6")}
-        {button("win_forward", "Forward", "M9 18l6-6-6-6")}
-        {button("win_reload", "Reload", "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7")}
+        {button("win-back", "Back", "M15 18l-6-6 6-6")}
+        {button("win-forward", "Forward", "M9 18l6-6-6-6")}
+        {button("win-reload", "Reload", "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7")}
       </nav>
       <nav className="flex items-center gap-0.5" aria-label="Window">
-        {button("win_minimize", "Minimize", "M5 12h14")}
-        {button("win_maximize", "Maximize", "M6 6h12v12H6z")}
-        {button("win_close", "Close to tray", "M6 6l12 12M18 6L6 18")}
+        {button("win-minimize", "Minimize", "M5 12h14")}
+        {button("win-maximize", "Maximize", "M6 6h12v12H6z")}
+        {button("win-close", "Close to tray", "M6 6l12 12M18 6L6 18")}
       </nav>
     </header>
   );
