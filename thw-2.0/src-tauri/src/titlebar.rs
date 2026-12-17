@@ -17,6 +17,15 @@ pub fn script() -> &'static str {
       '<button data-a="win_back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>' +
       '<button data-a="win_forward" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>' +
       '<button data-a="win_reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>' +
+      '<span id="thw-tb-track" class="thw-tb-track"></span>' +
+    '</div>' +
+    '<div class="thw-tb-now">' +
+      '<button data-a="tb-menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button>' +
+      '<span id="thw-tb-title"></span>' +
+      '<div id="thw-tb-menu" hidden>' +
+        '<button data-a="win_reload">Reload page</button>' +
+        '<button data-a="win-close">Quit to tray</button>' +
+      '</div>' +
     '</div>' +
     '<div class="thw-tb-drag" data-tauri-drag-region="deep"></div>' +
     '<div class="thw-tb-right">' +
@@ -40,11 +49,31 @@ pub fn script() -> &'static str {
     '.thw-tb-drag{flex:1;height:100%;min-width:12px}' +
     '#thw-exe-bar button{width:32px;height:27px;display:grid;place-items:center;box-sizing:border-box;border:0;border-radius:5px;background:transparent;color:#b8b8bd;cursor:pointer;padding:0}' +
     '#thw-exe-bar button:hover{background:rgba(255,255,255,.10);color:#fff}' +
-    '#thw-exe-bar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
+    '#thw-exe-bar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}' +
+    '.thw-tb-track{margin-left:8px;max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#8f8f96;font:11px system-ui}';
 
   document.head.appendChild(st);
   document.documentElement.classList.add('is-desktop');
+  /* The site already hides its bookmark hint for Electron-style shells. */
+  document.documentElement.classList.add('is-electron');
   (document.body || document.documentElement).appendChild(bar);
+
+  /* Now-playing label beside the reload button, from the site's own player. */
+  function paintTrack(title, artist) {
+    var label = document.getElementById('thw-tb-track');
+    if (!label) return;
+    label.textContent = title ? (title + '  •  ' + (artist || 'Juice WRLD')) : '';
+  }
+  function syncTrack() {
+    var a = document.getElementById('track-title');
+    var b = document.getElementById('track-artist');
+    if (a && a.textContent) paintTrack(a.textContent, b && b.textContent);
+  }
+  syncTrack();
+  setInterval(syncTrack, 500);
+  window.addEventListener('thw:trackplaying', function (e) {
+    if (e && e.detail) paintTrack(e.detail.title, e.detail.artist);
+  });
 
   Array.prototype.forEach.call(bar.querySelectorAll('button[data-a]'), function (button) {
     button.addEventListener('click', function () {
