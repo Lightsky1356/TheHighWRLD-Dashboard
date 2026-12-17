@@ -54,7 +54,7 @@ pub fn script() -> &'static str {
     /* Core window plugin commands are grantable on a remote origin; app
        commands are not, so the bar never invokes app-defined commands. */
     var core = action === 'win-minimize' ? 'plugin:window|minimize'
-      : action === 'win-maximize' ? 'plugin:window|toggle-maximize'
+      : action === 'win-maximize' ? 'plugin:window|toggle_maximize'
       : action === 'win-close' ? 'plugin:window|hide' : null;
     if (!core) return;
     try { window.__TAURI_INTERNALS__.invoke(core); } catch (e) {}
