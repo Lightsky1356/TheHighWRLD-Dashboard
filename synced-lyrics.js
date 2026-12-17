@@ -97,17 +97,27 @@
         inter.innerHTML = "<span></span><span></span><span></span>";
         box.appendChild(inter);
       }
-      /* Plain text rows, not buttons: dozens of focusable buttons with
-        listeners made scrolling the panel expensive. Seeking is already on
-        the player's progress bar. */
+      /* Plain text rows with one delegated click handler on the panel: no
+        dozens of focusable buttons, but a real line still seeks when tapped. */
       var row = document.createElement("div");
       row.className = "dsk-lyric-line";
       row.setAttribute("data-line", String(i));
-      row.setAttribute("aria-hidden", "true");
       row.textContent = ln.text;
       box.appendChild(row);
     });
     activeLines.delete(box);
+    if (!box._thwSeekBound) {
+      box._thwSeekBound = true;
+      box.addEventListener("click", function (event) {
+        var row = event.target && event.target.closest ? event.target.closest(".dsk-lyric-line") : null;
+        if (!row) return;
+        var line = lines[Number(row.getAttribute("data-line"))];
+        if (!line || typeof line.t !== "number" || !isFinite(line.t)) return;
+        var audio = document.querySelector("audio");
+        if (!audio || !isFinite(audio.duration)) return;
+        try { audio.currentTime = Math.min(line.t, audio.duration - 0.05); } catch (e) {}
+      });
+    }
   }
   function render() {
     boxes.forEach(renderBox);

@@ -20,6 +20,10 @@ check("desktop test notification uses native bridge", notes.includes("function n
 const mediaStart = script.indexOf("function setupMediaSession");
 const mediaBlock = script.slice(mediaStart, script.indexOf("function updateMediaSession"));
 check("lock screen uses track skip, not 10s seek", mediaBlock.includes('"previoustrack"') && mediaBlock.includes('"nexttrack"') && !mediaBlock.includes('"seekbackward"') && !mediaBlock.includes('"seekforward"'));
+const lyrics = read("synced-lyrics.js");
+const lyricCss = read("lyrics.css");
+check("lyric lines seek to their timestamp", lyrics.includes("audio.currentTime = Math.min(line.t") && lyricCss.includes("cursor:pointer"));
+check("lyrics slide in on desktop and clear mobile nav", lyricCss.includes("transform:translateX(100%)") && lyricCss.includes("var(--mbn-h,54px)"));
 
 console.log(out.join("\n"));
 if (out.some((l) => l.startsWith("FAIL"))) process.exit(1);

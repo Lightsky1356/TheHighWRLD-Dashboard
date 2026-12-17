@@ -14,9 +14,10 @@ ok("version is 2.0.0", conf.version === "2.0.0");
 ok("identifier is unique", conf.identifier === "com.thehighwrld.dashboard.v2");
 ok("NSIS bundle target", conf.bundle.targets.includes("nsis"));
 ok("main window configured", conf.app.windows.some((w) => w.label === "main"));
-ok("native window controls", conf.app.windows.every((w) => w.decorations !== false));
+ok("frameless window for custom title bar", conf.app.windows.every((w) => w.decorations === false));
 
 const rustLib = read("src-tauri/src/lib.rs");
+ok("custom title bar with real history", rustLib.includes("titlebar::script()") && fs.existsSync(path.join(root, "src-tauri/src/titlebar.rs")) && rustLib.includes("commands::win_back") && rustLib.includes("commands::win_reload"));
 ok("opens the exact live site", rustLib.includes('const APP_URL: &str = "https://thehighwrlddashboard.pages.dev/"') && rustLib.includes("window.navigate(url)"));
 ok("close hides to tray", rustLib.includes("WindowEvent::CloseRequested") && rustLib.includes("api.prevent_close()"));
 ok("Rust audio cache proxy", rustLib.includes("start_audio_proxy") && rustLib.includes("audio_patch_script"));

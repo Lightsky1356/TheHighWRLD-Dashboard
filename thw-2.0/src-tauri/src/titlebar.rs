@@ -1,0 +1,52 @@
+//! A compact browser-like title bar injected into the live dashboard.
+//!
+//! The window itself is frameless so there is only one title bar. The bar is
+//! drawn on top of the site; the site's own fixed header is moved down by the
+//! same 39px, leaving the player and every other feature untouched.
+
+/// Idempotent script: safe to run again after a reload or a re-navigation.
+pub fn script() -> &'static str {
+    r#"(function(){
+  if (document.getElementById('thw-exe-bar')) return;
+  var bar = document.createElement('div');
+  bar.id = 'thw-exe-bar';
+  bar.setAttribute('data-tauri-drag-region','deep');
+  bar.innerHTML =
+    '<div class="thw-tb-left">' +
+      '<button data-a="win_back" aria-label="Back" title="Back"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>' +
+      '<button data-a="win_forward" aria-label="Forward" title="Forward"><svg viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg></button>' +
+      '<button data-a="win_reload" aria-label="Reload" title="Reload"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/></svg></button>' +
+    '</div>' +
+    '<div class="thw-tb-right">' +
+      '<button data-a="win_minimize" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
+      '<button data-a="win_maximize" aria-label="Maximize" title="Maximize"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1"/></svg></button>' +
+      '<button data-a="win_close" aria-label="Close to tray" title="Close to tray"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+    '</div>';
+
+  var st = document.createElement('style');
+  st.id = 'thw-exe-style';
+  st.textContent =
+    ':root{--thw-titlebar:39px;--nav-offset:calc(72px + 39px)}' +
+    '@media(max-width:767px){:root{--nav-offset:calc(128px + 39px)}}' +
+    'body{padding-top:39px!important}' +
+    'html.is-desktop nav{top:39px!important}' +
+    '#app-breadcrumb{top:84px!important}' +
+    '.online-now{top:79px!important}' +
+    '.thw-live-banner{top:95px!important}' +
+    '#thw-exe-bar{position:fixed;top:0;left:0;right:0;height:39px;z-index:100000;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:#050505;user-select:none;box-sizing:border-box}' +
+    '.thw-tb-left,.thw-tb-right{display:flex;align-items:center;gap:2px}' +
+    '#thw-exe-bar button{width:32px;height:27px;display:grid;place-items:center;box-sizing:border-box;border:0;border-radius:5px;background:transparent;color:#b8b8bd;cursor:pointer;padding:0}' +
+    '#thw-exe-bar button:hover{background:rgba(255,255,255,.10);color:#fff}' +
+    '#thw-exe-bar svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}';
+
+  document.head.appendChild(st);
+  document.documentElement.classList.add('is-desktop');
+  (document.body || document.documentElement).appendChild(bar);
+
+  bar.addEventListener('click', function (event) {
+    var button = event.target && event.target.closest ? event.target.closest('button[data-a]') : null;
+    if (!button) return;
+    try { window.__TAURI_INTERNALS__.invoke(button.getAttribute('data-a')); } catch (e) {}
+  });
+})();"#
+}

@@ -1,7 +1,19 @@
 import { invoke } from "@tauri-apps/api/core";
 import { log } from "../lib/logging";
 
-type Command = "win_minimize" | "win_maximize" | "win_close";
+type Command =
+  | "win_back"
+  | "win_forward"
+  | "win_reload"
+  | "win_minimize"
+  | "win_maximize"
+  | "win_close";
+
+const Icon = ({ path }: { path: string }) => (
+  <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d={path} />
+  </svg>
+);
 
 export function TitleBar() {
   const run = async (command: Command) => {
@@ -12,25 +24,33 @@ export function TitleBar() {
     }
   };
 
+  const button = (command: Command, label: string, path: string) => (
+    <button
+      type="button"
+      onClick={() => void run(command)}
+      aria-label={label}
+      title={label}
+      className="grid h-7 w-8 place-items-center rounded text-[#b8b8bd] hover:bg-white/10 hover:text-white"
+    >
+      <Icon path={path} />
+    </button>
+  );
+
   return (
     <header
-      data-tauri-drag-region
-      className="flex h-10 shrink-0 select-none items-center gap-3 border-b border-white/10 bg-[#0d0d12] px-3"
+      data-tauri-drag-region="deep"
+      className="flex h-[39px] shrink-0 select-none items-center justify-between bg-[#050505] px-2"
     >
-      <span className="rounded bg-violet-600 px-1.5 py-0.5 text-[10px] font-black text-white">999</span>
-      <span className="text-xs font-bold tracking-wide">TheHighWRLD 2.0</span>
-      <nav className="ml-6 flex items-center gap-1" aria-label="Window">
-        <button type="button" className="h-7 w-8 rounded hover:bg-white/10" onClick={() => void run("win_minimize")} aria-label="Minimize">─</button>
-        <button type="button" className="h-7 w-8 rounded hover:bg-white/10" onClick={() => void run("win_maximize")} aria-label="Maximize">□</button>
+      <nav className="flex items-center gap-0.5" aria-label="Navigation">
+        {button("win_back", "Back", "M15 18l-6-6 6-6")}
+        {button("win_forward", "Forward", "M9 18l6-6-6-6")}
+        {button("win_reload", "Reload", "M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7")}
       </nav>
-      <button
-        type="button"
-        className="ml-auto h-7 w-8 rounded hover:bg-red-500/20"
-        onClick={() => void run("win_close")}
-        aria-label="Close to tray"
-      >
-        ×
-      </button>
+      <nav className="flex items-center gap-0.5" aria-label="Window">
+        {button("win_minimize", "Minimize", "M5 12h14")}
+        {button("win_maximize", "Maximize", "M6 6h12v12H6z")}
+        {button("win_close", "Close to tray", "M6 6l12 12M18 6L6 18")}
+      </nav>
     </header>
   );
 }

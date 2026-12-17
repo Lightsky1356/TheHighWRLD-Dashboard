@@ -20,6 +20,22 @@ pub fn win_maximize(window: Window) -> Result<(), String> {
     window.set_fullscreen(!full).map_err(|e| e.to_string())
 }
 
+/// The title bar uses the webview's real history, not a made-up route stack.
+#[tauri::command]
+pub fn win_back(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.eval("history.back()").map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn win_forward(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.eval("history.forward()").map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+pub fn win_reload(window: tauri::WebviewWindow) -> Result<(), String> {
+    window.reload().map_err(|e| e.to_string())
+}
+
 /// Close hides to the tray; the tray icon or a second instance restores it.
 #[tauri::command]
 pub fn win_close(app: AppHandle, window: Window) -> Result<(), String> {

@@ -7,6 +7,7 @@ pub mod logging;
 pub mod notifications;
 pub mod rpc;
 pub mod settings;
+pub mod titlebar;
 
 use std::thread;
 use std::time::Duration;
@@ -60,14 +61,15 @@ pub fn run() {
                 let patched = window.clone();
                 thread::spawn(move || {
                     let script = format!(
-                        "{}\n{}",
+                        "{}\n{}\n{}",
                         audio::audio_patch_script(audio_port),
-                        notifications::native_bridge_script()
+                        notifications::native_bridge_script(),
+                        titlebar::script()
                     );
                     for _ in 0..20 {
                         thread::sleep(audio::patch_delay());
                         if patched.eval(script.clone()).is_ok() {
-                            log::info!("audio cache and native notification bridge installed");
+                            log::info!("audio cache, notification bridge and title bar installed");
                             break;
                         }
                     }
@@ -155,6 +157,9 @@ pub fn run() {
             commands::win_minimize,
             commands::win_maximize,
             commands::win_close,
+            commands::win_back,
+            commands::win_forward,
+            commands::win_reload,
             settings::get_settings,
             settings::set_setting,
             audio::scan_music_folder,

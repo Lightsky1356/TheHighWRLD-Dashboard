@@ -5,12 +5,14 @@
 .lyrics-meta span{font-size:11px;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lyrics-download{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;padding:8px 12px;border-radius:999px;background:rgba(168,85,247,.14);border:1px solid rgba(168,85,247,.3);color:#c4b5fd;font:800 10.5px "Sora",system-ui;text-decoration:none}
 .lyrics-download:hover{background:rgba(168,85,247,.26);color:#fff}
-#lyrics-modal .lyrics-modal-card{width:min(540px,100%);max-height:82vh;display:flex;flex-direction:column;padding:16px 18px;border-radius:18px;background:rgba(14,11,26,.72);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border:1px solid rgba(255,255,255,.16);box-shadow:0 24px 80px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.1)}
+#lyrics-modal{justify-content:flex-end;padding:0}
+#lyrics-modal .lyrics-modal-card{width:min(440px,100%);height:100dvh;max-height:none;display:flex;flex-direction:column;padding:16px 18px;border-radius:0;background:rgba(10,8,18,.92);-webkit-backdrop-filter:blur(12px) saturate(1.4);backdrop-filter:blur(12px) saturate(1.4);border-left:1px solid rgba(255,255,255,.14);box-shadow:-24px 0 80px rgba(0,0,0,.6);transform:translateX(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+#lyrics-modal.open .lyrics-modal-card{transform:translateX(0)}
 .lyrics-modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font:800 13px "Sora",system-ui;color:#fff}
 .lyrics-modal-head button{background:none;border:none;color:rgba(255,255,255,.55);cursor:pointer;font-size:16px;padding:2px 6px}
-.dsk-lyrics{max-height:66vh;overflow-y:auto;padding-top:4px;scrollbar-width:thin}
+.dsk-lyrics{flex:1;min-height:0;overflow-y:auto;padding-top:4px;scrollbar-width:thin}
 .dsk-lyrics{overflow-anchor:none;overscroll-behavior:contain}
-.dsk-lyric-line{display:block;width:100%;text-align:left;background:none;border:none;border-radius:8px;padding:7px 9px;color:rgba(255,255,255,.42);font:600 13px/1.5 "Sora",system-ui;cursor:default;filter:blur(2.5px);opacity:.6;transition:filter .18s ease,opacity .18s ease,color .18s ease,background .18s ease;content-visibility:auto;contain-intrinsic-size:auto 28px}
+.dsk-lyric-line{display:block;width:100%;text-align:left;background:none;border:none;border-radius:8px;padding:7px 9px;color:rgba(255,255,255,.42);font:600 13px/1.5 "Sora",system-ui;cursor:pointer;filter:blur(2.5px);opacity:.6;transition:filter .18s ease,opacity .18s ease,color .18s ease,background .18s ease;content-visibility:auto;contain-intrinsic-size:auto 28px}
 .dsk-lyric-line:hover{filter:blur(0);opacity:.9;background:rgba(255,255,255,.06);color:rgba(255,255,255,.85)}
 @keyframes thwLyricMove{0%{transform:translateY(9px) scale(.96);opacity:.45}55%{transform:translateY(-3px) scale(1.035)}100%{transform:translateY(0) scale(1);opacity:1}}
 @keyframes thwInterlude{0%,100%{transform:scale(.7);opacity:.4}50%{transform:scale(1.35);opacity:1}}
@@ -23,3 +25,10 @@
 .dsk-lyric-line.is-active{filter:blur(0) drop-shadow(0 0 10px var(--lyric-active-glow,rgba(255,160,70,.4)));opacity:1;color:var(--lyric-active,#ffb347);background-image:linear-gradient(90deg,var(--lyric-active,#ffb347) 0 50%,rgba(255,255,255,.34) 50% 100%);background-size:200% 100%;background-position:var(--lyric-pos,100%) 0;background-repeat:no-repeat;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:thwLyricMove .34s cubic-bezier(.2,.8,.2,1) both;transition:background-position .22s linear}
 @media (prefers-reduced-motion:reduce){.dsk-lyric-line{transition:none}.dsk-lyric-line.is-active{animation:none;transition:none}}
 @media (prefers-reduced-motion:reduce){.thw-interlude.is-on span{animation:none}}
+/* On phones the sheet fills the space above the bottom navigation, so the
+   two never fight for the same pixels. */
+@media(max-width:767px){
+  #lyrics-modal{z-index:99!important;align-items:flex-end;padding:0 0 calc(var(--mbn-h,54px) + env(safe-area-inset-bottom,0px))}
+  #lyrics-modal .lyrics-modal-card{width:100%;height:calc(100dvh - var(--mbn-h,54px) - env(safe-area-inset-bottom,0px) - 8px);border-radius:18px 18px 0 0;border-left:none;transform:translateY(100%)}
+  #lyrics-modal.open .lyrics-modal-card{transform:translateY(0)}
+}
