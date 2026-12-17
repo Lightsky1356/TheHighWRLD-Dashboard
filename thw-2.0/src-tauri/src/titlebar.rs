@@ -7,7 +7,9 @@
 /// Idempotent script: safe to run again after a reload or a re-navigation.
 pub fn script() -> &'static str {
     r#"(function(){
-  if (document.getElementById('thw-exe-bar')) return;
+  function install() {
+  if (document.getElementById('thw-exe-bar')) return true;
+  if (!document.head || !document.body) return false;
   var bar = document.createElement('div');
   bar.id = 'thw-exe-bar';
   bar.innerHTML =
@@ -60,5 +62,13 @@ pub fn script() -> &'static str {
       try { window.__TAURI_INTERNALS__.invoke(core); } catch (e) {}
     });
   });
+  return true;
+  }
+  if (!install()) {
+    var retry = setInterval(function () {
+      if (install()) clearInterval(retry);
+    }, 200);
+    setTimeout(function () { clearInterval(retry); }, 60000);
+  }
 })();"#
 }

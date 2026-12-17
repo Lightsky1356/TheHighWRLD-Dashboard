@@ -66,7 +66,7 @@ pub fn run() {
                         notifications::native_bridge_script(),
                         titlebar::script()
                     );
-                    for _ in 0..20 {
+                    for _ in 0..60 {
                         thread::sleep(audio::patch_delay());
                         if patched.eval(script.clone()).is_ok() {
                             log::info!("audio cache, notification bridge and title bar installed");
