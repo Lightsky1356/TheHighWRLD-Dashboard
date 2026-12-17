@@ -46,7 +46,12 @@ pub fn script() -> &'static str {
   bar.addEventListener('click', function (event) {
     var button = event.target && event.target.closest ? event.target.closest('button[data-a]') : null;
     if (!button) return;
-    try { window.__TAURI_INTERNALS__.invoke(button.getAttribute('data-a')); } catch (e) {}
+    var action = button.getAttribute('data-a');
+    /* History and reload need no IPC: run them in the page itself. */
+    if (action === 'win_back') { history.back(); return; }
+    if (action === 'win_forward') { history.forward(); return; }
+    if (action === 'win_reload') { location.reload(); return; }
+    try { window.__TAURI_INTERNALS__.invoke(action); } catch (e) {}
   });
 })();"#
 }
