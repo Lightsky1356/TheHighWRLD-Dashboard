@@ -3932,7 +3932,7 @@ html.foot-in-view #scrollTopBtn{
   }
   /* Inner Circle gets a little breathing room below the fixed nav now that
      the shade is gone. */
-  body:has(#page-section-messages.active) #messages-stage{padding-top:10px}
+  body:has(#page-section-messages.active) #messages-stage{padding-top:calc(var(--nav-offset,128px) + 10px)}
 }
 
 

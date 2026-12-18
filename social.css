@@ -305,7 +305,7 @@ a.thw-social-name:hover,a.thw-social-name:focus-visible{text-decoration:underlin
    expander and the FAB are gone, and the panel is laid out as a full-width
    block under the nav, spanning the app height.
    ========================================================================== */
-#messages-stage{padding:0 clamp(8px,3vw,40px) 80px}
+#messages-stage{padding:calc(var(--nav-offset,72px) + 10px) clamp(8px,3vw,40px) 80px}
 .thw-social-root--page{display:contents}
 .thw-social-root--page #thw-social-fab,
 .thw-social-root--page #thw-social-wash{display:none!important}
@@ -319,7 +319,7 @@ html.thw-social-open .thw-social-root--page #thw-social-panel{min-height:0}
 .thw-social-root--page .thw-social-expand,.thw-social-root--page .thw-social-close{display:none!important}
 .thw-social-root--page .thw-social-view{min-height:0}
 @media (max-width:680px){
-  #messages-stage{padding:0 6px 84px}
+  #messages-stage{padding:calc(var(--nav-offset,128px) + 6px) 6px 84px}
   .thw-social-root--page #thw-social-panel{height:calc(100dvh - 96px);min-height:0;border-radius:12px}
   .thw-social-root--page .thw-social-messages{flex-direction:column}
   .thw-social-root--page .thw-social-convos{width:100%;border-right:0;border-bottom:1px solid rgba(148,163,184,.12);display:flex;gap:6px;overflow-x:auto;padding:6px}
