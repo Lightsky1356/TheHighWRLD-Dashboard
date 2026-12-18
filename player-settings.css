@@ -2892,7 +2892,7 @@ footer .hub-panel{display:none}
   width:100%;
   max-width:1100px;
   margin:0 auto;
-  padding:14px 16px 60px;
+  padding:calc(var(--nav-offset,72px) + 14px) 16px 60px;
 }
 .song-page-wrap{display:flex;flex-direction:column;gap:26px}
 
@@ -3120,7 +3120,7 @@ footer .hub-panel{display:none}
 .song-thread .song-comment.is-reply{margin-left:26px}
 
 @media (max-width:640px){
-  .song-page{padding:40px 14px 40px}
+  .song-page{padding:calc(var(--nav-offset,128px) + 16px) 14px 40px}
   .song-hero{gap:16px}
   .song-cover{width:min(160px,44vw)}
   .song-actions{gap:8px}

@@ -27,6 +27,7 @@ check("lyrics slide in on desktop and clear mobile nav", lyricCss.includes("tran
 check("queue and lyrics share a tabbed side panel", read("queue-side.js").includes('data-tab="lyrics"') && lyrics.includes("thwOpenSideTab"));
 check("deck song-page button is excluded from the full-player click", script.includes('closest("#deck-songpage-btn")'));
 check("song page has no BACK control", !read("song-page.js").includes('song-back'));
+check("song page clears the fixed nav", /\.song-page\{[^}]*padding:calc\(var\(--nav-offset/.test(read("player-settings.css")));
 check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
 check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));
 
