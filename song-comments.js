@@ -160,9 +160,7 @@
     var root = el("div");
     root.id = "song-comments-root";
     root.innerHTML =
-      '<div id="song-comments-overlay" hidden>' +
-        '<div id="song-comments-wash" aria-hidden="true"></div>' +
-        '<section id="song-comments-panel" role="dialog" aria-modal="true" aria-labelledby="song-comments-title">' +
+      '<section id="song-comments-panel" role="dialog" aria-modal="true" aria-labelledby="song-comments-title" hidden>' +
           '<header class="song-comments-head">' +
             '<div class="song-comments-head-text">' +
               '<h2 class="song-comments-title" id="song-comments-title">Comments</h2>' +
@@ -174,12 +172,10 @@
           '</header>' +
           '<div class="song-comments-tabs" role="tablist">' +
             '<button type="button" class="song-comments-tab is-active" data-tab="comments" role="tab" aria-selected="true">Comments <span id="song-comments-tab-count">0</span></button>' +
-            '<button type="button" class="song-comments-tab" data-tab="upnext" role="tab" aria-selected="false">Up next</button>' +
             '<button type="button" class="song-comments-tab" data-tab="credits" role="tab" aria-selected="false">Info</button>' +
           '</div>' +
           '<div class="song-comments-body">' +
             '<div id="song-comments-list" class="song-comments-list"></div>' +
-            '<div id="song-comments-upnext" class="song-comments-upnext" hidden></div>' +
             '<div id="song-comments-credits" class="song-comments-credits" hidden></div>' +
           '</div>' +
           '<div class="song-comments-compose">' +
@@ -201,12 +197,10 @@
             '</div>' +
             '<p id="song-comments-note" class="song-comments-note"></p>' +
           '</div>' +
-        '</section>' +
-      '</div>';
+        '</section>';
     document.body.appendChild(root);
 
     document.getElementById("song-comments-close").addEventListener("click", function () { setOpen(false); });
-    document.getElementById("song-comments-wash").addEventListener("click", function () { setOpen(false); });
     document.getElementById("song-comments-send").addEventListener("click", send);
     document.getElementById("song-comments-replying-cancel").addEventListener("click", function () {
       state.replyTo = 0;
@@ -251,18 +245,16 @@
       tab.setAttribute("aria-selected", on ? "true" : "false");
     });
     document.getElementById("song-comments-list").hidden = name !== "comments";
-    document.getElementById("song-comments-upnext").hidden = name !== "upnext";
     document.getElementById("song-comments-credits").hidden = name !== "credits";
-    if (name === "upnext") renderUpNext();
     if (name === "credits") renderCredits();
   }
 
   /* ---- opening and closing ---- */
   function setOpen(open, track) {
     state.open = open;
-    var overlay = document.getElementById("song-comments-overlay");
-    if (!overlay) return;
-    overlay.hidden = !open;
+    var panel = document.getElementById("song-comments-panel");
+    if (!panel) return;
+    panel.hidden = !open;
     if (open) {
       state.track = track || currentTitle();
       state.signedIn = signedIn();

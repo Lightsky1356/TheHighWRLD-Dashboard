@@ -546,18 +546,15 @@
       }
     }
     var comments = document.getElementById("song-comments-panel");
-    var overlay = document.getElementById("song-comments-overlay");
     if (name === "comments" && comments && commentsView) {
-      commentsView.appendChild(comments);
-      if (overlay) overlay.hidden = true;
+      if (comments.parentNode !== commentsView) commentsView.appendChild(comments);
       window.__thwSideEmbedded = true;
       if (window.SongComments) {
         var title = window.__thwSideCommentsTitle || (trackList[currentTrackIndex] && trackList[currentTrackIndex].title);
         window.SongComments.open(title);
       }
-    } else if (comments && overlay) {
-      overlay.appendChild(comments);
-      overlay.hidden = true;
+    } else if (comments) {
+      comments.hidden = true;
       window.__thwSideEmbedded = false;
     }
   }
@@ -598,10 +595,8 @@
     el.classList.remove("is-open");
     stopSync();
     var comments = document.getElementById("song-comments-panel");
-    var overlay = document.getElementById("song-comments-overlay");
-    if (comments && overlay && comments.parentNode !== overlay) {
-      overlay.appendChild(comments);
-      overlay.hidden = true;
+    if (comments) {
+      comments.hidden = true;
       window.__thwSideEmbedded = false;
     }
   }
