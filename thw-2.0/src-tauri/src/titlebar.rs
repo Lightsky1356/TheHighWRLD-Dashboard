@@ -20,14 +20,6 @@ pub fn script() -> &'static str {
       '<img id="thw-tb-cover" class="thw-tb-cover" alt="" src="./Juice-WRLD.png">' +
       '<span id="thw-tb-track" class="thw-tb-track"></span>' +
     '</div>' +
-    '<div class="thw-tb-now">' +
-      '<button data-a="tb-menu" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="12" cy="19" r="1.4"/></svg></button>' +
-      '<span id="thw-tb-title"></span>' +
-      '<div id="thw-tb-menu" hidden>' +
-        '<button data-a="win_reload">Reload page</button>' +
-        '<button data-a="win-close">Quit to tray</button>' +
-      '</div>' +
-    '</div>' +
     '<div class="thw-tb-drag" data-tauri-drag-region="deep"></div>' +
     '<div class="thw-tb-right">' +
       '<button data-a="win-minimize" aria-label="Minimize" title="Minimize"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
@@ -51,6 +43,7 @@ pub fn script() -> &'static str {
     'html.is-desktop .dpl-more{top:49px!important}' +
     'html.is-desktop .dpl-reveal,html.is-desktop .dpl-more-collapsed{top:53px!important}' +
     'html.is-desktop #lyrics-modal .lyrics-modal-card{padding-top:55px!important;height:calc(100dvh - 39px)!important}' +
+    'html.is-desktop #queue-side{top:39px!important}' +
     '.thw-tb-left,.thw-tb-right{display:flex;align-items:center;gap:2px}' +
     '.thw-tb-drag{flex:1;height:100%;min-width:12px}' +
     '#thw-exe-bar button{width:32px;height:27px;display:grid;place-items:center;box-sizing:border-box;border:0;border-radius:5px;background:transparent;color:#b8b8bd;cursor:pointer;padding:0}' +

@@ -418,7 +418,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./tracks.js?v=thw-v21" defer></script>
 <script src="./bootstrap-client.js?v=thw-v3" defer></script>
 <script src="./player-settings.js?v=thw-v28" defer=""></script>
-<script src="./effects.js?v=thw-v2" defer=""></script><script src="./theme-drift.js?v=thw-v20" defer=""></script><script src="./perf-guard.js?v=thw-v4" defer=""></script><script src="./lyrics.js?v=thw-v1" defer=""></script><script src="./thw-wasm.js?v=thw-v1" defer=""></script><script src="./synced-lyrics.js?v=thw-v13" defer=""></script>
+<script src="./effects.js?v=thw-v2" defer=""></script><script src="./theme-drift.js?v=thw-v20" defer=""></script><script src="./perf-guard.js?v=thw-v4" defer=""></script><script src="./lyrics.js?v=thw-v1" defer=""></script><script src="./thw-wasm.js?v=thw-v1" defer=""></script><script src="./synced-lyrics.js?v=thw-v14" defer=""></script>
 <script src="./account.js?v=thw-v138" defer=""></script>
 <script src="./profile.js?v=thw-v71" defer=""></script>
 <script src="./user-relations.js?v=thw-v3" defer=""></script>
@@ -458,7 +458,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./recent.js?v=thw-v11" defer></script>
 <script src="./trackinfo.js?v=thw-v3" defer></script>
 <script src="./profile-enhancements.js?v=thw-v40" defer></script>
-<script src="./roadmap-data.js?v=thw-v28" defer></script>
+<script src="./roadmap-data.js?v=thw-v29" defer></script>
 <script src="./roadmap.js?v=thw-v26" defer></script>
 <script src="./timeline.js?v=thw-v6" defer></script>
 <script src="./gallery.js?v=thw-v14" defer></script>
@@ -487,13 +487,13 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./context-menu.js?v=thw-v4" defer></script>
 <script src="./leaderboard.js?v=thw-v3" defer></script>
 <script src="./desktop-player.js?v=thw-v30" defer></script>
-<script src="./queue-side.js?v=thw-v6" defer></script>
+<script src="./queue-side.js?v=thw-v7" defer></script>
 <script src="./comment-markers.js?v=thw-v1" defer></script>
 <script src="./vault-pull.js?v=thw-v1" defer></script>
 <script src="./deck.js?v=thw-v18" defer></script>
 
 <script src="./command-palette.js?v=thw-v5" defer></script>
-<script src="./song-page.js?v=thw-v8" defer></script>
+<script src="./song-page.js?v=thw-v9" defer></script>
 <script src="./pwa.js?v=thw-v11" defer></script>
 <script src="./electron-playback.js?v=thw-v1" defer></script>
 <script src="./push-client.js?v=thw-v31" defer></script>
@@ -2323,7 +2323,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <button id="deck-fav" class="deck-fav" type="button" aria-label="Add to Favourites" title="Add to Favourites">
   <i class="far fa-heart" aria-hidden="true"></i>
 </button>
-<button id="deck-expand-btn" class="deck-btn deck-expand-favrow desktop-only" type="button" title="Open the full screen player" aria-label="Open the full screen player" onclick="if(window.openDesktopPlayer)window.openDesktopPlayer()"><i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i></button>
+<button id="deck-expand-btn" class="deck-btn deck-expand-favrow desktop-only" type="button" title="Open the full screen player" aria-label="Open the full screen player" onclick="if(window.openDesktopPlayer)window.openDesktopPlayer()"><i class="fas fa-up-right-and-down-left-from-center" aria-hidden="true"></i></button><button id="deck-songpage-btn" class="deck-btn desktop-only" type="button" title="Open the song page" aria-label="Open the song page" onclick="if(window.openSongPage&&trackList[currentTrackIndex])window.openSongPage(trackList[currentTrackIndex].title)"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>
 </div>
 </div>
 </div>

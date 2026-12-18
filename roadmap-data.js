@@ -179,9 +179,11 @@
     {
       id: "offline-audio-cache",
       title: "Offline audio cache",
-      description: "Letting the player keep recently played tracks available without a connection.",
-      status: "considering",
-      category: ["player"]
+      description: "Tracks you save are kept on the device and play without a connection; the desktop shell also caches audio it has played.",
+      status: "completed",
+      category: ["player"],
+      progress: 100,
+      lastUpdated: "2026-12-17"
     },
     {
       id: "public-track-api",

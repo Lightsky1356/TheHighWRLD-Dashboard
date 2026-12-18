@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v773';
+const VERSION = 'thw-v775';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -47,7 +47,7 @@ const PRECACHE = [
   './perf-guard.js?v=thw-v4',  './lyrics.js?v=thw-v1',
   './thw-wasm.js?v=thw-v1',
   './thw-lyrics.wasm?v=thw-v1',
-  './synced-lyrics.js?v=thw-v13',
+  './synced-lyrics.js?v=thw-v14',
   './i18n.js?v=11',
   './script.js?v=thw-v161',
   './palette-picker.js?v=thw-v11',
@@ -69,14 +69,14 @@ const PRECACHE = [
   './context-menu.js?v=thw-v4',
   './leaderboard.js?v=thw-v3',
   './desktop-player.js?v=thw-v30',
-  './queue-side.js?v=thw-v6',
+  './queue-side.js?v=thw-v7',
   './comment-markers.js?v=thw-v1',
   './vault-pull.js?v=thw-v1',
   './deck.js?v=thw-v18',
   './command-palette.js?v=thw-v5',
   './updates-page.js?v=thw-v2',
   './tracker.js?v=thw-v4',
-  './song-page.js?v=thw-v8',
+  './song-page.js?v=thw-v9',
   './all.min.css?v=thw-v2',
   './account.css?v=thw-v39',
   './account-shared.css?v=thw-v7',
@@ -178,7 +178,7 @@ const PRECACHE = [
   './recent.js?v=thw-v11',
   './trackinfo.js?v=thw-v3',
   './profile-enhancements.js?v=thw-v40',
-  './roadmap-data.js?v=thw-v28',
+  './roadmap-data.js?v=thw-v29',
   './roadmap.js?v=thw-v26',
   './timeline.js?v=thw-v6',
   './wrldlog.css?v=thw-v4',

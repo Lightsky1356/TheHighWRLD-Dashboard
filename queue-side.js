@@ -178,6 +178,14 @@
       /* short windows lose the footer */
       "@media (max-height:640px){.qs-foot{display:none}.qs-np-cover{width:48px;height:48px}}" +
 
+      /* combined Queue + Lyrics panel */
+      ".qs-tabs{display:flex;gap:4px}" +
+      ".qs-tab{background:none;border:none;border-radius:9px;padding:8px 12px;color:rgba(255,255,255,.5);font:700 12px inherit;cursor:pointer}" +
+      ".qs-tab.is-active{background:rgba(232,121,249,.14);color:#e879f9}" +
+      ".qs-queue-view,.qs-lyrics-view{display:flex;flex-direction:column;flex:1;min-height:0}" +
+      ".qs-queue-view[hidden],.qs-lyrics-view[hidden]{display:none!important}" +
+      ".qs-lyrics-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:10px 12px}" +
+
       /* phones: this panel is desktop-only */
       "@media (max-width:767px){#queue-side{display:none!important}}";
     (document.head || document.documentElement).appendChild(st);
@@ -195,13 +203,17 @@
     pane.setAttribute("aria-label", "Queue");
     pane.innerHTML =
       '<header class="qs-top">' +
-        '<h2 class="qs-title">Queue</h2>' +
+        '<nav class="qs-tabs" role="tablist" aria-label="Side panel">' +
+          '<button type="button" class="qs-tab is-active" data-tab="queue" role="tab" aria-selected="true">Queue</button>' +
+          '<button type="button" class="qs-tab" data-tab="lyrics" role="tab" aria-selected="false">Lyrics</button>' +
+        '</nav>' +
         '<div class="qs-top-icons">' +
           '<button type="button" class="qs-icon" data-qs="shuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><i class="fas fa-shuffle" aria-hidden="true"></i></button>' +
           '<button type="button" class="qs-icon" data-qs="repeat" title="Repeat" aria-label="Repeat" aria-pressed="false"><i class="fas fa-repeat" aria-hidden="true"></i></button>' +
           '<button type="button" class="qs-close" data-qs="close" aria-label="Close the queue"><i class="fas fa-xmark" aria-hidden="true"></i></button>' +
         '</div>' +
       '</header>' +
+      '<div class="qs-queue-view">' +
       '<div class="qs-np">' +
         '<img decoding="async" class="qs-np-cover" data-qs="np-cover" src="Juice-WRLD.png" alt="" onerror="this.onerror=null;this.src=\'Juice-WRLD.png\'">' +
         '<div class="qs-np-meta">' +
@@ -225,11 +237,14 @@
         '<button type="button" class="qs-clear" data-qs="clear">Clear</button>' +
       '</div>' +
       '<div class="qs-list" data-qs="list" role="list"></div>' +
-      '<footer class="qs-foot"><p class="qs-foot-line" data-qs="foot"></p></footer>';
+      '<footer class="qs-foot"><p class="qs-foot-line" data-qs="foot"></p></footer>' +
+      '</div>' +
+      '<div class="qs-lyrics-view" hidden><div id="qs-lyrics-list" class="qs-lyrics-list"></div></div>';
 
     (document.body || document.documentElement).appendChild(pane);
     el = pane;
     bind(pane);
+    bindTabs(pane);
     return pane;
   }
 
@@ -502,6 +517,38 @@
       qa(pane, ".qs-row").forEach(function (r) { r.classList.remove("is-dragging", "drop-above", "drop-below"); });
     });
   }
+
+  /* ---- combined panel tabs ---- */
+  function setTab(name) {
+    var pane = el;
+    if (!pane) return;
+    var queueView = pane.querySelector(".qs-queue-view");
+    var lyricsView = pane.querySelector(".qs-lyrics-view");
+    if (queueView) queueView.hidden = name !== "queue";
+    if (lyricsView) lyricsView.hidden = name !== "lyrics";
+    pane.querySelectorAll(".qs-tab").forEach(function (button) {
+      var on = button.getAttribute("data-tab") === name;
+      button.classList.toggle("is-active", on);
+      button.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (name === "lyrics") {
+      var list = document.getElementById("qs-lyrics-list");
+      if (list && !list._thwRegistered && window.thwRegisterLyricsContainer) {
+        window.thwRegisterLyricsContainer(list, true);
+        list._thwRegistered = true;
+      }
+    }
+  }
+  function bindTabs(pane) {
+    pane.querySelectorAll(".qs-tab").forEach(function (button) {
+      button.addEventListener("click", function () { setTab(button.getAttribute("data-tab")); });
+    });
+  }
+  window.thwOpenSideTab = function (tab) {
+    var pane = build();
+    if (!pane.classList.contains("is-open")) openPanel();
+    setTab(tab || "queue");
+  };
 
   /* ---- open / close ---- */
   function openPanel() {

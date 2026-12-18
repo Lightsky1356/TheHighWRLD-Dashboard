@@ -320,15 +320,6 @@
 
     var wrap = el("div", "song-page-wrap");
 
-    /* A way back, and a way to the song itself. */
-    var back = el("button", "song-back");
-    back.type = "button";
-    back.innerHTML = '<i class="fas fa-arrow-left" aria-hidden="true"></i><span>Back</span>';
-    back.addEventListener("click", function () {
-      if (typeof window.switchAppPage === "function") window.switchAppPage(songReturnPage);
-    });
-    wrap.appendChild(back);
-
     /* The head: the picture, the name, and what to do with it. */
     var hero = el("div", "song-hero");
 

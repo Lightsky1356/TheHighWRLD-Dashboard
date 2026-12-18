@@ -24,6 +24,10 @@ const lyrics = read("synced-lyrics.js");
 const lyricCss = read("lyrics.css");
 check("lyric lines seek to their timestamp", lyrics.includes("audio.currentTime = Math.min(line.t") && lyricCss.includes("cursor:pointer"));
 check("lyrics slide in on desktop and clear mobile nav", lyricCss.includes("transform:translateX(100%)") && lyricCss.includes("var(--mbn-h,54px)"));
+check("queue and lyrics share a tabbed side panel", read("queue-side.js").includes('data-tab="lyrics"') && lyrics.includes("thwOpenSideTab"));
+check("song page has no BACK control", !read("song-page.js").includes('song-back'));
+check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
+check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));
 
 console.log(out.join("\n"));
 if (out.some((l) => l.startsWith("FAIL"))) process.exit(1);

@@ -202,8 +202,18 @@
     tick();
   };
 
-  /* The deck bar opens the modal in the normal layout. */
+  /* On desktop the lyrics live in the combined Queue / Lyrics side panel;
+     phones keep the full-sheet modal because the side panel is desktop-only. */
   window.thwToggleLyrics = function (force) {
+    if (window.innerWidth >= 768 && window.thwOpenSideTab) {
+      var pane = document.getElementById("queue-side");
+      if (force === false) {
+        if (pane && pane.classList.contains("is-open") && typeof window.toggleQueuePanel === "function") window.toggleQueuePanel();
+        return;
+      }
+      window.thwOpenSideTab("lyrics");
+      return;
+    }
     var modal = el("lyrics-modal");
     if (!modal) return;
     var open = typeof force === "boolean" ? force : !modal.classList.contains("open");
