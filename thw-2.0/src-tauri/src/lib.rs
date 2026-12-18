@@ -58,20 +58,32 @@ pub fn run() {
                 }
                 // Patch the site's Audio element to use the Rust cache without
                 // changing any deployed website code.
+                let inject_script = format!(
+                    "{}\n{}\n{}",
+                    audio::audio_patch_script(audio_port),
+                    notifications::native_bridge_script(),
+                    titlebar::script()
+                );
                 let patched = window.clone();
+                let first_script = inject_script.clone();
                 thread::spawn(move || {
-                    let script = format!(
-                        "{}\n{}\n{}",
-                        audio::audio_patch_script(audio_port),
-                        notifications::native_bridge_script(),
-                        titlebar::script()
-                    );
-                    for _ in 0..60 {
-                        thread::sleep(audio::patch_delay());
-                        if patched.eval(script.clone()).is_ok() {
+                    let mut reported = false;
+                    let mut attempt = 0u32;
+                    loop {
+                        // Fast at startup, then periodic: a reload or an auth
+                        // callback replaces the document, and the script is
+                        // idempotent so re-running it simply restores the bar.
+                        let wait = if attempt < 4 {
+                            audio::patch_delay()
+                        } else {
+                            Duration::from_secs(3)
+                        };
+                        thread::sleep(wait);
+                        if patched.eval(first_script.clone()).is_ok() && !reported {
                             log::info!("audio cache, notification bridge and title bar installed");
-                            break;
+                            reported = true;
                         }
+                        attempt = attempt.saturating_add(1);
                     }
                 });
             }

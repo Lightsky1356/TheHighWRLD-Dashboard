@@ -105,5 +105,12 @@ pub fn script() -> &'static str {
     }, 200);
     setTimeout(function () { clearInterval(retry); }, 60000);
   }
+  /* If the site rebuilds part of the DOM, put the bar back. */
+  try {
+    var observer = new MutationObserver(function () {
+      if (!document.getElementById('thw-exe-bar')) install();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+  } catch (e) {}
 })();"#
 }
