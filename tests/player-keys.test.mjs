@@ -29,6 +29,8 @@ check("deck song-page button is excluded from the full-player click", script.inc
 check("song page has no BACK control", !read("song-page.js").includes('song-back'));
 check("song page clears the fixed nav", /\.song-page\{[^}]*padding:calc\(var\(--nav-offset/.test(read("player-settings.css")));
 check("messages page clears the fixed nav", /#messages-stage\{padding:calc\(var\(--nav-offset/.test(read("social.css")));
+check("comments joined the side panel", read("queue-side.js").includes('data-tab="comments"') && read("song-comments.js").includes("thwOpenSideTab"));
+check("full player has a Lyrics tab", read("desktop-player.js").includes('data-dpl="tab-lyrics"') && read("desktop-player.js").includes('data-dpl="pane-lyrics"'));
 check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
 check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));
 

@@ -455,6 +455,7 @@
       ".dpl-tab small{display:block;font-size:9px;font-weight:700;color:rgba(255,255,255,.35);font-variant-numeric:tabular-nums;letter-spacing:.05em;margin-top:2px}" +
       ".dpl-tabpane{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px 14px}" +
       ".dpl-tabpane[hidden]{display:none}" +
+      ".dpl-lyrics-list{min-height:100%;overflow:visible;overscroll-behavior:contain}" +
 
       /* up next */
       ".dpl-npcard{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:10px 12px;margin-bottom:12px}" +
@@ -661,6 +662,7 @@
           '<nav class="dpl-tabs" aria-label="Now playing panel">' +
             '<button type="button" class="dpl-tab" data-dpl="tab-queue">Up next<small data-dpl="upnext-count"></small></button>' +
             '<button type="button" class="dpl-tab is-active" data-dpl="tab-comments">Comments<small data-dpl="comments-count"></small></button>' +
+            '<button type="button" class="dpl-tab" data-dpl="tab-lyrics">Lyrics</button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-credits">Credits</button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-playlists">Playlists<small data-dpl="playlists-count"></small></button>' +
           '</nav>' +
@@ -695,6 +697,9 @@
           '</div>' +
           '<div class="dpl-tabpane" data-dpl="pane-comments">' +
             '<div data-dpl="comments-thread"></div>' +
+          '</div>' +
+          '<div class="dpl-tabpane" data-dpl="pane-lyrics" hidden>' +
+            '<div id="dpl-lyrics-list" class="dpl-lyrics-list"></div>' +
           '</div>' +
           '<div class="dpl-tabpane" data-dpl="pane-credits" hidden>' +
             '<div class="dpl-credits" data-dpl="credits-grid"></div>' +
@@ -915,6 +920,13 @@
       p.hidden = p.getAttribute("data-dpl") !== "pane-" + name;
     });
     if (name === "comments") loadComments(ov);
+    if (name === "lyrics") {
+      var list = document.getElementById("dpl-lyrics-list");
+      if (list && !list._thwRegistered && window.thwRegisterLyricsContainer) {
+        window.thwRegisterLyricsContainer(list, true);
+        list._thwRegistered = true;
+      }
+    }
     if (name === "credits") renderCredits(ov);
     if (name === "queue") refreshQueue(ov);
     if (name === "playlists") loadPlaylists(ov);

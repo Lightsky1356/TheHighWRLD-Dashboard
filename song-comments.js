@@ -947,6 +947,15 @@
   /* The thread, for a song's own page to draw in place. */
   window.SongComments = {
     renderThreadInto: renderThreadInto,
-    open: function (title) { setOpen(true, title); },
+    open: function (title) {
+      /* On desktop the thread lives in the shared Queue / Lyrics / Comments
+         side panel; phones keep the slide-up comments sheet. */
+      if (window.innerWidth >= 768 && window.thwOpenSideTab && !window.__thwSideEmbedded) {
+        window.__thwSideCommentsTitle = title;
+        window.thwOpenSideTab("comments");
+        return;
+      }
+      setOpen(true, title);
+    },
   };
 })();

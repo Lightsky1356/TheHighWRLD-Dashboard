@@ -185,6 +185,9 @@
       ".qs-queue-view,.qs-lyrics-view{display:flex;flex-direction:column;flex:1;min-height:0}" +
       ".qs-queue-view[hidden],.qs-lyrics-view[hidden]{display:none!important}" +
       ".qs-lyrics-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:10px 12px}" +
+      ".qs-comments-view{display:flex;flex-direction:column;flex:1;min-height:0}" +
+      ".qs-comments-view[hidden]{display:none!important}" +
+      ".qs-comments-view #song-comments-panel{position:static;width:100%;height:100%;border:none;box-shadow:none;animation:none;background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}" +
 
       /* phones: this panel is desktop-only */
       "@media (max-width:767px){#queue-side{display:none!important}}";
@@ -206,6 +209,7 @@
         '<nav class="qs-tabs" role="tablist" aria-label="Side panel">' +
           '<button type="button" class="qs-tab is-active" data-tab="queue" role="tab" aria-selected="true">Queue</button>' +
           '<button type="button" class="qs-tab" data-tab="lyrics" role="tab" aria-selected="false">Lyrics</button>' +
+          '<button type="button" class="qs-tab" data-tab="comments" role="tab" aria-selected="false">Comments</button>' +
         '</nav>' +
         '<div class="qs-top-icons">' +
           '<button type="button" class="qs-icon" data-qs="shuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><i class="fas fa-shuffle" aria-hidden="true"></i></button>' +
@@ -239,7 +243,8 @@
       '<div class="qs-list" data-qs="list" role="list"></div>' +
       '<footer class="qs-foot"><p class="qs-foot-line" data-qs="foot"></p></footer>' +
       '</div>' +
-      '<div class="qs-lyrics-view" hidden><div id="qs-lyrics-list" class="qs-lyrics-list"></div></div>';
+      '<div class="qs-lyrics-view" hidden><div id="qs-lyrics-list" class="qs-lyrics-list"></div></div>' +
+      '<div class="qs-comments-view" hidden></div>';
 
     (document.body || document.documentElement).appendChild(pane);
     el = pane;
@@ -524,8 +529,10 @@
     if (!pane) return;
     var queueView = pane.querySelector(".qs-queue-view");
     var lyricsView = pane.querySelector(".qs-lyrics-view");
+    var commentsView = pane.querySelector(".qs-comments-view");
     if (queueView) queueView.hidden = name !== "queue";
     if (lyricsView) lyricsView.hidden = name !== "lyrics";
+    if (commentsView) commentsView.hidden = name !== "comments";
     pane.querySelectorAll(".qs-tab").forEach(function (button) {
       var on = button.getAttribute("data-tab") === name;
       button.classList.toggle("is-active", on);
@@ -537,6 +544,21 @@
         window.thwRegisterLyricsContainer(list, true);
         list._thwRegistered = true;
       }
+    }
+    var comments = document.getElementById("song-comments-panel");
+    var overlay = document.getElementById("song-comments-overlay");
+    if (name === "comments" && comments && commentsView) {
+      commentsView.appendChild(comments);
+      if (overlay) overlay.hidden = true;
+      window.__thwSideEmbedded = true;
+      if (window.SongComments) {
+        var title = window.__thwSideCommentsTitle || (trackList[currentTrackIndex] && trackList[currentTrackIndex].title);
+        window.SongComments.open(title);
+      }
+    } else if (comments && overlay) {
+      overlay.appendChild(comments);
+      overlay.hidden = true;
+      window.__thwSideEmbedded = false;
     }
   }
   function bindTabs(pane) {
@@ -575,6 +597,13 @@
     if (!el) return;
     el.classList.remove("is-open");
     stopSync();
+    var comments = document.getElementById("song-comments-panel");
+    var overlay = document.getElementById("song-comments-overlay");
+    if (comments && overlay && comments.parentNode !== overlay) {
+      overlay.appendChild(comments);
+      overlay.hidden = true;
+      window.__thwSideEmbedded = false;
+    }
   }
   function stopSync() { if (syncIv) { clearInterval(syncIv); syncIv = null; } }
 

@@ -44,6 +44,8 @@ pub fn script() -> &'static str {
     'html.is-desktop .dpl-reveal,html.is-desktop .dpl-more-collapsed{top:53px!important}' +
     'html.is-desktop #lyrics-modal .lyrics-modal-card{padding-top:55px!important;height:calc(100dvh - 39px)!important}' +
     'html.is-desktop #queue-side{top:39px!important}' +
+    'html.is-desktop #song-comments-panel{top:39px!important}' +
+    'html.is-desktop #song-comments-panel{top:39px!important}' +
     '.thw-tb-left,.thw-tb-right{display:flex;align-items:center;gap:2px}' +
     '.thw-tb-drag{flex:1;height:100%;min-width:12px}' +
     '#thw-exe-bar button{width:32px;height:27px;display:grid;place-items:center;box-sizing:border-box;border:0;border-radius:5px;background:transparent;color:#b8b8bd;cursor:pointer;padding:0}' +
