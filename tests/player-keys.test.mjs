@@ -46,12 +46,14 @@ check("empty Alt names row is hidden", dpl.includes('if (alts.length) row("Alt n
 check("full player compose block moved up", dpl.includes('.dpl-compose{margin-top:4px}') && !dpl.includes('.dpl-compose{margin-top:18px}'));
 
 const delPage = read("functions/delete-request/index.js");
-check("delete-request embedded page routes links to SPA", delPage.includes('type: "thw-delete-nav"') && delPage.includes('data-legal="home"'));
+check("delete-request embedded page routes links to SPA", delPage.includes('type: "thw-delete-nav"') && delPage.includes('a.getAttribute("data-legal") || "home"'));
 check("delete-request frame sizes to content for one scrollbar", delPage.includes('type: "thw-delete-height"') && delPage.includes('thw-delete-measure') && script.includes('data.type === "thw-delete-height"') && script.includes('frame.style.height'));
 check("delete-request frame height cannot loop", delPage.includes('min-height: 0 !important') && delPage.includes('Math.abs(h - lastHeight) < 5') && delPage.includes('var h = document.body.scrollHeight') && script.includes('Math.min(20000'));
 check("delete-request embedded page has transparent styling", delPage.includes('html.thw-embedded'));
 check("delete-request uses the site theme background", delPage.includes('/themes.css?v=') && delPage.includes('background: var(--th-bg, var(--bg))') && read("design-system.css").includes('background:transparent}'));
 check("delete-request footer removed", !delPage.includes('<footer>') && !delPage.includes('footer .sep'));
+check("delete-request top bar removed", !delPage.includes('<div class="top">') && !delPage.includes('top-back') && !delPage.includes('brand-dot'));
+check("no reloading toast on update", !read("pwa.js").includes('Update ready - reloading'));
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));

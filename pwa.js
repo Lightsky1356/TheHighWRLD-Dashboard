@@ -116,7 +116,6 @@
             try { last = Number(sessionStorage.getItem("thw_sw_reload_at") || 0) || 0; } catch (e) {}
             if (now - last < 15000) return;
             try { sessionStorage.setItem("thw_sw_reload_at", String(now)); } catch (e) {}
-            try { showInstallMsg('Update ready - reloading...'); } catch (_) {}
             window.location.reload();
           }
           reg.addEventListener('updatefound', function () {

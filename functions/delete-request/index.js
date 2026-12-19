@@ -115,12 +115,6 @@ const HTML = `<!DOCTYPE html>
   html.thw-embedded, html.thw-embedded body { background: transparent !important; padding-bottom: 24px !important; overflow: hidden !important; min-height: 0 !important; }
   .wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; }
 
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 18px; flex-wrap: wrap; }
-  .brand { display: inline-flex; align-items: center; gap: 9px; text-decoration: none; color: var(--text); font-weight: 800; letter-spacing: .16em; font-size: 12px; }
-  .brand-dot { width: 9px; height: 9px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent-2)); box-shadow: 0 0 14px var(--accent); }
-  .top-back { color: var(--dim); text-decoration: none; font-size: 12.5px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 13px; transition: color .15s, border-color .15s; }
-  .top-back:hover, .top-back:focus-visible { color: var(--text); border-color: var(--accent); }
-
   .card {
     background: linear-gradient(180deg, var(--panel), var(--panel-2));
     border: 1px solid var(--line); border-radius: 18px;
@@ -148,7 +142,7 @@ const HTML = `<!DOCTYPE html>
   .btn-ghost:hover, .btn-ghost:focus-visible { border-color: var(--accent); color: var(--accent); }
   .btn-blurple { background: linear-gradient(135deg, #5865f2, #7289da); color: #fff; }
   .btn-blurple:hover, .btn-blurple:focus-visible { filter: brightness(1.08); }
-  .btn:focus-visible, .top-back:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .btn:focus-visible, .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   .steps { list-style: none; margin: 24px 0 0; display: grid; gap: 10px; }
   .steps li { display: flex; align-items: flex-start; gap: 12px; font-size: 14px; color: var(--muted); }
@@ -193,11 +187,6 @@ const HTML = `<!DOCTYPE html>
 </head>
 <body>
 <div class="wrap">
-  <div class="top">
-    <a class="brand" href="${CONFIG.site}"><span class="brand-dot"></span>THEHIGHWRLD</a>
-    <a class="top-back" href="${CONFIG.site}" data-legal="home">Back to the dashboard</a>
-  </div>
-
   <section class="card">
     <div class="ico">${ICON_TRASH}</div>
     <p class="eyebrow">Account deletion</p>
