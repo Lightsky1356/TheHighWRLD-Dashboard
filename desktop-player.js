@@ -1157,15 +1157,19 @@
     var t = currentTrack();
     if (!grid || !t) return;
     grid.textContent = "";
-    function row(label, value) {
+    function row(label, value, eraCode) {
       if (!value) return;
       var cell = document.createElement("div");
       cell.className = "dpl-credit-cell";
       var l = document.createElement("span");
       l.className = "dpl-credit-label";
       l.textContent = String(label);
-      var v = document.createElement("span");
-      v.className = "dpl-credit-value";
+      var v = eraCode && window.openEraPage ? document.createElement("a") : document.createElement("span");
+      v.className = "dpl-credit-value" + (eraCode && window.openEraPage ? " dpl-credit-link" : "");
+      if (eraCode && window.openEraPage) {
+        v.href = "/era/" + encodeURIComponent(eraCode);
+        v.addEventListener("click", function (ev) { ev.preventDefault(); window.openEraPage(eraCode); });
+      }
       v.textContent = String(value);
       cell.appendChild(l);
       cell.appendChild(v);
@@ -1175,7 +1179,7 @@
     row("Artist", t.artist || "Juice WRLD");
     var tag = String(t.tag || "");
     var era = tag.match(/\((GB&GR|WOD|DRFL|ND|JW3|POST|OUT|BDM|SoundCloud)\)/i);
-    row("Era", era ? era[1] : "N/A");
+    row("Era", era ? era[1] : "N/A", era ? era[1] : "");
     row("Year", t.year || t.recorded);
     row("Producer(s)", t.producer);
     row("Category", t.category);

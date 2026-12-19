@@ -40,6 +40,7 @@ check("full player lyrics action opens Lyrics tab", dpl.includes('if (a === "lyr
 check("full player has an Info tab", dpl.includes('data-dpl="tab-info"') && dpl.includes('a === "tab-info"') && dpl.includes('data-dpl="pane-info"'));
 check("full player has no album line and a gray meta tag", !dpl.includes('data-dpl="albumline"') && dpl.includes('.dpl-meta-tag{display:inline-flex') && dpl.includes('color:rgba(255,255,255,.5)'));
 check("Info tab shows Era and Alt names", dpl.includes('row("Era"') && dpl.includes('row("Alt names"'));
+check("Info Era value links to its era", dpl.includes('window.openEraPage(eraCode)') && dpl.includes('row("Era", era ? era[1] : "N/A", era ? era[1] : "")'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));
 check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
 check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));
