@@ -102,36 +102,9 @@
           // Optionally refresh downloads once the shell is live.
           if (window.__thwPwaRefreshDownloads) window.__thwPwaRefreshDownloads();
 
-          /* Update handling. The worker calls skipWaiting() on install, so a new
-             version can take control straight away. Reload once so the page runs
-             the new build - but never spin: a tab may reload at most once every
-             15 seconds. Without this time guard a worker that cannot finish
-             installing leaves a waiting worker on every load and reloads the
-             page forever. */
-          var refreshing = false;
-          function swReload() {
-            if (refreshing) return;
-            refreshing = true;
-            var now = Date.now(), last = 0;
-            try { last = Number(sessionStorage.getItem("thw_sw_reload_at") || 0) || 0; } catch (e) {}
-            if (now - last < 15000) return;
-            try { sessionStorage.setItem("thw_sw_reload_at", String(now)); } catch (e) {}
-            window.location.reload();
-          }
-          reg.addEventListener('updatefound', function () {
-            var installing = reg.installing;
-            if (!installing) return;
-            installing.addEventListener('statechange', function () {
-              if (installing.state !== 'installed') return;
-              if (navigator.serviceWorker.controller) swReload();
-              // No controller means this is the very first install: the page is
-              // already running the freshly installed worker, so do nothing.
-            });
-          });
-
-          /* A worker already waiting (e.g. a restored tab) is adopted on this
-             load instead of leaving the user on a stale build. */
-          if (reg.waiting && navigator.serviceWorker.controller) swReload();
+          /* Updates install silently in the background. Never force a reload:
+             doing so interrupts playback, the WRLD Deck and anything the visitor
+             is typing. The new build takes effect on their next natural visit. */
         }).catch(function () {});
 
         /* A push click can arrive before this page's scripts have finished

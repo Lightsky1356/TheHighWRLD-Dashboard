@@ -53,7 +53,7 @@ check("delete-request embedded page has transparent styling", delPage.includes('
 check("delete-request uses the site theme background", delPage.includes('/themes.css?v=') && delPage.includes('background: var(--th-bg, var(--bg))') && read("design-system.css").includes('background:transparent}'));
 check("delete-request footer removed", !delPage.includes('<footer>') && !delPage.includes('footer .sep'));
 check("delete-request top bar removed", !delPage.includes('<div class="top">') && !delPage.includes('top-back') && !delPage.includes('brand-dot'));
-check("no reloading toast on update", !read("pwa.js").includes('Update ready - reloading'));
+check("no forced reload on service worker update", !read("pwa.js").includes('window.location.reload()') && !read("pwa.js").includes('swReload') && !read("pwa.js").includes('Update ready - reloading'));
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
