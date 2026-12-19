@@ -43,6 +43,16 @@ check("Info tab shows Era and Alt names", dpl.includes('row("Era"') && dpl.inclu
 check("Info Era value links to its era and closes player", dpl.includes('window.openEraPage(eraCode)') && dpl.includes('close();\n          window.openEraPage(eraCode);'));
 check("Info Title opens the song page", dpl.includes('row("Title", t.title, "", t.title)') && dpl.includes('window.openSongPage(songTitle)'));
 check("empty Alt names row is hidden", dpl.includes('if (alts.length) row("Alt names"'));
+check("full player compose block moved up", dpl.includes('.dpl-compose{margin-top:4px}') && !dpl.includes('.dpl-compose{margin-top:18px}'));
+
+const delPage = read("functions/delete-request/index.js");
+check("delete-request embedded page routes links to SPA", delPage.includes('type: "thw-delete-nav"') && delPage.includes('data-legal="home"'));
+check("delete-request embedded page has transparent styling", delPage.includes('html.thw-embedded'));
+check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
+check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
+check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
+check("legal-info routes /delete-request in-app", read("legal-info.js").includes('"/delete-request": "delete-request"'));
+check("account routes map delete-request", read("account.js").includes('"delete-request": "/delete-request"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));
 check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
 check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));

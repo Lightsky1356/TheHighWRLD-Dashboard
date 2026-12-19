@@ -394,7 +394,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <link rel="stylesheet" href="./mobile.css?v=thw-v2">
 <link rel="stylesheet" href="./desktop-polish.css?v=thw-v5">
 <link rel="stylesheet" href="./mobile-overhaul.css?v=thw-v7">
-<link rel="stylesheet" href="./design-system.css?v=thw-v47">
+<link rel="stylesheet" href="./design-system.css?v=thw-v48">
 <style>
   body.night-light::before { content:''; position:fixed; inset:0; background:rgba(120,60,0,.18); pointer-events:none; z-index:99999; }
   body.night-light::after { content:''; position:fixed; inset:0; background:rgba(180,100,20,.08); pointer-events:none; z-index:99999; mix-blend-mode:multiply; }
@@ -419,13 +419,13 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./bootstrap-client.js?v=thw-v3" defer></script>
 <script src="./player-settings.js?v=thw-v28" defer=""></script>
 <script src="./effects.js?v=thw-v2" defer=""></script><script src="./theme-drift.js?v=thw-v20" defer=""></script><script src="./perf-guard.js?v=thw-v4" defer=""></script><script src="./lyrics.js?v=thw-v1" defer=""></script><script src="./thw-wasm.js?v=thw-v1" defer=""></script><script src="./synced-lyrics.js?v=thw-v14" defer=""></script>
-<script src="./account.js?v=thw-v138" defer=""></script>
+<script src="./account.js?v=thw-v139" defer=""></script>
 <script src="./profile.js?v=thw-v71" defer=""></script>
 <script src="./user-relations.js?v=thw-v3" defer=""></script>
 <script src="./user-menu.js?v=thw-v8" defer=""></script>
 <script src="./i18n.js?v=11" defer=""></script>
 <script src="./cover-pref.js?v=thw-v16" defer=""></script>
-<script src="./script.js?v=thw-v162" defer=""></script>
+<script src="./script.js?v=thw-v163" defer=""></script>
 <script src="./palette-picker.js?v=thw-v11" defer></script>
 <script src="./favorites-layout.js?v=thw-v5" defer></script>
 <script src="./desktop-mobile-notifications.js?v=thw-v10" defer></script>
@@ -473,7 +473,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./playlists-ui.js?v=thw-v15" defer></script>
 <script src="./wrldlog-data.js?v=thw-v10" defer></script>
 <script src="./wrldlog.js?v=thw-v8" defer></script>
-<script src="./legal-info.js?v=thw-v7" defer></script>
+<script src="./legal-info.js?v=thw-v9" defer></script>
 <script src="./partner-dialog.js?v=thw-v1" defer></script>
 <script src="./grammar-check.js?v=thw-v2" defer></script>
 <script src="./emoji-data.js?v=thw-v1" defer></script><script src="./social-panel.js?v=thw-v77" defer></script>
@@ -486,7 +486,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 
 <script src="./context-menu.js?v=thw-v4" defer></script>
 <script src="./leaderboard.js?v=thw-v3" defer></script>
-<script src="./desktop-player.js?v=thw-v37" defer></script>
+<script src="./desktop-player.js?v=thw-v38" defer></script>
 <script src="./queue-side.js?v=thw-v9" defer></script>
 <script src="./comment-markers.js?v=thw-v1" defer></script>
 <script src="./vault-pull.js?v=thw-v1" defer></script>
@@ -1440,7 +1440,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
     </div>
     <div class="m-actions">
       <button class="btn btn-ghost" data-close="deleteModal" data-i18n="cancel">Cancel</button>
-      <a class="btn btn-ghost" href="/delete-request" target="_blank" rel="noopener noreferrer"><i class="fas fa-file-lines"></i><span data-i18n="deleteRequestPage">Delete-request page</span></a>
+      <a class="btn btn-ghost" href="/delete-request" onclick="if(event.button===0&amp;&amp;typeof switchAppPage==='function'){event.preventDefault();switchAppPage('delete-request')}"><i class="fas fa-file-lines"></i><span data-i18n="deleteRequestPage">Delete-request page</span></a>
       <a class="btn btn-gold" id="deleteJoinBtn" href="https://discord.gg/eBSTvCUgBp" target="_blank" rel="noopener noreferrer" data-close="deleteModal"><i class="fab fa-discord"></i><span data-i18n="joinServer">Join server</span></a>
     </div>
   </div>
@@ -2168,7 +2168,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
     </div>
   </div>
 </div>
-<div id="page-section-song" class="app-page" style=""><div id="song-page" class="song-page"></div></div>
+<div id="page-section-song" class="app-page" style=""><div id="song-page" class="song-page"></div></div><div id="page-section-delete-request" class="app-page"><iframe id="delete-request-frame" title="Delete your account" src="/delete-request?embedded=1"></iframe></div>
 <div id="page-section-discography" class="app-page" style=""><section class="max-w-4xl mx-auto w-full px-4 py-24"><div class="text-center mb-8"><span class="text-base sm:text-lg font-bold tracking-[0.25em] uppercase brand-text">The Vault</span><h2 class="text-3xl sm:text-5xl font-extrabold mt-2 vault-text">Discography</h2><p class="text-gray-500 text-xs sm:text-sm mt-2 max-w-md mx-auto italic">Every studio album, mixtape, EP, single and appearance on record.</p></div><div id="discography-page-host" class="hub-panel p-4"></div></section></div>
 <div id="page-section-messages" class="app-page"><div id="messages-stage" class="messages-stage"></div></div><div id="page-section-leaderboard" class="app-page"><div class="lb-page"><header class="lb-hero"><div class="lb-hero-trophy"><i class="fas fa-trophy" aria-hidden="true"></i></div><div><h1 class="lb-title">Leaderboard</h1><p class="lb-sub" id="lb-sub">Every point, in order.</p></div></header><div class="lb-controls"><div class="lb-tabs" role="tablist"><button type="button" class="lb-tab is-active" data-tab="alltime" role="tab" aria-selected="true">All time</button><button type="button" class="lb-tab" data-tab="week" role="tab" aria-selected="false">This week</button><button type="button" class="lb-tab" data-tab="mine" role="tab" aria-selected="false">Your rank</button></div><div class="lb-you" id="lb-you" hidden><span class="lb-you-avatar" id="lb-you-avatar"><i class="fas fa-user" aria-hidden="true"></i></span><span class="lb-you-meta"><span class="lb-you-name" id="lb-you-name">You</span><span class="lb-you-stats" id="lb-you-stats"></span></span></div></div><ol class="lb-list" id="lb-list"></ol><p class="lb-empty" id="lb-empty" hidden>No points have been earned yet. Be the first — plays and comments both count.</p></div></div>
 <div id="page-section-era" class="app-page"></div><div id="page-section-stats" class="app-page"><section class="stats-page"><div class="stats-header"><h1 class="stats-title">Stats</h1><p class="stats-updated" id="stats-updated">Updated from the vault · all counts computed live</p></div><div class="stats-hero"><div class="stats-stat"><b class="stats-num" id="st-songs">0</b><span class="stats-label">songs in the vault</span></div><div class="stats-stat"><b class="stats-num" id="st-minutes">0m</b><span class="stats-label">of music</span></div><div class="stats-stat"><b class="stats-num" id="st-distinct">0</b><span class="stats-label">distinct songs</span></div><div class="stats-stat"><b class="stats-num" id="st-producers">0</b><span class="stats-label">credited producers</span></div></div><div class="stats-grid"><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-code-branch" aria-hidden="true"></i>Versions</h2><p class="stats-panel-note">Songs with more than one take in the catalogue.</p><div id="st-versions" class="stats-panel-body"></div></section><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-chart-pie" aria-hidden="true"></i>What the vault holds</h2><p class="stats-panel-note">Category split across all tracks.</p><div id="st-cats" class="stats-panel-body"></div></section><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-record-vinyl" aria-hidden="true"></i>By era</h2><p class="stats-panel-note">Tracks per era, most first.</p><div id="st-eras" class="stats-panel-body"></div></section><section class="stats-panel"><h2 class="stats-panel-title"><i class="fas fa-microphone" aria-hidden="true"></i>Most credited producers</h2><p class="stats-panel-note">Tracks with a producer field.</p><div id="st-producers-list" class="stats-panel-body"></div></section></div></section></div><div id="page-section-updates" class="app-page"><section class="updates-page"><div class="updates-header"><h1 class="updates-title">Updates</h1><p class="updates-sub">Every release we shipped, newest first.</p><p class="updates-count" id="updates-count">0 releases</p></div><div id="updates-list" class="updates-list"></div></section></div><div id="page-section-tracker" class="app-page"><section class="tracker-page"><div class="tracker-header"><h1 class="tracker-title">The Tracker</h1><p class="tracker-sub" id="tracker-sub">…</p><p class="tracker-count" id="tracker-count"></p><p class="tracker-summary" id="tracker-summary"></p></div><div class="tracker-statsline"><p class="tracker-eras" id="tracker-eras"></p><div class="tracker-actions"><button type="button" class="tracker-iconbtn" id="tracker-shuffle" title="Play a random track from the filter" aria-label="Shuffle"><i class="fas fa-shuffle" aria-hidden="true"></i></button><button type="button" class="tracker-playbtn" id="tracker-playall"><i class="fas fa-play" aria-hidden="true"></i>Play</button></div></div><div class="tracker-controls"><label class="tracker-search-wrap"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="tracker-search" placeholder="Search titles, tags, producers, eras, years…" aria-label="Search the vault" autocomplete="off"><kbd class="tracker-kbd">/</kbd><button type="button" class="tracker-helpbtn" id="tracker-help" aria-label="Keyboard shortcuts">?</button></label><select id="tracker-sort" aria-label="Sort the list"><option value="year-desc">Newest first</option><option value="year-asc">Oldest first</option><option value="title">Title A–Z</option><option value="duration">Longest first</option></select></div><div class="tracker-filters" id="tracker-filters" role="group" aria-label="Filter by category"></div><div id="tracker-list" class="tracker-list" role="list"></div></section></div><div id="page-section-songs" class="app-page"><section class="songs-page"><div class="songs-header"><h1 class="songs-title">All Songs</h1><p class="songs-sub">The vault's complete catalogue. Search, sort, and tap any track to open it.</p><div class="songs-controls"><label class="songs-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="songs-search" placeholder="Search titles, eras, producers..." aria-label="Search songs" autocomplete="off"></label><div class="songs-filters" id="songs-filters" role="group" aria-label="Filter by category"></div></div></div><div class="songs-table-wrap" role="region" aria-label="All songs" tabindex="0"><table class="songs-table" aria-live="polite"><thead><tr><th scope="col" class="th-cover"></th><th scope="col" class="th-title" data-sort="title">Title <i class="fas fa-sort" aria-hidden="true"></i></th><th scope="col" class="th-era" data-sort="era">Era <i class="fas fa-sort" aria-hidden="true"></i></th><th scope="col" class="th-category" data-sort="category">Category <i class="fas fa-sort" aria-hidden="true"></i></th><th scope="col" class="th-duration" data-sort="duration">Length <i class="fas fa-sort" aria-hidden="true"></i></th></tr></thead><tbody id="songs-tbody"></tbody></table><div class="songs-empty" id="songs-empty" hidden><i class="fas fa-compact-disc" aria-hidden="true"></i><b>Nothing matches that search.</b><span>Try a different title, era or producer.</span></div></div></section></div>

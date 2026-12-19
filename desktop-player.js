@@ -481,7 +481,7 @@
       ".dpl-autoplay-row .dpl-row-sub{color:rgba(125,211,252,.75)}" +
       ".dpl-fullqueue{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;font-family:inherit;font-size:13px;font-weight:700;border-radius:12px;padding:12px;cursor:pointer}" +
       ".dpl-fullqueue:hover{background:rgba(255,255,255,.08)}" +
-      ".dpl-compose{margin-top:18px}" +
+      ".dpl-compose{margin-top:4px}" +
       ".dpl-signin{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:46px 24px}" +
       ".dpl-signin-ic{width:60px;height:60px;border-radius:50%;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.09);display:flex;align-items:center;justify-content:center;font-size:22px;color:rgba(255,255,255,.35)}" +
       ".dpl-signin-t{font-size:15.5px;font-weight:800;color:#fff;letter-spacing:-.01em}" +

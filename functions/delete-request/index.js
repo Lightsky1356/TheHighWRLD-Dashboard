@@ -115,6 +115,7 @@ const HTML = `<!DOCTYPE html>
   }
   body::before { top: -260px; left: -160px; background: var(--accent); }
   body::after { bottom: -300px; right: -180px; background: var(--accent-2); }
+  html.thw-embedded, html.thw-embedded body { background: transparent !important; padding-bottom: 24px !important; }
   .wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; }
 
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 18px; flex-wrap: wrap; }
@@ -201,7 +202,7 @@ const HTML = `<!DOCTYPE html>
 <div class="wrap">
   <div class="top">
     <a class="brand" href="${CONFIG.site}"><span class="brand-dot"></span>THEHIGHWRLD</a>
-    <a class="top-back" href="${CONFIG.site}">Back to the dashboard</a>
+    <a class="top-back" href="${CONFIG.site}" data-legal="home">Back to the dashboard</a>
   </div>
 
   <section class="card">
@@ -268,7 +269,7 @@ const HTML = `<!DOCTYPE html>
   </section>
 
   <footer>
-    <a href="${CONFIG.site}">Dashboard</a><span class="sep">&middot;</span>
+    <a href="${CONFIG.site}" data-legal="home">Dashboard</a><span class="sep">&middot;</span>
     <a href="${CONFIG.site}" data-legal="tos">Terms</a><span class="sep">&middot;</span>
     <a href="${CONFIG.site}" data-legal="pp">Privacy</a><span class="sep">&middot;</span>
     <a href="${CONFIG.site}" data-legal="dmca">DMCA</a>
@@ -276,6 +277,20 @@ const HTML = `<!DOCTYPE html>
 </div>
 <script>
   (function () {
+    /* When shown inside the dashboard, links must not reload the host page:
+       the player and the WRLD Deck keep running there. */
+    try {
+      var embedded = new URLSearchParams(location.search).get("embedded") === "1" && window.parent !== window;
+      if (embedded) {
+        document.documentElement.classList.add("thw-embedded");
+        document.addEventListener("click", function (e) {
+          var a = e.target && e.target.closest ? e.target.closest("a[href]") : null;
+          if (!a || String(a.getAttribute("href") || "").charAt(0) !== "/") return;
+          e.preventDefault();
+          window.parent.postMessage({ type: "thw-delete-nav", page: a.getAttribute("data-legal") || "home" }, location.origin);
+        });
+      }
+    } catch (_) {}
     /* Paint the accent the visitor already picked in Appearance, so this page does
        not feel like a different website. */
     var t = "default";

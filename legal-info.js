@@ -162,13 +162,13 @@
        index.html for the path (200, not a 404), so the whole app re-downloads
        and re-boots - which reads to the user as the tab refreshing and throws
        away all in-page state. Intercept them and route them through the SPA
-       like every nav control does. External links (Discord) and /delete-request
-       (a real Pages Function page) are deliberately left alone so they still
-       perform a genuine navigation. */
+       like every nav control does. /delete-request is also intercepted now: it
+       is shown as an in-app page so playback and the WRLD Deck keep running.
+       Only external links (Discord) are left to the browser. */
     var SPROUTES = {
       "/TOS": "tos", "/PP": "pp", "/DMCA": "dmca", "/Copyright": "copyright",
       "/wanted": "wanted", "/suggestions": "suggestions",
-      "/settings": "account", "/roadmap": "roadmap"
+      "/settings": "account", "/roadmap": "roadmap", "/delete-request": "delete-request"
     };
     overlay().addEventListener("click", function (e) {
       var link = e.target.closest ? e.target.closest(".legal-info-link") : null;
