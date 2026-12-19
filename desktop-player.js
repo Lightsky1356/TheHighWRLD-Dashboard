@@ -610,9 +610,8 @@
           '<div class="dpl-titlerow">' +
             '<h1 class="dpl-title" data-dpl="title">' + esc(title) + '</h1>' +
             '<button type="button" class="dpl-act" data-dpl="fav" aria-label="Favourite" aria-pressed="false"><i class="far fa-heart" aria-hidden="true"></i></button>' +
-            '<button type="button" class="dpl-act" data-dpl="addqueue" aria-label="Add to the queue"><i class="fas fa-list-ul" aria-hidden="true"></i></button>' +
-            '<button type="button" class="dpl-act" data-dpl="lyrics" aria-label="Synced lyrics"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
-            '<button type="button" class="dpl-act" data-dpl="songpage" aria-label="Open the song page"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>' +
+            '<button type="button" class="dpl-act" data-dpl="lyrics" aria-label="Synced lyrics" title="Synced lyrics"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
+            '<button type="button" class="dpl-act" data-dpl="songpage" aria-label="Open the song page" title="Open the song page"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>' +
           '</div>' +
           '<p class="dpl-albumline" data-dpl="albumline"></p>' +
           '<p class="dpl-meta"><span class="dpl-meta-tag"><i class="fas fa-asterisk" aria-hidden="true"></i><span data-dpl="album">Session edit</span></span><span class="dpl-meta-artists" data-dpl="artist">' + esc(artist) + '</span></p>' +
@@ -661,8 +660,7 @@
           '<button type="button" class="dpl-collapse" data-dpl="collapse" aria-label="Hide the panel"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>' +
           '<nav class="dpl-tabs" aria-label="Now playing panel">' +
             '<button type="button" class="dpl-tab" data-dpl="tab-queue">Up next<small data-dpl="upnext-count"></small></button>' +
-            '<button type="button" class="dpl-tab is-active" data-dpl="tab-comments">Comments<small data-dpl="comments-count"></small></button>' +
-            '<button type="button" class="dpl-tab" data-dpl="tab-lyrics">Lyrics</button>' +
+            '<button type="button" class="dpl-tab is-active" data-dpl="tab-lyrics">Lyrics</button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-credits">Credits</button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-playlists">Playlists<small data-dpl="playlists-count"></small></button>' +
           '</nav>' +
@@ -695,10 +693,7 @@
             '</div>' +
             '<button type="button" class="dpl-fullqueue" data-dpl="open-fullqueue">Open full queue</button>' +
           '</div>' +
-          '<div class="dpl-tabpane" data-dpl="pane-comments">' +
-            '<div data-dpl="comments-thread"></div>' +
-          '</div>' +
-          '<div class="dpl-tabpane" data-dpl="pane-lyrics" hidden>' +
+          '<div class="dpl-tabpane" data-dpl="pane-lyrics">' +
             '<div id="dpl-lyrics-list" class="dpl-lyrics-list"></div>' +
           '</div>' +
           '<div class="dpl-tabpane" data-dpl="pane-credits" hidden>' +
@@ -777,7 +772,7 @@
         if (a === "repeat") { if (typeof setRepeat === "function") { try { var m = (typeof repeatMode !== "undefined" ? repeatMode : 0); setRepeat(m + 1); } catch (e) { setRepeat(1); } } return; }
         if (a === "mute") { if (typeof toggleMute === "function") toggleMute(); else { var vb = document.getElementById("volume-btn"); if (vb) vb.click(); } return; }
         if (a === "clear-queue") { try { if (typeof clearQueue === "function") window.clearQueue(); } catch (e) {} return; }
-        if (a === "tab-queue" || a === "tab-comments" || a === "tab-credits" || a === "tab-playlists") { switchTab(ov, a.slice(4)); return; }
+        if (a === "tab-queue" || a === "tab-comments" || a === "tab-lyrics" || a === "tab-credits" || a === "tab-playlists") { switchTab(ov, a.slice(4)); return; }
         if (a === "collapse") { setCollapsed(ov, !ov.classList.contains("is-collapsed")); return; }
         if (a === "reveal") { setCollapsed(ov, false); return; }
         if (a === "search-clear") { dplClearSearch(ov); return; }

@@ -30,7 +30,11 @@ check("song page has no BACK control", !read("song-page.js").includes('song-back
 check("song page clears the fixed nav", /\.song-page\{[^}]*padding:calc\(var\(--nav-offset/.test(read("player-settings.css")));
 check("messages page clears the fixed nav", /#messages-stage\{padding:calc\(var\(--nav-offset/.test(read("social.css")));
 check("comments joined the side panel", read("queue-side.js").includes('data-tab="comments"') && read("song-comments.js").includes("thwOpenSideTab"));
-check("full player has a Lyrics tab", read("desktop-player.js").includes('data-dpl="tab-lyrics"') && read("desktop-player.js").includes('data-dpl="pane-lyrics"'));
+const dpl = read("desktop-player.js");
+check("full player Lyrics tab is clickable and active", dpl.includes('class="dpl-tab is-active" data-dpl="tab-lyrics"') && dpl.includes('a === "tab-lyrics"'));
+check("old comments pane removed from full player", !dpl.includes('data-dpl="pane-comments"') && !dpl.includes('data-dpl="tab-comments"'));
+check("full player has no add-to-queue button", !dpl.includes('data-dpl="addqueue"'));
+check("song-page and lyrics buttons have tooltips", dpl.includes('aria-label="Open the song page" title="Open the song page"') && dpl.includes('aria-label="Synced lyrics" title="Synced lyrics"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));
 check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
 check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));
