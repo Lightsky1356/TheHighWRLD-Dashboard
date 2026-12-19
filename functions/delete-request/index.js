@@ -80,14 +80,14 @@ const HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Delete your account - TheHighWRLD</title>
 <meta name="description" content="Deleting your TheHighWRLD account is handled by a person. ${HAS_FORM ? "Join the server and fill out the delete-request form." : "Join the server and tell us in the channel."}">
-<meta name="theme-color" content="#020617">
+<meta name="theme-color" content="#090d16">
 <meta property="og:title" content="Delete your account - TheHighWRLD">
 <meta property="og:description" content="${HAS_FORM ? "Join the server and fill out the delete-request form." : "Join the server and tell us in the channel."} Requests are processed within ${CONFIG.eta}.">
 <link rel="icon" href="/favicon.ico">
 <style>
   :root {
     color-scheme: dark;
-    --bg: #020617;
+    --bg: #090d16;
     --panel: #0b1220;
     --panel-2: #0f172a;
     --line: #1e293b;
@@ -184,10 +184,6 @@ const HTML = `<!DOCTYPE html>
   .perks { list-style: none; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin: 22px 0 24px; }
   .perks li { font-size: 12.5px; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 7px 14px; background: rgba(255,255,255,.03); }
 
-  footer { text-align: center; font-size: 12px; color: var(--dim); padding-top: 6px; }
-  footer a { color: var(--dim); text-decoration: none; border-bottom: 1px solid transparent; }
-  footer a:hover { color: var(--accent); border-bottom-color: var(--accent); }
-  footer .sep { margin: 0 8px; opacity: .5; }
 
   @media (max-width: 620px) {
     body { padding: 0 15px 56px; }
@@ -268,12 +264,6 @@ const HTML = `<!DOCTYPE html>
     <a class="btn btn-blurple" href="${esc(CONFIG.invite)}" target="_blank" rel="noopener nofollow">${ICON_DISCORD}Join the Server</a>
   </section>
 
-  <footer>
-    <a href="${CONFIG.site}" data-legal="home">Dashboard</a><span class="sep">&middot;</span>
-    <a href="${CONFIG.site}" data-legal="tos">Terms</a><span class="sep">&middot;</span>
-    <a href="${CONFIG.site}" data-legal="pp">Privacy</a><span class="sep">&middot;</span>
-    <a href="${CONFIG.site}" data-legal="dmca">DMCA</a>
-  </footer>
 </div>
 <script>
   (function () {
