@@ -380,7 +380,12 @@ html[data-blobs="off"] .th-blob{display:none!important}
 
 /* The footer glass carries on behind the docked WRLD Deck, so there is no
    hard colour break between the two surfaces. */
-footer.foot{padding-bottom:clamp(96px,14vh,160px);background:linear-gradient(180deg,rgba(8,12,24,.55),rgba(9,7,20,.88));backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border-top:1px solid rgba(255,255,255,.07)}
+footer.foot{position:relative;z-index:1;padding-bottom:clamp(120px,18vh,200px);background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02) 42%,rgba(8,6,20,.5));border-top:1px solid rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 -20px 60px rgba(0,0,0,.28);backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important}
+/* The body used to reserve a flat 120px under the footer for the docked Deck.
+   Move that space into the footer itself so the glass runs all the way down. */
+body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)){padding-bottom:0!important}
+body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot{padding-bottom:clamp(240px,calc(18vh + 120px),320px)!important}
 
 /* Spinning ring around the play buttons while a track's audio is loading. */
 #play-btn,#deck-play{position:relative}
