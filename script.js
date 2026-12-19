@@ -715,6 +715,20 @@ window.addEventListener("message", function (event) {
   var target = data.page === "home" ? "home" : data.page;
   if (typeof window.switchAppPage === "function") window.switchAppPage(target);
 });
+/* Spinning ring on the deck and full-player play buttons while audio loads. */
+(function () {
+  var a = document.querySelector("audio");
+  if (!a) return;
+  var buttons = [document.getElementById("deck-play"), document.getElementById("play-btn")];
+  var set = function (on) {
+    buttons.forEach(function (b) { if (b) b.classList.toggle("is-loading", !!on); });
+  };
+  a.addEventListener("loadstart", function () { set(true); });
+  a.addEventListener("waiting", function () { set(true); });
+  a.addEventListener("playing", function () { set(false); });
+  a.addEventListener("canplay", function () { set(false); });
+  a.addEventListener("error", function () { set(false); });
+})();
 /* Ask the frame to re-measure whenever the delete-request page is revealed. */
 (function () {
   var originalSwitch = window.switchAppPage;

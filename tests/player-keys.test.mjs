@@ -60,10 +60,16 @@ check("delete-request pitch list cleaned", !delPage.includes('Unreleased Session
 const gs = read("global-search.js");
 check("search panel has real trending searches", gs.includes('/api/trending?days=7&limit=5') && gs.includes('Trending searches') && gs.includes('loadTrending()'));
 check("search panel has refreshed UI", gs.includes('.gs-panel{position:fixed') && gs.includes('backdrop-filter:blur(24px)') && gs.includes('.gs-section-title') && gs.includes('.gs-chip-trend'));
+check("play buttons show a loading ring", read("design-system.css").includes('#deck-play.is-loading::after') && script.includes('a.addEventListener("waiting"') && script.includes('b.classList.toggle("is-loading"'));
+const trend = read("trending.js");
+check("trending has real time-range filters", trend.includes('data-trending-days=') && trend.includes('/api/trending?days=') && trend.includes('function loadRange'));
+check("trending has play all and queue all", trend.includes('id="trending-playall"') && trend.includes('id="trending-queueall"') && trend.includes('Queued '));
+check("trending cards have real quick actions", trend.includes('data-trending-act="songpage"') && trend.includes('data-trending-act="fav"') && trend.includes('data-trending-act="queue"'));
+check("trending is featured on the Lobby", trend.includes('home.querySelector(".hero-bg")'));
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
-check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v52'));
+check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v53'));
 check("legal-info routes /delete-request in-app", read("legal-info.js").includes('"/delete-request": "delete-request"'));
 check("account routes map delete-request", read("account.js").includes('"delete-request": "/delete-request"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));

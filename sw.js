@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v795';
+const VERSION = 'thw-v797';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -49,7 +49,7 @@ const PRECACHE = [
   './thw-lyrics.wasm?v=thw-v1',
   './synced-lyrics.js?v=thw-v14',
   './i18n.js?v=11',
-  './script.js?v=thw-v166',
+  './script.js?v=thw-v167',
   './palette-picker.js?v=thw-v11',
   './favorites-layout.js?v=thw-v5',
   './desktop-mobile-notifications.js?v=thw-v10',
@@ -86,7 +86,7 @@ const PRECACHE = [
   './mobile.css?v=thw-v2',
   './desktop-polish.css?v=thw-v5',
   './mobile-overhaul.css?v=thw-v7',
-  './design-system.css?v=thw-v52',
+  './design-system.css?v=thw-v53',
   './thw-app-preview.png?v=thw-v1',
   './tailwind.css?v=thw-v3',
   './themes.css?v=thw-v26',
@@ -167,7 +167,7 @@ const PRECACHE = [
   './vault-discography.js?v=thw-v5',
   './global-search.js?v=thw-v10',
   './about-tabs.js?v=thw-v6',
-  './trending.js?v=thw-v9',
+  './trending.js?v=thw-v10',
   './owner-search.js?v=thw-v3',
   './owner-announce.js?v=thw-v3',
   './bans.js?v=thw-v3',

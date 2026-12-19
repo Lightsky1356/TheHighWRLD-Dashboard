@@ -69,6 +69,12 @@ function _smallCoverTrending(src) {
       ".trending-range{margin-left:auto;font-size:10px;color:rgba(255,255,255,.4);font-family:monospace}" +
       ".trending-shuffle{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.1);color:#fbbf24;border-radius:9999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease}" +
       ".trending-shuffle:hover{background:rgba(251,191,36,.22);color:#fff}" +
+      ".trending-ranges{display:inline-flex;gap:3px;padding:3px;border-radius:9999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}" +
+      ".trending-range-btn{border:none;background:transparent;color:rgba(255,255,255,.5);border-radius:9999px;padding:3px 9px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit}" +
+      ".trending-range-btn:hover{color:#fff}" +
+      ".trending-range-btn.on{background:rgba(251,191,36,.2);color:#fcd34d}" +
+      ".trending-bulk{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.75);border-radius:9999px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit}" +
+      ".trending-bulk:hover{border-color:rgba(251,191,36,.45);color:#fff;background:rgba(251,191,36,.12)}" +
       ".trending-scroller{position:relative}" +
       ".trending-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}" +
       ".trending-arrow{position:absolute;top:calc(50% - 3px);transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(12,10,22,.9);color:rgba(255,255,255,.85);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5)}" +
@@ -87,6 +93,10 @@ function _smallCoverTrending(src) {
       ".trending-meta{display:block;padding:9px 10px 11px}" +
       ".trending-name{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       ".trending-plays{display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,.5);font-family:monospace;margin-top:4px}" +
+      ".trending-acts{display:flex;gap:4px;margin-top:8px;opacity:0;transition:opacity .15s ease}" +
+      ".trending-card:hover .trending-acts,.trending-card:focus-within .trending-acts{opacity:1}" +
+      ".trending-act{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font-size:9px;cursor:pointer}" +
+      ".trending-act:hover{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.4);color:#fcd34d}" +
       ".trending-empty{font-size:11px;color:rgba(255,255,255,.45);padding:6px 2px}" +
       ".trending-skel{flex:0 0 auto;width:152px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}" +
       ".trending-skel-cover{width:100%;aspect-ratio:1/1;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:trending-shimmer 1.2s infinite}" +
@@ -96,10 +106,21 @@ function _smallCoverTrending(src) {
     (document.head || document.documentElement).appendChild(st);
   }
 
+  var currentDays = 7;
+  var currentItems = [];
   function headHTML(days, total) {
+    var range = [
+      [1, "24h"], [7, "7d"], [30, "30d"], [0, "All"]
+    ].map(function (r) {
+      return '<button type="button" class="trending-range-btn' + (days === r[0] ? " on" : "") + '" data-trending-days="' + r[0] + '">' + r[1] + '</button>';
+    }).join("");
+    var label = days === 0 ? "all time" : "last " + days + "d";
     return '<div class="trending-head"><span class="trending-title"><i class="fas fa-fire"></i> Trending in the WRLD</span>' +
+      '<span class="trending-ranges">' + range + '</span>' +
+      '<button type="button" class="trending-bulk" id="trending-playall"><i class="fas fa-play"></i> Play all</button>' +
+      '<button type="button" class="trending-bulk" id="trending-queueall"><i class="fas fa-list"></i> Queue all</button>' +
       '<button type="button" class="trending-shuffle" id="trending-shuffle"><i class="fas fa-shuffle"></i> Surprise me</button>' +
-      '<span class="trending-range">last ' + days + 'd &middot; ' + Number(total || 0).toLocaleString() + ' plays</span></div>';
+      '<span class="trending-range">' + label + ' &middot; ' + Number(total || 0).toLocaleString() + ' plays</span></div>';
   }
 
   function skelHTML() {
@@ -114,12 +135,17 @@ function _smallCoverTrending(src) {
     var hit = findTrack(t.title);
     var cover = hit.cover || FALLBACK_COVER;
     var rk = t.rank === 1 ? "trending-rank r1" : "trending-rank";
-    return '<button type="button" class="trending-card" data-trending-title="' + esc(t.title) + '">' +
+    return '<div class="trending-card" data-trending-title="' + esc(t.title) + '" role="button" tabindex="0">' +
       '<span class="trending-cover"><img decoding="async" src="' + esc(_smallCoverTrending(cover)) + '" alt="" loading="lazy" onerror="this.onerror=function(){this.onerror=null;this.src=\'' + FALLBACK_COVER + '\'};this.src=\'' + esc(cover).replace(/'/g, "&#39;") + '\'">' +
       '<span class="trending-play-ov"><span><i class="fas fa-play"></i></span></span>' +
       '<span class="' + rk + '">#' + t.rank + '</span></span>' +
       '<span class="trending-meta"><span class="trending-name">' + esc(t.title) + '</span>' +
-      '<span class="trending-plays"><i class="fas fa-headphones"></i> ' + Number(t.plays || 0).toLocaleString() + ' plays</span></span></button>';
+      '<span class="trending-plays"><i class="fas fa-headphones"></i> ' + Number(t.plays || 0).toLocaleString() + ' plays</span>' +
+      '<span class="trending-acts">' +
+        '<button type="button" class="trending-act" data-trending-act="songpage" title="Open song page" aria-label="Open song page"><i class="fas fa-arrow-up-right-from-square"></i></button>' +
+        '<button type="button" class="trending-act" data-trending-act="fav" title="Favorite" aria-label="Favorite"><i class="fas fa-heart"></i></button>' +
+        '<button type="button" class="trending-act" data-trending-act="queue" title="Add to queue" aria-label="Add to queue"><i class="fas fa-list-plus"></i></button>' +
+      '</span></span></div>';
   }
 
   /* The nav's Trending button: the list is drawn under the WRLD Player's
@@ -137,7 +163,7 @@ function _smallCoverTrending(src) {
         return;
       }
     } catch (e) {}
-    if (window.switchAppPage) window.switchAppPage("player");
+    if (window.switchAppPage) window.switchAppPage("home");
   };
   function shell() {
     var sec = document.getElementById("trending-sec");
@@ -152,24 +178,50 @@ function _smallCoverTrending(src) {
         '<div class="trending-row" id="trending-row">' + skelHTML() + '</div>' +
         '<button type="button" class="trending-arrow trending-next" aria-label="Scroll trending tracks right"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>' +
       '</div>';
-    /* Dock under the WRLD Player playlist; fall back to the Lobby. */
-    var plist = document.getElementById("playlist-panel");
-    if (plist && plist.parentNode) {
-      plist.parentNode.insertBefore(sec, plist.nextSibling);
-    } else {
-      var anchor = document.getElementById("daily-track");
-      if (anchor) {
-        var host = anchor.closest ? anchor.closest("section") : null;
-        if (host && host.parentNode) host.parentNode.insertBefore(sec, host.nextSibling);
-        else if (anchor.parentNode) anchor.parentNode.appendChild(sec);
-        else document.body.appendChild(sec);
-      } else {
-        var home = document.getElementById("page-section-home");
-        if (home) home.appendChild(sec);
-        else document.body.appendChild(sec);
+    /* Featured on the Lobby, right under the hero. */
+    var home = document.getElementById("page-section-home");
+    var hero = home ? home.querySelector(".hero-bg") : null;
+    if (hero && hero.parentNode) hero.parentNode.insertBefore(sec, hero.nextSibling);
+    else if (home) home.appendChild(sec);
+    else document.body.appendChild(sec);
+    sec.addEventListener("keydown", function (e) {
+      if ((e.key === "Enter" || e.key === " ") && e.target && e.target.classList && e.target.classList.contains("trending-card")) {
+        e.preventDefault();
+        playTitle(e.target.getAttribute("data-trending-title"));
       }
-    }
+    });
     sec.addEventListener("click", function (e) {
+      var range = e.target.closest ? e.target.closest("[data-trending-days]") : null;
+      if (range) { loadRange(Number(range.getAttribute("data-trending-days"))); return; }
+      if (e.target.closest && e.target.closest("#trending-playall")) {
+        currentItems.forEach(function (t, i) {
+          var hit = findTrack(t.title);
+          if (hit.idx < 0) return;
+          if (i === 0) { if (window.selectTrackFromList) window.selectTrackFromList(hit.idx); }
+          else if (window.addToQueue) window.addToQueue(hit.idx);
+        });
+        try { window.playAudio(); } catch (err) {}
+        return;
+      }
+      if (e.target.closest && e.target.closest("#trending-queueall")) {
+        var added = 0;
+        currentItems.forEach(function (t) {
+          var hit = findTrack(t.title);
+          if (hit.idx >= 0 && window.addToQueue) { window.addToQueue(hit.idx); added++; }
+        });
+        try { window.showToast("Queued " + added + " trending tracks", "success", 2000); } catch (err) {}
+        return;
+      }
+      var act = e.target.closest ? e.target.closest("[data-trending-act]") : null;
+      if (act) {
+        var host = act.closest("[data-trending-title]");
+        var title = host ? host.getAttribute("data-trending-title") : "";
+        var hit = findTrack(title), kind = act.getAttribute("data-trending-act");
+        if (kind === "songpage" && window.openSongPage) window.openSongPage(title);
+        else if (kind === "fav" && hit.idx >= 0 && window.toggleFavorite) window.toggleFavorite(hit.idx);
+        else if (kind === "queue" && hit.idx >= 0 && window.addToQueue) window.addToQueue(hit.idx);
+        return;
+      }
       var prev = e.target.closest ? e.target.closest(".trending-prev") : null;
       var next = e.target.closest ? e.target.closest(".trending-next") : null;
       if (prev || next) {
@@ -192,6 +244,8 @@ function _smallCoverTrending(src) {
   }
 
   function fill(items, days, total) {
+    currentItems = items || [];
+    currentDays = days || 7;
     var sec = shell();
     var head = sec.querySelector(".trending-head");
     if (head) head.outerHTML = headHTML(days, total);
@@ -202,6 +256,21 @@ function _smallCoverTrending(src) {
       return;
     }
     row.innerHTML = items.map(cardHTML).join("");
+  }
+
+  function loadRange(days) {
+    var sec = document.getElementById("trending-sec");
+    if (!sec) return;
+    var row = sec.querySelector("#trending-row");
+    if (row) row.innerHTML = '<p class="trending-empty">Loading&hellip;</p>';
+    fetch("/api/trending?days=" + days + "&limit=" + LIMIT, { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var payload = Array.isArray(d) ? { ok: true, trending: d, days: days, total_listens: 0 } : d;
+        if (!payload || payload.ok === false) { fill(currentItems, currentDays, 0); return; }
+        fill(payload.trending || [], days, payload.total_listens || 0);
+      })
+      .catch(function () { fill(currentItems, currentDays, 0); });
   }
 
   function boot() {
