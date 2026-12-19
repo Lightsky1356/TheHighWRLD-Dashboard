@@ -116,10 +116,13 @@ const HTML = `<!DOCTYPE html>
   .wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; }
 
   .card {
-    background: linear-gradient(180deg, var(--panel), var(--panel-2));
-    border: 1px solid var(--line); border-radius: 18px;
+    background: var(--th-glass, rgba(255,255,255,.06));
+    backdrop-filter: blur(18px) saturate(1.3);
+    -webkit-backdrop-filter: blur(18px) saturate(1.3);
+    border: 1px solid var(--th-border, rgba(255,255,255,.14));
+    border-radius: 18px;
     padding: 30px 28px; margin-bottom: 18px;
-    box-shadow: 0 22px 55px rgba(0,0,0,.45);
+    box-shadow: 0 22px 55px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
   }
   .ico { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
          background: linear-gradient(135deg, rgba(248,113,113,.22), rgba(239,68,68,.10)); color: var(--danger);
@@ -243,7 +246,6 @@ const HTML = `<!DOCTYPE html>
     <h2>Come for the deletion, stay for the rest of it</h2>
     <p>The server is where the unreleased drops land first, where the next batch of tracks gets voted on, and where most of the people who built this actually are. Deleting an account is a two-minute errand - the rest of the place is worth the trip.</p>
     <ul class="perks">
-      <li>Unreleased Sessions drops</li>
       <li>Vote on what gets added next</li>
       <li>Direct line to the team</li>
     </ul>

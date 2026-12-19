@@ -54,6 +54,12 @@ check("delete-request uses the site theme background", delPage.includes('/themes
 check("delete-request footer removed", !delPage.includes('<footer>') && !delPage.includes('footer .sep'));
 check("delete-request top bar removed", !delPage.includes('<div class="top">') && !delPage.includes('top-back') && !delPage.includes('brand-dot'));
 check("no forced reload on service worker update", !read("pwa.js").includes('window.location.reload()') && !read("pwa.js").includes('swReload') && !read("pwa.js").includes('Update ready - reloading'));
+check("blob swap restores playback position", script.includes('var target=at;') && script.includes('audio.currentTime=target') && !script.includes('Math.abs(audio.currentTime-at)<1'));
+check("delete-request cards use glass styling", delPage.includes('backdrop-filter: blur(18px) saturate(1.3)') && delPage.includes('var(--th-glass'));
+check("delete-request pitch list cleaned", !delPage.includes('Unreleased Sessions drops'));
+const gs = read("global-search.js");
+check("search panel has real trending searches", gs.includes('/api/trending?days=7&limit=5') && gs.includes('Trending searches') && gs.includes('loadTrending()'));
+check("search panel has refreshed UI", gs.includes('.gs-panel{position:fixed') && gs.includes('backdrop-filter:blur(24px)') && gs.includes('.gs-section-title') && gs.includes('.gs-chip-trend'));
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
