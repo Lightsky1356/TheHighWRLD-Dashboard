@@ -70,10 +70,13 @@ check("trending has a redesigned panel", trend.includes('.trending-shell{') && t
 check("trending refreshes live for everyone", trend.includes('setInterval(liveRefresh, 15000)') && trend.includes('thw:trackplaying') && trend.includes('loadRange(currentDays, true)'));
 check("anonymous visitors can record plays", read("functions/api/listens/index.js").includes('INSERT INTO listens') && read("account.js").includes('fetch("/api/listens"'));
 check("footer glass reaches the deck", read("design-system.css").includes('footer.foot{position:relative;z-index:1;padding-bottom:clamp(120px,18vh,200px)') && read("design-system.css").includes('html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px)') && read("design-system.css").includes('footer.foot{padding-bottom:clamp(240px,calc(18vh + 120px),320px)!important}') && read("index.html").includes('<footer class="foot foot-glass">'));
+check("no strip above the footer glass", read("design-system.css").includes('border-top:none!important;box-shadow:none!important'));
+const overhaul = read("ui-overhaul.css");
+check("player, playlist and side panel overhaul is wired", read("index.html").includes('ui-overhaul.css?v=thw-v1') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v1'") && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{') && overhaul.includes('#queue-side .qs-tab{'));
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
-check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v59'));
+check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v60'));
 check("legal-info routes /delete-request in-app", read("legal-info.js").includes('"/delete-request": "delete-request"'));
 check("account routes map delete-request", read("account.js").includes('"delete-request": "/delete-request"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));

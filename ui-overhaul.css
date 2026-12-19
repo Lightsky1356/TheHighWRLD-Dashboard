@@ -1,0 +1,167 @@
+/* TheHighWRLD 2.0 - player, playlist and side-panel visual overhaul.
+   Loaded after the other sheets; every rule is intentionally explicit so it
+   wins over the older inline styles and the runtime-injected panel CSS.
+   Behaviour and markup are untouched - this is styling only. */
+
+/* ---------- Full player card ---------- */
+#player-panel{
+  position:relative;overflow:hidden;
+  background:linear-gradient(150deg,rgba(44,28,58,.88),rgba(12,10,24,.94))!important;
+  border:1px solid rgba(255,255,255,.13)!important;
+  border-radius:28px!important;
+  padding:26px 26px 22px!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+#player-panel::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(520px 340px at 12% -20%,rgba(236,72,153,.16),transparent 70%),
+             radial-gradient(460px 320px at 92% 110%,rgba(34,211,238,.12),transparent 70%);
+}
+#player-panel>*{position:relative;z-index:1}
+#player-panel #track-title{font-size:1.35rem!important;font-weight:900!important;letter-spacing:-.02em}
+#player-panel #track-tag,#player-panel #track-artist{font-size:.72rem!important;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.55)!important}
+#vinyl-wrapper .vinyl-container{
+  box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1),0 0 60px rgba(168,85,247,.14)!important;
+  border-radius:50%!important;
+}
+#controls-container{gap:10px!important}
+#controls-container .control-btn{
+  background:rgba(255,255,255,.055)!important;
+  border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:14px!important;
+  transition:background .18s,border-color .18s,transform .18s!important;
+}
+#controls-container .control-btn:hover{background:rgba(255,255,255,.12)!important;border-color:rgba(251,191,36,.4)!important;transform:translateY(-2px)}
+#controls-container .play-btn{
+  background:linear-gradient(135deg,#fbbf24,#f59e0b)!important;
+  color:#1a1005!important;
+  border:none!important;
+  border-radius:50%!important;
+  box-shadow:0 10px 30px rgba(245,158,11,.3),inset 0 1px 0 rgba(255,255,255,.4)!important;
+}
+#progress-container{height:6px!important;border-radius:999px!important;background:rgba(255,255,255,.1)!important}
+#progress-bar{border-radius:999px!important}
+#progress-thumb{box-shadow:0 0 0 4px rgba(251,191,36,.2)!important}
+
+/* ---------- Playlist card ---------- */
+#playlist-panel{
+  background:linear-gradient(180deg,rgba(30,24,48,.86),rgba(9,8,18,.92))!important;
+  border:1px solid rgba(255,255,255,.11)!important;
+  border-radius:24px!important;
+  padding:16px 16px 20px!important;
+  box-shadow:0 24px 70px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.07)!important;
+}
+#playlist-panel .playlist-sticky-controls{
+  background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;
+  border:1px solid rgba(255,255,255,.09)!important;
+  border-radius:16px!important;
+  padding:12px!important;
+  margin-bottom:10px!important;
+}
+#playlist-panel .playlist-header-title{font-size:.72rem!important;font-weight:900!important;letter-spacing:.14em}
+#playlist-search{
+  background:rgba(255,255,255,.06)!important;
+  border:1px solid rgba(255,255,255,.12)!important;
+  border-radius:999px!important;
+  padding:8px 14px!important;
+  color:#fff!important;
+  outline:none!important;
+}
+#playlist-search:focus{border-color:rgba(34,211,238,.55)!important;box-shadow:0 0 0 3px rgba(34,211,238,.12)!important}
+#playlist-track-counter{
+  background:rgba(251,191,36,.12)!important;
+  border:1px solid rgba(251,191,36,.28)!important;
+  color:#fcd34d!important;
+  border-radius:999px!important;
+  padding:4px 11px!important;
+  font-size:.62rem!important;
+  font-weight:800!important;
+}
+#playlist-panel .player-tab,
+#playlist-panel .view-toggle-btn,
+#playlist-panel .sidebar-toggle-btn,
+#playlist-panel #info-btn{
+  border:1px solid rgba(255,255,255,.11)!important;
+  background:rgba(255,255,255,.05)!important;
+  border-radius:999px!important;
+  transition:background .16s,border-color .16s,color .16s!important;
+}
+#playlist-panel .player-tab:hover,
+#playlist-panel .player-tab.active{border-color:rgba(251,191,36,.45)!important;background:rgba(251,191,36,.14)!important;color:#fcd34d!important}
+#scrollable-playlist{gap:4px!important}
+#scrollable-playlist .playlist-item{
+  background:linear-gradient(100deg,rgba(255,255,255,.06),rgba(255,255,255,.02))!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:14px!important;
+  padding:8px 10px!important;
+  margin-bottom:4px!important;
+  transition:transform .16s,border-color .16s,background .16s!important;
+}
+#scrollable-playlist .playlist-item:hover{
+  transform:translateX(3px)!important;
+  border-color:rgba(251,191,36,.4)!important;
+  background:linear-gradient(100deg,rgba(251,191,36,.13),rgba(255,255,255,.03))!important;
+}
+#scrollable-playlist .playlist-item.active{
+  border-color:rgba(34,211,238,.5)!important;
+  background:linear-gradient(100deg,rgba(34,211,238,.16),rgba(255,255,255,.03))!important;
+}
+#scrollable-playlist .playlist-item .cover-wrap{border-radius:10px!important}
+#scrollable-playlist .playlist-item .track-title{font-weight:800!important}
+
+/* ---------- Combined Queue / Lyrics / Comments panel ---------- */
+#queue-side{
+  width:min(420px,96vw)!important;
+  border-radius:24px 0 0 24px!important;
+  background:linear-gradient(160deg,rgba(38,26,58,.94),rgba(10,9,22,.96))!important;
+  border-left:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:-30px 0 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+#queue-side .qs-top{padding:20px 20px 14px!important;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent)!important}
+#queue-side .qs-title{font-size:21px!important;font-weight:900!important;letter-spacing:-.02em;background:linear-gradient(90deg,#fff,#e879f9);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+#queue-side .qs-close,#queue-side .qs-icon{
+  border:1px solid rgba(255,255,255,.12)!important;
+  background:rgba(255,255,255,.06)!important;
+  border-radius:12px!important;
+}
+#queue-side .qs-close:hover,#queue-side .qs-icon:hover{background:rgba(255,255,255,.14)!important;color:#fff!important}
+#queue-side .qs-tab{
+  border:1px solid transparent!important;
+  border-radius:9999px!important;
+  padding:8px 15px!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  letter-spacing:.02em!important;
+  color:rgba(255,255,255,.55)!important;
+  transition:background .16s,border-color .16s,color .16s!important;
+}
+#queue-side .qs-tab:hover{color:#fff!important;background:rgba(255,255,255,.08)!important}
+#queue-side .qs-tab.is-active{
+  background:linear-gradient(135deg,rgba(232,121,249,.26),rgba(168,85,247,.1))!important;
+  border-color:rgba(232,121,249,.45)!important;
+  color:#f5d0fe!important;
+}
+#queue-side .qs-np{
+  margin:12px 12px 4px!important;
+  padding:14px!important;
+  border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:18px!important;
+  background:linear-gradient(130deg,rgba(255,255,255,.07),rgba(255,255,255,.02))!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08)!important;
+}
+#queue-side .qs-np-cover{width:62px!important;height:62px!important;border-radius:14px!important;box-shadow:0 8px 24px rgba(0,0,0,.45)!important}
+#queue-side .qs-np-title{font-size:15px!important;font-weight:900!important}
+#queue-side .qs-upnext-title{font-size:.68rem!important;letter-spacing:.16em!important;color:rgba(255,255,255,.55)!important}
+#queue-side .qs-list{padding:8px 12px!important}
+#queue-side .qs-row{
+  border:1px solid rgba(255,255,255,.07)!important;
+  border-radius:14px!important;
+  background:linear-gradient(100deg,rgba(255,255,255,.05),rgba(255,255,255,.015))!important;
+  padding:8px!important;
+  margin-bottom:5px!important;
+  transition:background .16s,border-color .16s,transform .16s!important;
+}
+#queue-side .qs-row:hover{background:linear-gradient(100deg,rgba(232,121,249,.14),rgba(255,255,255,.03))!important;border-color:rgba(232,121,249,.35)!important;transform:translateX(-2px)!important}
+#queue-side .qs-row-cover{border-radius:10px!important}
+#queue-side .qs-row-title{font-weight:800!important}
+#queue-side .qs-foot{border-top:1px solid rgba(255,255,255,.07)!important;background:rgba(255,255,255,.03)!important}
