@@ -365,8 +365,8 @@
       ".dpl-meta{display:flex;align-items:baseline;gap:12px;margin:8px 0 0;min-width:0}" +
       ".dpl-albumline{display:flex;align-items:center;gap:8px;margin:10px 0 0;min-width:0;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       ".dpl-albumline i{font-size:11px;color:rgba(255,255,255,.32);flex-shrink:0}" +
-      ".dpl-meta-tag{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;font-size:12.5px;font-weight:700;color:#f9a8d4}" +
-      ".dpl-meta-tag i{font-size:11px;color:#f472b6}" +
+      ".dpl-meta-tag{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.5)}" +
+      ".dpl-meta-tag i{font-size:11px;color:rgba(255,255,255,.4)}" +
       ".dpl-meta-artists{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}" +
       /* the search pill in the top bar */
       ".dpl-searchwrap{position:relative;width:100%;height:38px;z-index:6}" +
@@ -614,7 +614,6 @@
             '<button type="button" class="dpl-act" data-dpl="lyrics" aria-label="Synced lyrics" title="Synced lyrics"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
             '<button type="button" class="dpl-act" data-dpl="songpage" aria-label="Open the song page" title="Open the song page"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>' +
           '</div>' +
-          '<p class="dpl-albumline" data-dpl="albumline"></p>' +
           '<p class="dpl-meta"><span class="dpl-meta-tag"><i class="fas fa-asterisk" aria-hidden="true"></i><span data-dpl="album">Session edit</span></span><span class="dpl-meta-artists" data-dpl="artist">' + esc(artist) + '</span></p>' +
           '<div class="dpl-chips">' +
             '<span class="dpl-chip ' + chipClass + '" data-dpl="chip-cat">' + esc(catLabel(t) || "") + '</span>' +
@@ -1174,11 +1173,20 @@
     }
     row("Title", t.title);
     row("Artist", t.artist || "Juice WRLD");
-    try { if (typeof getTrackAlbum === "function") row("Album", getTrackAlbum(t)); } catch (e) {}
+    var tag = String(t.tag || "");
+    var era = tag.match(/\((GB&GR|WOD|DRFL|ND|JW3|POST|OUT|BDM|SoundCloud)\)/i);
+    row("Era", era ? era[1] : "N/A");
     row("Year", t.year || t.recorded);
     row("Producer(s)", t.producer);
     row("Category", t.category);
-    row("Catalogue tag", t.tag);
+    var skip = /^(Sessions|GB&GR|WOD|DRFL|AF|ND|JW3|POST|OUT|BDM|SoundCloud|Post|v\d+|V\d+)$/i;
+    var alts = [];
+    var found = tag.match(/\(([^)]+)\)/g) || [];
+    for (var i = 0; i < found.length; i++) {
+      var value = found[i].slice(1, -1);
+      if (!skip.test(value) && alts.indexOf(value) === -1) alts.push(value);
+    }
+    row("Alt names", alts.length ? alts.join(", ") : "N/A");
   }
 
   function renderCredits(ov) {
