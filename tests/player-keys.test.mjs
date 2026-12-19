@@ -48,7 +48,7 @@ check("full player compose block moved up", dpl.includes('.dpl-compose{margin-to
 const delPage = read("functions/delete-request/index.js");
 check("delete-request embedded page routes links to SPA", delPage.includes('type: "thw-delete-nav"') && delPage.includes('data-legal="home"'));
 check("delete-request embedded page has transparent styling", delPage.includes('html.thw-embedded'));
-check("delete-request background matches dashboard", delPage.includes('--bg: #090d16') && delPage.includes('content="#090d16"') && read("design-system.css").includes('background:#090d16}'));
+check("delete-request uses the site theme background", delPage.includes('/themes.css?v=') && delPage.includes('background: var(--th-bg, var(--bg))') && read("design-system.css").includes('background:transparent}'));
 check("delete-request footer removed", !delPage.includes('<footer>') && !delPage.includes('footer .sep'));
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));

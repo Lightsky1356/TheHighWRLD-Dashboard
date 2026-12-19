@@ -376,7 +376,7 @@ html[data-blobs="off"] .th-blob{display:none!important}
 .thw-app-details pre{margin:12px 0 0;font-size:10px;line-height:1.6;color:rgba(255,255,255,.5);word-break:break-all;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
 /* Delete-request stays inside the SPA so the player and deck keep running. */
 #page-section-delete-request{padding:0;min-height:100dvh}
-#delete-request-frame{width:100%;height:100dvh;border:0;display:block;background:#090d16}
+#delete-request-frame{width:100%;height:100dvh;border:0;display:block;background:transparent}
 
 /* iOS home-screen apps cannot expose reliable lock-screen media controls. Offer
    a plain link out to Safari, where the Media Session is surfaced by iOS. */

@@ -80,14 +80,16 @@ const HTML = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Delete your account - TheHighWRLD</title>
 <meta name="description" content="Deleting your TheHighWRLD account is handled by a person. ${HAS_FORM ? "Join the server and fill out the delete-request form." : "Join the server and tell us in the channel."}">
-<meta name="theme-color" content="#090d16">
+<meta name="theme-color" content="#07040f">
 <meta property="og:title" content="Delete your account - TheHighWRLD">
 <meta property="og:description" content="${HAS_FORM ? "Join the server and fill out the delete-request form." : "Join the server and tell us in the channel."} Requests are processed within ${CONFIG.eta}.">
 <link rel="icon" href="/favicon.ico">
+<!-- Use the site's own themes so this page wears the visitor's selected theme. -->
+<link rel="stylesheet" href="/themes.css?v=thw-v26">
 <style>
   :root {
     color-scheme: dark;
-    --bg: #090d16;
+    --bg: var(--ac-bg0, #07040f);
     --panel: #0b1220;
     --panel-2: #0f172a;
     --line: #1e293b;
@@ -100,21 +102,16 @@ const HTML = `<!DOCTYPE html>
   }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { min-height: 100%; }
+  /* The exact same themed background the dashboard uses. */
+  html { background: var(--ac-bg0, #07040f); }
   body {
-    background: var(--bg);
+    background: var(--th-bg, var(--bg));
     color: var(--text);
     font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
     line-height: 1.6;
     padding: 0 20px 72px;
     -webkit-text-size-adjust: 100%;
   }
-  /* two soft accent washes so the page is not a flat black rectangle */
-  body::before, body::after {
-    content: ""; position: fixed; z-index: 0; pointer-events: none;
-    width: 620px; height: 620px; border-radius: 50%; filter: blur(90px); opacity: .16;
-  }
-  body::before { top: -260px; left: -160px; background: var(--accent); }
-  body::after { bottom: -300px; right: -180px; background: var(--accent-2); }
   html.thw-embedded, html.thw-embedded body { background: transparent !important; padding-bottom: 24px !important; }
   .wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; }
 
