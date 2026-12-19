@@ -3614,8 +3614,21 @@ window.profileSectionShown = function () {
             var ci = typeof currentTrackIndex !== "undefined" ? currentTrackIndex : -1;
             var t = tl && ci >= 0 ? tl[ci] : null;
             if (t && t.title) {
-              try { if (!localStorage.getItem("wantedAuthUser")) return; } catch (e) {}
-              api({ action: "listen", title: t.title, seconds: 45 });
+              /* Signed-in members use the account endpoint; everyone else gets a
+                 stable anonymous id so their plays count in Trending too. */
+              try {
+                if (localStorage.getItem("wantedAuthUser")) {
+                  api({ action: "listen", title: t.title, seconds: 45 });
+                } else {
+                  var anon = localStorage.getItem("wantedUserId") || ("u" + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+                  localStorage.setItem("wantedUserId", anon);
+                  fetch("/api/listens", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ uid: anon, title: t.title, seconds: 45 })
+                  }).catch(function () {});
+                }
+              } catch (e) {}
             }
           } catch (e) {}
         };

@@ -63,72 +63,109 @@ function _smallCoverTrending(src) {
     var st = document.createElement("style");
     st.id = "trending-style";
     st.textContent =
-      ".trending-sec{max-width:72rem;margin:0 auto;width:100%;padding:0 1rem 2rem}" +
-      ".trending-head{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}" +
-      ".trending-title{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;background:linear-gradient(90deg,#fcd34d,#f59e0b);-webkit-background-clip:text;background-clip:text;color:transparent;display:flex;align-items:center;gap:8px}" +
-      ".trending-range{margin-left:auto;font-size:10px;color:rgba(255,255,255,.4);font-family:monospace}" +
-      ".trending-shuffle{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(251,191,36,.35);background:rgba(251,191,36,.1);color:#fbbf24;border-radius:9999px;padding:5px 12px;font-size:11px;font-weight:700;cursor:pointer;transition:background .15s ease,color .15s ease}" +
-      ".trending-shuffle:hover{background:rgba(251,191,36,.22);color:#fff}" +
+      ".trending-sec{max-width:76rem;margin:16px auto 6px;width:100%;padding:0 1rem}" +
+      ".trending-shell{position:relative;overflow:hidden;border-radius:24px;padding:22px;background:linear-gradient(155deg,rgba(30,21,46,.86),rgba(9,8,18,.94));border:1px solid rgba(255,255,255,.09);box-shadow:0 24px 70px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07);backdrop-filter:blur(18px) saturate(1.2);-webkit-backdrop-filter:blur(18px) saturate(1.2)}" +
+      ".trending-shell::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(560px 320px at 6% -22%,rgba(251,191,36,.13),transparent 70%),radial-gradient(460px 280px at 96% -8%,rgba(168,85,247,.12),transparent 70%)}" +
+      ".trending-shell>*{position:relative;z-index:1}" +
+      ".trending-head{display:flex;align-items:flex-start;gap:18px;flex-wrap:wrap;margin-bottom:16px}" +
+      ".trending-hero-txt{flex:1 1 280px;min-width:0}" +
+      ".trending-kicker{display:inline-flex;align-items:center;gap:6px;font-size:9.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#fbbf24;background:rgba(251,191,36,.1);border:1px solid rgba(251,191,36,.25);border-radius:9999px;padding:4px 10px}" +
+      ".trending-title{display:block;font-size:23px;font-weight:900;letter-spacing:-.025em;color:#fff;margin:11px 0 5px;background:linear-gradient(90deg,#fff 10%,#fcd34d 55%,#fb923c 95%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}" +
+      ".trending-title i{font-size:16px;margin-right:6px;-webkit-text-fill-color:#fbbf24;color:#fbbf24}" +
+      ".trending-sub{font-size:11.5px;color:rgba(255,255,255,.5);line-height:1.6;max-width:430px}" +
+      ".trending-tools{display:flex;flex-direction:column;align-items:flex-end;gap:9px;flex-wrap:wrap}" +
       ".trending-ranges{display:inline-flex;gap:3px;padding:3px;border-radius:9999px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09)}" +
-      ".trending-range-btn{border:none;background:transparent;color:rgba(255,255,255,.5);border-radius:9999px;padding:3px 9px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit}" +
+      ".trending-range-btn{border:none;background:transparent;color:rgba(255,255,255,.5);border-radius:9999px;padding:5px 11px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:color .15s,background .15s}" +
       ".trending-range-btn:hover{color:#fff}" +
-      ".trending-range-btn.on{background:rgba(251,191,36,.2);color:#fcd34d}" +
-      ".trending-bulk{display:inline-flex;align-items:center;gap:5px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.75);border-radius:9999px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:inherit}" +
+      ".trending-range-btn.on{background:linear-gradient(135deg,rgba(251,191,36,.28),rgba(245,158,11,.1));color:#fcd34d;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}" +
+      ".trending-actions{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}" +
+      ".trending-bulk,.trending-shuffle{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.75);border-radius:9999px;padding:7px 13px;font-size:10.5px;font-weight:700;cursor:pointer;font-family:inherit;transition:background .15s,color .15s,border-color .15s}" +
       ".trending-bulk:hover{border-color:rgba(251,191,36,.45);color:#fff;background:rgba(251,191,36,.12)}" +
-      ".trending-scroller{position:relative}" +
-      ".trending-row{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 10px;scroll-snap-type:x mandatory;scrollbar-width:thin}" +
-      ".trending-arrow{position:absolute;top:calc(50% - 3px);transform:translateY(-50%);z-index:3;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(12,10,22,.9);color:rgba(255,255,255,.85);cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(0,0,0,.5)}" +
-      ".trending-scroller:hover .trending-arrow,.trending-arrow:focus-visible{display:flex}" +
-      ".trending-arrow:hover{color:#fff;border-color:rgba(251,191,36,.5);background:rgba(60,40,10,.9)}" +
-      ".trending-prev{left:-8px}.trending-next{right:-8px}" +
-      ".trending-card{position:relative;flex:0 0 auto;width:152px;text-align:left;border:1px solid rgba(255,255,255,.09);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.02));border-radius:14px;padding:0;cursor:pointer;color:#fff;overflow:hidden;scroll-snap-align:start;transition:transform .15s ease,border-color .15s ease,box-shadow .15s ease}" +
-      ".trending-card:hover{transform:translateY(-3px);border-color:rgba(251,191,36,.5);box-shadow:0 10px 28px rgba(0,0,0,.45)}" +
+      ".trending-shuffle{border-color:rgba(251,191,36,.35);background:rgba(251,191,36,.1);color:#fbbf24}" +
+      ".trending-shuffle:hover{background:rgba(251,191,36,.22);color:#fff}" +
+      ".trending-stats{display:flex;gap:18px;flex-wrap:wrap;margin-bottom:14px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.06)}" +
+      ".trending-stat{display:flex;flex-direction:column;gap:2px}" +
+      ".trending-stat b{font-size:15px;font-weight:900;color:#fff;font-variant-numeric:tabular-nums}" +
+      ".trending-stat span{font-size:9px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.4)}" +
+      ".trending-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:13px}" +
+      ".trending-card{position:relative;min-width:0;text-align:left;border:1px solid rgba(255,255,255,.08);background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02));border-radius:16px;padding:0;cursor:pointer;color:#fff;overflow:hidden;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}" +
+      ".trending-card:hover{transform:translateY(-4px);border-color:rgba(251,191,36,.5);box-shadow:0 14px 34px rgba(0,0,0,.5),0 0 0 1px rgba(251,191,36,.12) inset}" +
       ".trending-cover{position:relative;display:block;width:100%;aspect-ratio:1/1;background:#1c1530;overflow:hidden}" +
-      ".trending-cover img{width:100%;height:100%;object-fit:cover;display:block}" +
-      ".trending-play-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,.35);opacity:0;transition:opacity .15s ease}" +
-      ".trending-card:hover .trending-play-ov{opacity:1}" +
-      ".trending-play-ov span{width:42px;height:42px;border-radius:50%;background:rgba(251,191,36,.92);color:#1a1005;display:flex;align-items:center;justify-content:center;font-size:15px}" +
-      ".trending-rank{position:absolute;top:8px;left:8px;min-width:24px;height:24px;padding:0 6px;border-radius:8px;background:rgba(0,0,0,.65);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fbbf24;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;font-family:monospace}" +
-      ".trending-rank.r1{background:linear-gradient(135deg,#fcd34d,#b45309);color:#1a1005}" +
-      ".trending-meta{display:block;padding:9px 10px 11px}" +
-      ".trending-name{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
-      ".trending-plays{display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,.5);font-family:monospace;margin-top:4px}" +
-      ".trending-acts{display:flex;gap:4px;margin-top:8px;opacity:0;transition:opacity .15s ease}" +
+      ".trending-cover img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s ease}" +
+      ".trending-card:hover .trending-cover img{transform:scale(1.06)}" +
+      ".trending-play-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.55));opacity:0;transition:opacity .18s ease}" +
+      ".trending-card:hover .trending-play-ov,.trending-card:focus-within .trending-play-ov{opacity:1}" +
+      ".trending-play-ov span{width:46px;height:46px;border-radius:50%;background:rgba(251,191,36,.95);color:#1a1005;display:flex;align-items:center;justify-content:center;font-size:16px;box-shadow:0 8px 24px rgba(0,0,0,.45)}" +
+      ".trending-rank{position:absolute;top:9px;left:9px;min-width:26px;height:26px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.7);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fcd34d;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;font-family:monospace;border:1px solid rgba(251,191,36,.25)}" +
+      ".trending-rank.r1{background:linear-gradient(135deg,#fcd34d,#b45309);color:#1a1005;border-color:rgba(255,255,255,.3)}" +
+      ".trending-meta{display:block;padding:10px 11px 12px}" +
+      ".trending-name{display:block;font-size:12.5px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#fff}" +
+      ".trending-plays{display:flex;align-items:center;gap:5px;font-size:10px;color:rgba(255,255,255,.55);font-family:monospace;margin-top:5px}" +
+      ".trending-plays i{color:#fbbf24}" +
+      ".trending-acts{display:flex;gap:5px;margin-top:9px;opacity:0;transition:opacity .18s ease}" +
       ".trending-card:hover .trending-acts,.trending-card:focus-within .trending-acts{opacity:1}" +
-      ".trending-act{width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.6);font-size:9px;cursor:pointer}" +
+      ".trending-act{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);font-size:9px;cursor:pointer}" +
       ".trending-act:hover{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.4);color:#fcd34d}" +
-      ".trending-empty{font-size:11px;color:rgba(255,255,255,.45);padding:6px 2px}" +
-      ".trending-skel{flex:0 0 auto;width:152px;border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.06)}" +
+      ".trending-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}" +
+      ".trending-range{font-size:10.5px;color:rgba(255,255,255,.45);font-family:monospace}" +
+      ".trending-more{border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.08);color:#fbbf24;border-radius:9999px;padding:6px 14px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit}" +
+      ".trending-more:hover{background:rgba(251,191,36,.18);color:#fff}" +
+      ".trending-empty{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.5);padding:26px 4px;text-align:center}" +
+      ".trending-skel{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}" +
       ".trending-skel-cover{width:100%;aspect-ratio:1/1;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:trending-shimmer 1.2s infinite}" +
-      ".trending-skel-line{height:10px;margin:9px 10px 0;border-radius:5px;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:trending-shimmer 1.2s infinite}" +
-      ".trending-skel-line.short{margin:6px 10px 11px;width:55%}" +
+      ".trending-skel-line{height:10px;margin:10px 11px 0;border-radius:5px;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:trending-shimmer 1.2s infinite}" +
+      ".trending-skel-line.short{margin:7px 11px 12px;width:55%}" +
+      "@media(max-width:640px){.trending-shell{padding:16px;border-radius:18px}.trending-title{font-size:19px}.trending-tools{align-items:flex-start}.trending-actions{justify-content:flex-start}.trending-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}" +
       "@keyframes trending-shimmer{to{background-position:-200% 0}}";
     (document.head || document.documentElement).appendChild(st);
   }
 
   var currentDays = 7;
   var currentItems = [];
-  function headHTML(days, total) {
+  var expanded = false;
+  function statsHTML(items, days, total) {
+    var listeners = {};
+    (items || []).forEach(function (t) { listeners[t.title] = t.listeners || 0; });
+    var peak = (items || []).reduce(function (a, t) { return Math.max(a, t.plays || 0); }, 0);
+    return '<div class="trending-stats">' +
+      '<span class="trending-stat"><b>' + Number(total || 0).toLocaleString() + '</b><span>Total plays</span></span>' +
+      '<span class="trending-stat"><b>' + (items ? items.length : 0) + '</b><span>Tracks ranked</span></span>' +
+      '<span class="trending-stat"><b>' + Number(peak).toLocaleString() + '</b><span>Top track plays</span></span>' +
+      '</div>';
+  }
+  function panelHTML(days, total, body, items) {
     var range = [
       [1, "24h"], [7, "7d"], [30, "30d"], [0, "All"]
     ].map(function (r) {
       return '<button type="button" class="trending-range-btn' + (days === r[0] ? " on" : "") + '" data-trending-days="' + r[0] + '">' + r[1] + '</button>';
     }).join("");
     var label = days === 0 ? "all time" : "last " + days + "d";
-    return '<div class="trending-head"><span class="trending-title"><i class="fas fa-fire"></i> Trending in the WRLD</span>' +
-      '<span class="trending-ranges">' + range + '</span>' +
-      '<button type="button" class="trending-bulk" id="trending-playall"><i class="fas fa-play"></i> Play all</button>' +
-      '<button type="button" class="trending-bulk" id="trending-queueall"><i class="fas fa-list"></i> Queue all</button>' +
-      '<button type="button" class="trending-shuffle" id="trending-shuffle"><i class="fas fa-shuffle"></i> Surprise me</button>' +
-      '<span class="trending-range">' + label + ' &middot; ' + Number(total || 0).toLocaleString() + ' plays</span></div>';
+    return '<div class="trending-shell">' +
+      '<div class="trending-head"><div class="trending-hero-txt">' +
+        '<span class="trending-kicker"><i class="fas fa-fire"></i> Live from the vault</span>' +
+        '<h2 class="trending-title"><i class="fas fa-fire"></i>Trending in the WRLD</h2>' +
+        '<p class="trending-sub">The tracks the WRLD is playing most. Every number here comes from real listens &mdash; nothing invented.</p>' +
+      '</div><div class="trending-tools">' +
+        '<span class="trending-ranges">' + range + '</span>' +
+        '<span class="trending-actions">' +
+          '<button type="button" class="trending-bulk" id="trending-playall"><i class="fas fa-play"></i> Play all</button>' +
+          '<button type="button" class="trending-bulk" id="trending-queueall"><i class="fas fa-list"></i> Queue all</button>' +
+          '<button type="button" class="trending-shuffle" id="trending-shuffle"><i class="fas fa-shuffle"></i> Surprise me</button>' +
+        '</span>' +
+      '</div></div>' +
+      statsHTML(items, days, total) +
+      body +
+      '<div class="trending-foot"><span class="trending-range">' + label + ' &middot; ' + Number(total || 0).toLocaleString() + ' plays</span>' +
+        '<button type="button" class="trending-more" id="trending-more">' + (expanded ? "Show top 8" : "Show top 25") + '</button></div>' +
+      '</div>';
   }
 
   function skelHTML() {
-    var h = "";
+    var h = '<div class="trending-grid" id="trending-row">';
     for (var i = 0; i < LIMIT; i++) {
       h += '<div class="trending-skel"><div class="trending-skel-cover"></div><div class="trending-skel-line"></div><div class="trending-skel-line short"></div></div>';
     }
-    return h;
+    return h + '</div>';
   }
 
   function cardHTML(t) {
@@ -140,7 +177,7 @@ function _smallCoverTrending(src) {
       '<span class="trending-play-ov"><span><i class="fas fa-play"></i></span></span>' +
       '<span class="' + rk + '">#' + t.rank + '</span></span>' +
       '<span class="trending-meta"><span class="trending-name">' + esc(t.title) + '</span>' +
-      '<span class="trending-plays"><i class="fas fa-headphones"></i> ' + Number(t.plays || 0).toLocaleString() + ' plays</span>' +
+      '<span class="trending-plays"><i class="fas fa-headphones"></i> ' + Number(t.plays || 0).toLocaleString() + ' plays &middot; ' + Number(t.listeners || 0).toLocaleString() + ' listeners</span>' +
       '<span class="trending-acts">' +
         '<button type="button" class="trending-act" data-trending-act="songpage" title="Open song page" aria-label="Open song page"><i class="fas fa-arrow-up-right-from-square"></i></button>' +
         '<button type="button" class="trending-act" data-trending-act="fav" title="Favorite" aria-label="Favorite"><i class="fas fa-heart"></i></button>' +
@@ -163,7 +200,7 @@ function _smallCoverTrending(src) {
         return;
       }
     } catch (e) {}
-    if (window.switchAppPage) window.switchAppPage("home");
+    if (window.switchAppPage) window.switchAppPage("player");
   };
   function shell() {
     var sec = document.getElementById("trending-sec");
@@ -172,18 +209,15 @@ function _smallCoverTrending(src) {
     sec = document.createElement("section");
     sec.id = "trending-sec";
     sec.className = "trending-sec";
-    sec.innerHTML = headHTML(7, 0) +
-      '<div class="trending-scroller">' +
-        '<button type="button" class="trending-arrow trending-prev" aria-label="Scroll trending tracks left"><i class="fas fa-chevron-left" aria-hidden="true"></i></button>' +
-        '<div class="trending-row" id="trending-row">' + skelHTML() + '</div>' +
-        '<button type="button" class="trending-arrow trending-next" aria-label="Scroll trending tracks right"><i class="fas fa-chevron-right" aria-hidden="true"></i></button>' +
-      '</div>';
-    /* Featured on the Lobby, right under the hero. */
-    var home = document.getElementById("page-section-home");
-    var hero = home ? home.querySelector(".hero-bg") : null;
-    if (hero && hero.parentNode) hero.parentNode.insertBefore(sec, hero.nextSibling);
-    else if (home) home.appendChild(sec);
-    else document.body.appendChild(sec);
+    sec.innerHTML = panelHTML(7, 0, skelHTML(), []);
+    /* Docked under the WRLD Player playlist. */
+    var plist = document.getElementById("playlist-panel");
+    if (plist && plist.parentNode) plist.parentNode.insertBefore(sec, plist.nextSibling);
+    else {
+      var home = document.getElementById("page-section-home");
+      if (home) home.appendChild(sec);
+      else document.body.appendChild(sec);
+    }
     sec.addEventListener("keydown", function (e) {
       if ((e.key === "Enter" || e.key === " ") && e.target && e.target.classList && e.target.classList.contains("trending-card")) {
         e.preventDefault();
@@ -222,16 +256,8 @@ function _smallCoverTrending(src) {
         else if (kind === "queue" && hit.idx >= 0 && window.addToQueue) window.addToQueue(hit.idx);
         return;
       }
-      var prev = e.target.closest ? e.target.closest(".trending-prev") : null;
-      var next = e.target.closest ? e.target.closest(".trending-next") : null;
-      if (prev || next) {
-        var strip = sec.querySelector("#trending-row");
-        if (strip) {
-          try { strip.scrollBy({ left: (prev ? -1 : 1) * (strip.clientWidth || 320), behavior: "smooth" }); }
-          catch (err) { strip.scrollLeft += (prev ? -1 : 1) * 320; }
-        }
-        return;
-      }
+      var more = e.target.closest ? e.target.closest("#trending-more") : null;
+      if (more) { expanded = !expanded; loadRange(currentDays); return; }
       var sh = e.target.closest("#trending-shuffle");
       if (sh) {
         try { if (window.spinTrack) window.spinTrack(); } catch (err) {}
@@ -247,31 +273,39 @@ function _smallCoverTrending(src) {
     currentItems = items || [];
     currentDays = days || 7;
     var sec = shell();
-    var head = sec.querySelector(".trending-head");
-    if (head) head.outerHTML = headHTML(days, total);
-    var row = sec.querySelector("#trending-row");
-    if (!row) return;
-    if (!items.length) {
-      row.innerHTML = '<p class="trending-empty">No plays logged yet this week — be the first.</p>';
-      return;
-    }
-    row.innerHTML = items.map(cardHTML).join("");
+    var grid = '<div class="trending-grid" id="trending-row">' +
+      (currentItems.length ? currentItems.map(cardHTML).join("") : '<p class="trending-empty">No plays logged yet — be the first.</p>') +
+      '</div>';
+    sec.innerHTML = panelHTML(currentDays, total, grid, currentItems);
   }
 
-  function loadRange(days) {
+  var fetching = false;
+  function loadRange(days, silent) {
+    if (fetching) return;
+    fetching = true;
     var sec = document.getElementById("trending-sec");
-    if (!sec) return;
+    if (!sec) { fetching = false; return; }
     var row = sec.querySelector("#trending-row");
-    if (row) row.innerHTML = '<p class="trending-empty">Loading&hellip;</p>';
-    fetch("/api/trending?days=" + days + "&limit=" + LIMIT, { cache: "no-store" })
+    if (row && !silent) row.innerHTML = '<p class="trending-empty">Loading&hellip;</p>';
+    fetch("/api/trending?days=" + days + "&limit=" + (expanded ? 25 : LIMIT), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var payload = Array.isArray(d) ? { ok: true, trending: d, days: days, total_listens: 0 } : d;
         if (!payload || payload.ok === false) { fill(currentItems, currentDays, 0); return; }
         fill(payload.trending || [], days, payload.total_listens || 0);
       })
-      .catch(function () { fill(currentItems, currentDays, 0); });
+      .catch(function () { fill(currentItems, currentDays, 0); })
+      .then(function () { fetching = false; });
   }
+  /* Keep the chart live: everyone's plays land in D1, and this quietly pulls
+     the real counts again so other listeners show up without a refresh. */
+  function liveRefresh() {
+    var sec = document.getElementById("trending-sec");
+    if (!sec || !sec.isConnected || document.visibilityState !== "visible") return;
+    loadRange(currentDays, true);
+  }
+  setInterval(liveRefresh, 15000);
+  window.addEventListener("thw:trackplaying", function () { setTimeout(liveRefresh, 1500); });
 
   function boot() {
     shell();
