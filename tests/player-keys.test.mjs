@@ -47,6 +47,7 @@ check("full player compose block moved up", dpl.includes('.dpl-compose{margin-to
 
 const delPage = read("functions/delete-request/index.js");
 check("delete-request embedded page routes links to SPA", delPage.includes('type: "thw-delete-nav"') && delPage.includes('data-legal="home"'));
+check("delete-request frame sizes to content for one scrollbar", delPage.includes('type: "thw-delete-height"') && delPage.includes('thw-delete-measure') && script.includes('data.type === "thw-delete-height"') && script.includes('frame.style.height'));
 check("delete-request embedded page has transparent styling", delPage.includes('html.thw-embedded'));
 check("delete-request uses the site theme background", delPage.includes('/themes.css?v=') && delPage.includes('background: var(--th-bg, var(--bg))') && read("design-system.css").includes('background:transparent}'));
 check("delete-request footer removed", !delPage.includes('<footer>') && !delPage.includes('footer .sep'));

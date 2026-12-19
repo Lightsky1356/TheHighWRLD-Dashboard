@@ -112,7 +112,7 @@ const HTML = `<!DOCTYPE html>
     padding: 0 20px 72px;
     -webkit-text-size-adjust: 100%;
   }
-  html.thw-embedded, html.thw-embedded body { background: transparent !important; padding-bottom: 24px !important; }
+  html.thw-embedded, html.thw-embedded body { background: transparent !important; padding-bottom: 24px !important; overflow: hidden !important; }
   .wrap { position: relative; z-index: 1; max-width: 780px; margin: 0 auto; }
 
   .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 22px 0 18px; flex-wrap: wrap; }
@@ -276,6 +276,23 @@ const HTML = `<!DOCTYPE html>
           e.preventDefault();
           window.parent.postMessage({ type: "thw-delete-nav", page: a.getAttribute("data-legal") || "home" }, location.origin);
         });
+        /* Grow the iframe to fit this page so the dashboard scrolls once, not
+           twice. The host also asks for a fresh measurement when it reveals the
+           page, because layout is zero while the section is hidden. */
+        var reportHeight = function () {
+          try {
+            var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight) + 8;
+            if (h > 40) window.parent.postMessage({ type: "thw-delete-height", height: h }, location.origin);
+          } catch (_) {}
+        };
+        window.addEventListener("load", reportHeight);
+        window.addEventListener("resize", reportHeight);
+        if (window.ResizeObserver) new ResizeObserver(reportHeight).observe(document.body);
+        window.addEventListener("message", function (e) {
+          if (e.origin !== location.origin || !e.data || e.data.type !== "thw-delete-measure") return;
+          reportHeight();
+        });
+        reportHeight();
       }
     } catch (_) {}
     /* Paint the accent the visitor already picked in Appearance, so this page does
