@@ -708,7 +708,7 @@ window.addEventListener("message", function (event) {
      dashboard keeps a single scrollbar instead of one inside the frame. */
   if (data.type === "thw-delete-height") {
     var frame = document.getElementById("delete-request-frame");
-    if (frame && typeof data.height === "number") frame.style.height = Math.max(200, data.height) + "px";
+    if (frame && typeof data.height === "number") frame.style.height = Math.min(20000, Math.max(200, data.height)) + "px";
     return;
   }
   if (data.type !== "thw-delete-nav") return;
