@@ -234,7 +234,10 @@
     /* The player opens it. */
     ["song-comments-btn", "player-comments-btn"].forEach(function (id) {
       var btn = document.getElementById(id);
-      if (btn) btn.addEventListener("click", function () { setOpen(true); });
+      if (btn) btn.addEventListener("click", function () {
+        if (window.SongComments) window.SongComments.open();
+        else setOpen(true);
+      });
     });
   }
 

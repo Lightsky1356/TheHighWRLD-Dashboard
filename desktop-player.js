@@ -518,6 +518,7 @@
 
       /* credits grid */
       ".dpl-credits{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}" +
+      ".dpl-info{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}" +
 
       /* ===== playlists ===== */
       ".dpl-pl-hrow{display:flex;align-items:baseline;justify-content:space-between;padding:2px 2px 10px;border-bottom:1px solid rgba(255,255,255,.06);margin-bottom:8px}" +
@@ -661,6 +662,7 @@
           '<nav class="dpl-tabs" aria-label="Now playing panel">' +
             '<button type="button" class="dpl-tab" data-dpl="tab-queue">Up next<small data-dpl="upnext-count"></small></button>' +
             '<button type="button" class="dpl-tab is-active" data-dpl="tab-lyrics">Lyrics</button>' +
+            '<button type="button" class="dpl-tab" data-dpl="tab-info">Info</button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-credits">Credits</button>' +
             '<button type="button" class="dpl-tab" data-dpl="tab-playlists">Playlists<small data-dpl="playlists-count"></small></button>' +
           '</nav>' +
@@ -696,6 +698,7 @@
           '<div class="dpl-tabpane" data-dpl="pane-lyrics">' +
             '<div id="dpl-lyrics-list" class="dpl-lyrics-list"></div>' +
           '</div>' +
+          '<div class="dpl-tabpane" data-dpl="pane-info" hidden><div class="dpl-info" data-dpl="info-grid"></div></div>' +
           '<div class="dpl-tabpane" data-dpl="pane-credits" hidden>' +
             '<div class="dpl-credits" data-dpl="credits-grid"></div>' +
           '</div>' +
@@ -763,7 +766,7 @@
           else if (typeof window.switchAppPage === "function") window.switchAppPage("player");
           return;
         }
-        if (a === "lyrics") { if (window.thwToggleLyrics) window.thwToggleLyrics(); return; }
+        if (a === "lyrics") { switchTab(ov, "lyrics"); return; }
         if (a === "songpage") { var tt3 = currentTitle(); if (window.openSongPage) { window.openSongPage(tt3); close(); } return; }
         if (a === "play") { var mp = document.getElementById("deck-play"); if (mp) mp.click(); return; }
         if (a === "prev") { var pb = document.getElementById("prev-btn"); if (pb) pb.click(); else if (document.getElementById("deck-prev")) document.getElementById("deck-prev").click(); return; }
@@ -772,7 +775,7 @@
         if (a === "repeat") { if (typeof setRepeat === "function") { try { var m = (typeof repeatMode !== "undefined" ? repeatMode : 0); setRepeat(m + 1); } catch (e) { setRepeat(1); } } return; }
         if (a === "mute") { if (typeof toggleMute === "function") toggleMute(); else { var vb = document.getElementById("volume-btn"); if (vb) vb.click(); } return; }
         if (a === "clear-queue") { try { if (typeof clearQueue === "function") window.clearQueue(); } catch (e) {} return; }
-        if (a === "tab-queue" || a === "tab-comments" || a === "tab-lyrics" || a === "tab-credits" || a === "tab-playlists") { switchTab(ov, a.slice(4)); return; }
+        if (a === "tab-queue" || a === "tab-comments" || a === "tab-lyrics" || a === "tab-info" || a === "tab-credits" || a === "tab-playlists") { switchTab(ov, a.slice(4)); return; }
         if (a === "collapse") { setCollapsed(ov, !ov.classList.contains("is-collapsed")); return; }
         if (a === "reveal") { setCollapsed(ov, false); return; }
         if (a === "search-clear") { dplClearSearch(ov); return; }
@@ -922,6 +925,7 @@
         list._thwRegistered = true;
       }
     }
+    if (name === "info") renderInfo(ov);
     if (name === "credits") renderCredits(ov);
     if (name === "queue") refreshQueue(ov);
     if (name === "playlists") loadPlaylists(ov);
@@ -1146,6 +1150,35 @@
       for (var i = 0; i < trackList.length; i++) if (String((trackList[i] && trackList[i].producer) || "").trim().toLowerCase() === want) n++;
       return n;
     } catch (e) { return 0; }
+  }
+
+  /* Real catalogue metadata, no invented fields. */
+  function renderInfo(ov) {
+    var grid = q(ov, "[data-dpl='info-grid']");
+    var t = currentTrack();
+    if (!grid || !t) return;
+    grid.textContent = "";
+    function row(label, value) {
+      if (!value) return;
+      var cell = document.createElement("div");
+      cell.className = "dpl-credit-cell";
+      var l = document.createElement("span");
+      l.className = "dpl-credit-label";
+      l.textContent = String(label);
+      var v = document.createElement("span");
+      v.className = "dpl-credit-value";
+      v.textContent = String(value);
+      cell.appendChild(l);
+      cell.appendChild(v);
+      grid.appendChild(cell);
+    }
+    row("Title", t.title);
+    row("Artist", t.artist || "Juice WRLD");
+    try { if (typeof getTrackAlbum === "function") row("Album", getTrackAlbum(t)); } catch (e) {}
+    row("Year", t.year || t.recorded);
+    row("Producer(s)", t.producer);
+    row("Category", t.category);
+    row("Catalogue tag", t.tag);
   }
 
   function renderCredits(ov) {

@@ -35,6 +35,9 @@ check("full player Lyrics tab is clickable and active", dpl.includes('class="dpl
 check("old comments pane removed from full player", !dpl.includes('data-dpl="pane-comments"') && !dpl.includes('data-dpl="tab-comments"'));
 check("full player has no add-to-queue button", !dpl.includes('data-dpl="addqueue"'));
 check("song-page and lyrics buttons have tooltips", dpl.includes('aria-label="Open the song page" title="Open the song page"') && dpl.includes('aria-label="Synced lyrics" title="Synced lyrics"'));
+check("deck comments button opens the combined panel", read("song-comments.js").includes("window.SongComments.open()"));
+check("full player lyrics action opens Lyrics tab", dpl.includes('if (a === "lyrics") { switchTab(ov, "lyrics"); return; }'));
+check("full player has an Info tab", dpl.includes('data-dpl="tab-info"') && dpl.includes('a === "tab-info"') && dpl.includes('data-dpl="pane-info"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));
 check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
 check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));
