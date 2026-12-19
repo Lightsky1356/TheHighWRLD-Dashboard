@@ -765,7 +765,7 @@
           else if (typeof window.switchAppPage === "function") window.switchAppPage("player");
           return;
         }
-        if (a === "lyrics") { switchTab(ov, "lyrics"); return; }
+        if (a === "lyrics") { setCollapsed(ov, false); switchTab(ov, "lyrics"); return; }
         if (a === "songpage") { var tt3 = currentTitle(); if (window.openSongPage) { window.openSongPage(tt3); close(); } return; }
         if (a === "play") { var mp = document.getElementById("deck-play"); if (mp) mp.click(); return; }
         if (a === "prev") { var pb = document.getElementById("prev-btn"); if (pb) pb.click(); else if (document.getElementById("deck-prev")) document.getElementById("deck-prev").click(); return; }
@@ -1157,25 +1157,37 @@
     var t = currentTrack();
     if (!grid || !t) return;
     grid.textContent = "";
-    function row(label, value, eraCode) {
+    function row(label, value, eraCode, songTitle) {
       if (!value) return;
       var cell = document.createElement("div");
       cell.className = "dpl-credit-cell";
       var l = document.createElement("span");
       l.className = "dpl-credit-label";
       l.textContent = String(label);
-      var v = eraCode && window.openEraPage ? document.createElement("a") : document.createElement("span");
-      v.className = "dpl-credit-value" + (eraCode && window.openEraPage ? " dpl-credit-link" : "");
+      var linked = (eraCode && window.openEraPage) || (songTitle && window.openSongPage);
+      var v = linked ? document.createElement("a") : document.createElement("span");
+      v.className = "dpl-credit-value" + (linked ? " dpl-credit-link" : "");
       if (eraCode && window.openEraPage) {
         v.href = "/era/" + encodeURIComponent(eraCode);
-        v.addEventListener("click", function (ev) { ev.preventDefault(); window.openEraPage(eraCode); });
+        v.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          close();
+          window.openEraPage(eraCode);
+        });
+      } else if (songTitle && window.openSongPage) {
+        v.href = "/songs/" + encodeURIComponent(songTitle);
+        v.addEventListener("click", function (ev) {
+          ev.preventDefault();
+          close();
+          window.openSongPage(songTitle);
+        });
       }
       v.textContent = String(value);
       cell.appendChild(l);
       cell.appendChild(v);
       grid.appendChild(cell);
     }
-    row("Title", t.title);
+    row("Title", t.title, "", t.title);
     row("Artist", t.artist || "Juice WRLD");
     var tag = String(t.tag || "");
     var era = tag.match(/\((GB&GR|WOD|DRFL|ND|JW3|POST|OUT|BDM|SoundCloud)\)/i);
@@ -1190,7 +1202,7 @@
       var value = found[i].slice(1, -1);
       if (!skip.test(value) && alts.indexOf(value) === -1) alts.push(value);
     }
-    row("Alt names", alts.length ? alts.join(", ") : "N/A");
+    if (alts.length) row("Alt names", alts.join(", "));
   }
 
   function renderCredits(ov) {

@@ -36,11 +36,13 @@ check("old comments pane removed from full player", !dpl.includes('data-dpl="pan
 check("full player has no add-to-queue button", !dpl.includes('data-dpl="addqueue"'));
 check("song-page and lyrics buttons have tooltips", dpl.includes('aria-label="Open the song page" title="Open the song page"') && dpl.includes('aria-label="Synced lyrics" title="Synced lyrics"'));
 check("deck comments button opens the combined panel", read("song-comments.js").includes("window.SongComments.open()"));
-check("full player lyrics action opens Lyrics tab", dpl.includes('if (a === "lyrics") { switchTab(ov, "lyrics"); return; }'));
+check("full player lyrics action reveals panel and opens Lyrics tab", dpl.includes('if (a === "lyrics") { setCollapsed(ov, false); switchTab(ov, "lyrics"); return; }'));
 check("full player has an Info tab", dpl.includes('data-dpl="tab-info"') && dpl.includes('a === "tab-info"') && dpl.includes('data-dpl="pane-info"'));
 check("full player has no album line and a gray meta tag", !dpl.includes('data-dpl="albumline"') && dpl.includes('.dpl-meta-tag{display:inline-flex') && dpl.includes('color:rgba(255,255,255,.5)'));
 check("Info tab shows Era and Alt names", dpl.includes('row("Era"') && dpl.includes('row("Alt names"'));
-check("Info Era value links to its era", dpl.includes('window.openEraPage(eraCode)') && dpl.includes('row("Era", era ? era[1] : "N/A", era ? era[1] : "")'));
+check("Info Era value links to its era and closes player", dpl.includes('window.openEraPage(eraCode)') && dpl.includes('close();\n          window.openEraPage(eraCode);'));
+check("Info Title opens the song page", dpl.includes('row("Title", t.title, "", t.title)') && dpl.includes('window.openSongPage(songTitle)'));
+check("empty Alt names row is hidden", dpl.includes('if (alts.length) row("Alt names"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));
 check("WRLD Deck has a song-page button by Expand", read("index.html").includes('id="deck-songpage-btn"') && read("index.html").includes('id="deck-expand-btn"'));
 check("offline audio cache roadmap item is complete", /offline-audio-cache[\s\S]{0,320}status: "completed"/.test(read("roadmap-data.js")));
