@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v808';
+const VERSION = 'thw-v809';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -87,7 +87,7 @@ const PRECACHE = [
   './desktop-polish.css?v=thw-v5',
   './mobile-overhaul.css?v=thw-v7',
   './design-system.css?v=thw-v60',
-  './ui-overhaul.css?v=thw-v4',
+  './ui-overhaul.css?v=thw-v5',
   './thw-app-preview.png?v=thw-v1',
   './tailwind.css?v=thw-v3',
   './themes.css?v=thw-v26',
@@ -228,8 +228,8 @@ const PRECACHE = [
   './AlbumArt/party.jpg',
   './AlbumArt/preparty.jpg',
   './cover-artists.js?v=thw-v95',
-  './credits-wall.js?v=thw-v17',
-  './credits-wall.css?v=thw-v13',
+  './credits-wall.js?v=thw-v18',
+  './credits-wall.css?v=thw-v14',
 ];
 
 /* Requests that must NEVER be served from cache (privacy / correctness). */

@@ -2,8 +2,60 @@
    Loaded after the other sheets; every rule is explicit so it wins over the
    older inline styles and the runtime-injected panel CSS. Styling only. */
 
-/* No hairline strip above the footer brand. */
+/* No hairline strips in the footer. */
 footer.foot .foot-brand{border-bottom:none!important}
+footer.foot .foot-bar{border-top:none!important}
+
+/* ---------- Inner Circle rules card ---------- */
+#thw-social-rules .thw-social-rules-card{
+  width:min(460px,100%)!important;
+  border-radius:22px!important;
+  background:linear-gradient(160deg,rgba(36,25,58,.95),rgba(9,10,24,.96))!important;
+  border:1px solid rgba(255,255,255,.16)!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+#thw-social-rules .thw-social-rules-head{padding:18px 20px 14px!important;background:linear-gradient(180deg,rgba(255,255,255,.06),transparent)!important}
+#thw-social-rules .thw-social-rules-title{font-size:15px!important;font-weight:900!important;letter-spacing:-.01em!important;color:#fff!important}
+#thw-social-rules .thw-social-rules-close{border-radius:12px!important;border-color:rgba(255,255,255,.14)!important;background:rgba(255,255,255,.06)!important}
+#thw-social-rules .thw-social-rule{
+  border:1px solid rgba(255,255,255,.08)!important;
+  border-radius:12px!important;
+  background:linear-gradient(100deg,rgba(255,255,255,.05),rgba(255,255,255,.015))!important;
+  padding:11px 13px!important;
+  margin:6px 0!important;
+}
+#thw-social-rules .thw-social-rule h3{color:#a5f3fc!important;font-size:12px!important}
+#thw-social-rules .thw-social-rule p{color:rgba(255,255,255,.6)!important}
+#thw-social-rules .thw-social-rules-help h3{color:#fbbf24!important}
+
+/* ---------- Legal & Info panel ---------- */
+#legal-info-overlay .legal-info-panel{
+  border-radius:22px!important;
+  border-color:rgba(167,139,250,.42)!important;
+  background:linear-gradient(165deg,rgba(52,34,84,.66),rgba(12,8,26,.8))!important;
+  box-shadow:0 30px 90px rgba(0,0,0,.66),inset 0 1px 0 rgba(255,255,255,.13)!important;
+}
+
+/* ---------- Partnership dialog ---------- */
+#partner-dialog .modal-panel.hub-panel{
+  background:linear-gradient(150deg,rgba(40,28,60,.92),rgba(9,9,20,.95))!important;
+  border-color:rgba(255,255,255,.16)!important;
+  box-shadow:0 40px 120px rgba(0,0,0,.7),0 0 60px rgba(34,211,238,.08),inset 0 1px 0 rgba(255,255,255,.1)!important;
+}
+#partner-dialog .modal-panel h2{font-size:1.5rem!important}
+#partner-dialog .partner-dialog-note{
+  border:1px solid rgba(251,191,36,.22)!important;
+  border-radius:14px!important;
+  background:rgba(251,191,36,.07)!important;
+  padding:12px 14px!important;
+}
+#partner-dialog .abp-socials li{
+  border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:12px!important;
+  background:rgba(255,255,255,.05)!important;
+  transition:background .16s,border-color .16s!important;
+}
+#partner-dialog .abp-socials li:hover{background:rgba(255,255,255,.11)!important;border-color:rgba(34,211,238,.4)!important}
 
 /* ---------- Inner Circle (messages) panel ---------- */
 #thw-social-panel{
@@ -142,82 +194,45 @@ footer.foot .foot-brand{border-bottom:none!important}
 .vinyl-label{border-radius:12px!important}
 #player-cover{object-fit:cover!important;width:100%!important;height:100%!important;border-radius:0!important}
 
-/* ---------- Track information panel ---------- */
+/* ---------- Track information panel (original size, fresh finish) ----------
+   No width, padding, gap or font-size overrides live here: the panel keeps the
+   exact dimensions it shipped with. Only colours, borders and finishes change. */
 #info-panel.info-panel{
-  width:400px!important;
-  max-width:92vw!important;
-  border-radius:20px!important;
   background:linear-gradient(160deg,rgba(38,26,58,.95),rgba(10,9,22,.96))!important;
-  border:1px solid rgba(255,255,255,.14)!important;
+  border-color:rgba(255,255,255,.14)!important;
   box-shadow:0 30px 90px rgba(0,0,0,.65),inset 0 1px 0 rgba(255,255,255,.1)!important;
 }
-#info-panel .info-panel-inner{padding:24px 28px 18px!important}
-#info-panel .info-hero{
-  grid-template-columns:168px minmax(0,1fr)!important;
-  gap:14px 24px!important;
-  padding-bottom:18px!important;
-  border-bottom:1px solid rgba(255,255,255,.09)!important;
-}
-#info-panel .info-panel-cover-wrap{
-  width:168px!important;height:168px!important;
-  border-radius:20px!important;
-  box-shadow:0 16px 42px rgba(0,0,0,.55),0 0 50px rgba(168,85,247,.18)!important;
-}
-#info-panel .info-panel-cover-wrap img{object-fit:cover!important;border-radius:14px!important}
-#info-panel .info-eyebrow{
-  font-size:9px!important;font-weight:900!important;letter-spacing:.2em!important;
-  color:#fbbf24!important;
-}
+#info-panel .info-panel-cover-wrap img{object-fit:cover!important}
+#info-panel .info-eyebrow{color:#fbbf24!important}
 #info-title.info-value-title{
-  font-size:26px!important;font-weight:900!important;line-height:1.18!important;
-  letter-spacing:-.025em!important;
   background:linear-gradient(90deg,#fff 10%,#fcd34d 60%,#fb923c)!important;
   -webkit-background-clip:text!important;background-clip:text!important;-webkit-text-fill-color:transparent!important;
 }
-#info-panel .info-byline{font-size:13px!important;color:rgba(255,255,255,.72)!important}
-#info-panel .info-tags{margin-top:14px!important;gap:8px!important}
+#info-panel .info-byline{color:rgba(255,255,255,.72)!important}
 #info-era.info-value-tag{
   border-color:rgba(251,191,36,.4)!important;
   background:rgba(251,191,36,.12)!important;
   color:#fcd34d!important;
-  border-radius:999px!important;
 }
 #info-panel .info-altnames span{
   border:1px solid rgba(255,255,255,.12)!important;
   background:rgba(255,255,255,.06)!important;
-  border-radius:999px!important;
-  padding:4px 10px!important;
 }
 #info-panel .info-sec{
-  margin-top:12px!important;
-  padding:12px 14px!important;
   border:1px solid rgba(255,255,255,.08)!important;
   border-radius:14px!important;
   background:linear-gradient(120deg,rgba(255,255,255,.05),rgba(255,255,255,.015))!important;
 }
-#info-panel .info-sec-h{
-  font-size:9px!important;font-weight:900!important;letter-spacing:.16em!important;
-  color:#67e8f9!important;
-  margin-bottom:9px!important;
-}
-#info-panel .info-fact{
-  border-radius:10px!important;
-  padding:6px 8px!important;
-  transition:background .16s!important;
-}
+#info-panel .info-sec-h{color:#67e8f9!important}
 #info-panel .info-fact:hover{background:rgba(255,255,255,.06)!important}
-#info-panel .info-label{color:rgba(255,255,255,.42)!important;background:none!important;-webkit-text-fill-color:rgba(255,255,255,.42)!important;font-size:9px!important}
-#info-panel .info-value{color:rgba(255,255,255,.9)!important;font-size:12.5px!important}
+#info-panel .info-label{color:rgba(255,255,255,.42)!important;background:none!important;-webkit-text-fill-color:rgba(255,255,255,.42)!important}
+#info-panel .info-value{color:rgba(255,255,255,.9)!important}
 #info-panel .info-panel-stats{
-  margin-top:14px!important;
   border:1px solid rgba(255,255,255,.09)!important;
   border-radius:999px!important;
   background:rgba(255,255,255,.05)!important;
-  padding:8px 14px!important;
 }
 #info-panel .info-panel-close{
-  border-radius:50%!important;
-  border:1px solid rgba(255,255,255,.14)!important;
+  border-color:rgba(255,255,255,.14)!important;
   background:rgba(255,255,255,.07)!important;
-  width:32px!important;height:32px!important;
 }

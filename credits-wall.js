@@ -284,6 +284,8 @@
     html += '</div>';
 
     html += '<div class="cw-filters" role="group" aria-label="Filter the wall by artist">';
+    html += '<label class="cw-search"><i class="fas fa-magnifying-glass" aria-hidden="true"></i>' +
+      '<input type="search" id="cwSearch" autocomplete="off" placeholder="Filter covers by track or artist..." aria-label="Filter covers"></label>';
     html += '<button type="button" class="cw-chip is-on" data-cw-artist="">All</button>';
     order.forEach(function (name) {
       html += '<button type="button" class="cw-chip" data-cw-artist="' + esc(name) + '">' +
@@ -306,7 +308,7 @@
 
     html += '<div class="cw-grid">';
     entries.forEach(function (e, i) {
-      html += '<article class="cw-card" data-cw-card data-cw-artist="' + esc(e.artist) + '" ' +
+      html += '<article class="cw-card" data-cw-card data-cw-artist="' + esc(e.artist) + '" data-cw-title="' + esc(e.title) + '" ' +
         'tabindex="0" role="button" aria-label="View ' + esc(e.title) + ' cover art">';
       html += '<div class="cw-cover">';
       /* The first row is loaded at once - it is what is on screen when the
@@ -361,6 +363,7 @@
     var loaded = EAGER;
     var loading = false;
     var currentArtist = "";
+    var currentQuery = "";
 
     /* Give the pictures in a list of cards their addresses, and say when
        they are all there. */
@@ -411,7 +414,10 @@
     function showUpTo(n, who) {
       for (var i = 0; i < cards.length; i++) {
         var card = cards[i];
-        var match = !who || card.getAttribute("data-cw-artist") === who;
+        var artist = card.getAttribute("data-cw-artist") || "";
+        var title = (card.getAttribute("data-cw-title") || "").toLowerCase();
+        var match = (!who || artist === who) &&
+          (!currentQuery || title.indexOf(currentQuery) > -1 || artist.toLowerCase().indexOf(currentQuery) > -1);
         card.style.display = (match && i < n) ? "" : "none";
       }
     }
@@ -542,6 +548,28 @@
       });
       currentArtist = who || "";
       var shown = 0;
+      if (currentQuery) {
+        /* A title/artist search can match covers anywhere in the wall, so load
+           every match at once instead of waiting for the scroll batches. */
+        var hits = [];
+        for (var h = 0; h < cards.length; h++) {
+          var hc = cards[h];
+          var ht = (hc.getAttribute("data-cw-title") || "").toLowerCase();
+          var ha = (hc.getAttribute("data-cw-artist") || "").toLowerCase();
+          if ((!currentArtist || hc.getAttribute("data-cw-artist") === currentArtist) &&
+              (ht.indexOf(currentQuery) > -1 || ha.indexOf(currentQuery) > -1)) {
+            hits.push(h);
+            shown++;
+          }
+        }
+        loadIndexes(hits, function () { showUpTo(cards.length, currentArtist); });
+        showUpTo(cards.length, currentArtist);
+        setLoader("", "done");
+        var qCounter = root.querySelector(".cw-count");
+        if (qCounter) qCounter.textContent = shown + " cover" + (shown === 1 ? "" : "s");
+        showLinks(currentArtist);
+        return;
+      }
       if (currentArtist) {
         /* One artist: every cover they made, loaded at once. They made a
            handful, so there is nothing to batch. */
@@ -575,6 +603,11 @@
       chip.addEventListener("click", function () {
         applyFilter(chip.getAttribute("data-cw-artist") || "");
       });
+    });
+    var searchInput = root.querySelector("#cwSearch");
+    if (searchInput) searchInput.addEventListener("input", function () {
+      currentQuery = (searchInput.value || "").trim().toLowerCase();
+      applyFilter(currentArtist);
     });
 
     /* The cover view asks the wall to pick an artist, so the filter is

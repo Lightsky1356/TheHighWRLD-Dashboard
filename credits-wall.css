@@ -21,7 +21,12 @@
 .cw-stat span{display:block;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:rgba(255,255,255,.45);margin-top:3px}
 
 /* Filters */
-.cw-filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px}
+.cw-filters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:8px;align-items:center}
+.cw-search{display:inline-flex;align-items:center;gap:8px;min-width:230px;flex:1 1 260px;max-width:360px;padding:0 12px;border:1px solid rgba(255,255,255,.12);border-radius:9999px;background:rgba(255,255,255,.05);color:rgba(255,255,255,.5)}
+.cw-search i{font-size:11px;flex-shrink:0}
+.cw-search input{flex:1;min-width:0;border:none;outline:none;background:transparent;color:#fff;font-family:inherit;font-size:12px;padding:9px 0}
+.cw-search input::placeholder{color:rgba(255,255,255,.35)}
+.cw-search:focus-within{border-color:rgba(34,211,238,.5);box-shadow:0 0 0 3px rgba(34,211,238,.12)}
 .cw-chip{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);color:rgba(255,255,255,.65);font-size:11px;font-weight:600;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}
 .cw-chip:hover{background:rgba(255,255,255,.09);color:#fff}
 .cw-chip.is-on{background:rgba(168,85,247,.18);border-color:rgba(168,85,247,.5);color:#f2edff}
