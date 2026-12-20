@@ -12,6 +12,10 @@ footer.foot .foot-bar{border-top:none!important}
 /* Close the empty strip between the footer text and the docked deck. */
 footer.foot{padding-bottom:8px!important}
 @media (min-width:768px){#deck-player{top:auto!important;bottom:8px!important}}
+/* The footer glass carries down behind the docked deck. A fixed layer keeps
+   the body's bottom padding intact while matching the footer's surface. */
+body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:150px;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(8,6,20,.5));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
+html.perf-lite body::after{backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important}
 
 /* The More menu shows every group at once - no inner scrollbar. */
 #nav-more-menu.nav-more-menu{max-height:none!important;overflow:visible!important;overflow-y:visible!important;overscroll-behavior:auto!important;-ms-overflow-style:auto!important}

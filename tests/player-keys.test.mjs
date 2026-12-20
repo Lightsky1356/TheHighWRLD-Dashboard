@@ -72,10 +72,11 @@ check("anonymous visitors can record plays", read("functions/api/listens/index.j
 check("footer glass fits the desktop deck position", read("design-system.css").includes('footer.foot{position:relative;z-index:1;padding-bottom:24px!important') && read("design-system.css").includes('html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px)') && read("design-system.css").includes('@media (max-width:767px){') && read("index.html").includes('<footer class="foot foot-glass">'));
 check("no strip above the footer glass", read("design-system.css").includes('border-top:none!important;box-shadow:none!important'));
 const overhaul = read("ui-overhaul.css");
-check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v12') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v12'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
+check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v13') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v13'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
 check("playlist header title hidden", overhaul.includes('.playlist-header-title{display:none!important}'));
 check("API docs borrowed from juicewrld.io", read("index.html").includes('class="api-facts"') && read("index.html").includes("fetch('/api/trending?days=7") && overhaul.includes('.api-facts{'));
 check("footer gap closed and More menu does not scroll", overhaul.includes('footer.foot{padding-bottom:8px!important}') && overhaul.includes('#deck-player{top:auto!important;bottom:8px!important}') && overhaul.includes('#nav-more-menu.nav-more-menu{max-height:none!important'));
+check("footer glass extends behind the deck", overhaul.includes('body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:150px') && overhaul.includes('html.perf-lite body::after{backdrop-filter:blur(18px)'));
 check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
 const qs = read("queue-side.js");
 check("queue has clear-all and fast full shuffle only", qs.includes('data-qs="qs-shuffle-order"') && !qs.includes('data-qs="qs-play"') && !qs.includes('data-qs="qs-random10"') && qs.includes('trackQueue.splice(0, trackQueue.length)') && qs.includes('var arr = trackQueue;') && !qs.includes('arr.forEach(function (idx)'));
