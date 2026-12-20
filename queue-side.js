@@ -243,8 +243,6 @@
         '<h3 class="qs-upnext-title">Up next<span class="qs-upnext-count" data-qs="count"></span></h3>' +
         '<span class="qs-upnext-tools">' +
           '<button type="button" class="qs-tool" data-qs="qs-shuffle-order" title="Shuffle the queue" aria-label="Shuffle the queue"><i class="fas fa-shuffle"></i></button>' +
-          '<button type="button" class="qs-tool" data-qs="qs-play" title="Play the queue" aria-label="Play the queue"><i class="fas fa-play"></i></button>' +
-          '<button type="button" class="qs-tool" data-qs="qs-random10" title="Add 10 random tracks" aria-label="Add 10 random tracks"><i class="fas fa-dice"></i></button>' +
           '<button type="button" class="qs-clear" data-qs="clear">Clear</button>' +
         '</span>' +
       '</div>' +
@@ -288,7 +286,11 @@
     var npTitle = q(el, "[data-qs='np-title']");
     if (npTitle) npTitle.textContent = t && t.title ? String(t.title) : "Nothing playing";
     var npSub = q(el, "[data-qs='np-sub']");
-    if (npSub) npSub.textContent = t ? eraLine(t) : "";
+    if (npSub) {
+      var albumTag = "";
+      try { if (t && typeof getTrackAlbum === "function") albumTag = String(getTrackAlbum(t) || ""); } catch (e) {}
+      npSub.textContent = albumTag || (t ? eraLine(t) : "");
+    }
     var npDur = q(el, "[data-qs='np-duration']");
     var au = audioEl();
     if (npDur) {
@@ -445,43 +447,31 @@
       var a = actEl.getAttribute("data-qs");
       if (a === "close") { closePanel(); return; }
       if (a === "clear") {
+        /* Empty the queue outright: no per-item removal, no animation backlog. */
         try { if (typeof clearQueue === "function") clearQueue(); } catch (err) {}
+        try {
+          if (typeof trackQueue !== "undefined" && trackQueue && trackQueue.splice) trackQueue.splice(0, trackQueue.length);
+        } catch (err) {}
+        try { if (typeof updateQueueBadge === "function") updateQueueBadge(); } catch (err) {}
+        lastSignature = "";
         render();
         return;
       }
       if (a === "qs-shuffle-order") {
-        var arr = queueSlice();
-        for (var i = arr.length - 1; i > 0; i--) {
-          var j = Math.floor(Math.random() * (i + 1));
-          var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
-        }
-        try { if (typeof clearQueue === "function") clearQueue(); } catch (err) {}
-        arr.forEach(function (idx) { try { if (typeof addToQueue === "function") addToQueue(idx); } catch (err) {} });
+        /* Fisher-Yates in place: one array pass and one render, so a long queue
+           never re-renders once per track and never stutters. */
+        try {
+          if (typeof trackQueue !== "undefined" && trackQueue && trackQueue.length > 1) {
+            var arr = trackQueue;
+            for (var i = arr.length - 1; i > 0; i--) {
+              var j = Math.floor(Math.random() * (i + 1));
+              var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+            }
+          }
+        } catch (err) {}
         lastSignature = "";
         render();
         try { if (typeof showToast === "function") showToast("Queue shuffled", "success", 1800); } catch (err) {}
-        return;
-      }
-      if (a === "qs-play") {
-        var first = queueSlice()[0];
-        if (typeof first !== "number") return;
-        try { if (typeof selectTrackFromList === "function") selectTrackFromList(first); } catch (err) {}
-        try { if (typeof playAudio === "function") playAudio(); } catch (err) {}
-        return;
-      }
-      if (a === "qs-random10") {
-        var tl = [];
-        try { tl = (typeof trackList !== "undefined" && trackList) ? trackList : []; } catch (err) {}
-        var pool = [];
-        for (var k = 0; k < tl.length; k++) pool.push(k);
-        for (var z = pool.length - 1; z > 0; z--) {
-          var r = Math.floor(Math.random() * (z + 1));
-          var t = pool[z]; pool[z] = pool[r]; pool[r] = t;
-        }
-        pool.slice(0, 10).forEach(function (idx) { try { if (typeof addToQueue === "function") addToQueue(idx); } catch (err) {} });
-        lastSignature = "";
-        render();
-        try { if (typeof showToast === "function") showToast("Added 10 random tracks", "success", 1800); } catch (err) {}
         return;
       }
       if (a === "np-fav") {

@@ -78,7 +78,8 @@ check("API docs borrowed from juicewrld.io", read("index.html").includes('class=
 check("footer gap closed and More menu does not scroll", overhaul.includes('footer.foot{padding-bottom:8px!important}') && overhaul.includes('#deck-player{top:auto!important;bottom:8px!important}') && overhaul.includes('#nav-more-menu.nav-more-menu{max-height:none!important'));
 check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
 const qs = read("queue-side.js");
-check("queue up next has more options", qs.includes('data-qs="qs-shuffle-order"') && qs.includes('data-qs="qs-play"') && qs.includes('data-qs="qs-random10"') && qs.includes('a === "qs-random10"'));
+check("queue has clear-all and fast full shuffle only", qs.includes('data-qs="qs-shuffle-order"') && !qs.includes('data-qs="qs-play"') && !qs.includes('data-qs="qs-random10"') && qs.includes('trackQueue.splice(0, trackQueue.length)') && qs.includes('var arr = trackQueue;') && !qs.includes('arr.forEach(function (idx)'));
+check("now playing subline uses the album tag", qs.includes('getTrackAlbum(t) || ""'));
 check("track info panel overhauled and cover squared", overhaul.includes('#info-panel.info-panel{') && overhaul.includes('#info-title.info-value-title{') && overhaul.includes('.vinyl-container{border-radius:18px!important}') && overhaul.includes('#player-cover{object-fit:cover!important'));
 check("info panel keeps its original size", !overhaul.includes('width:400px!important') && !overhaul.includes('grid-template-columns:168px') && !overhaul.includes('padding:24px 28px 18px') && overhaul.includes('original size, fresh finish'));
 check("no footer strip", overhaul.includes('footer.foot .foot-brand{border-bottom:none!important}') && overhaul.includes('footer.foot .foot-bar{border-top:none!important}'));
