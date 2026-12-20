@@ -382,8 +382,8 @@ html[data-blobs="off"] .th-blob{display:none!important}
    bottom space is needed - only the phone layout has a bottom deck. */
 footer.foot{position:relative;z-index:1;padding-bottom:24px!important;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.025) 28%,rgba(8,6,20,.5));border-top:none!important;box-shadow:none!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
 html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important}
-body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)){padding-bottom:0!important}
 @media (max-width:767px){
+  body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)){padding-bottom:0!important}
   footer.foot{padding-bottom:clamp(160px,calc(14vh + 120px),240px)!important}
 }
 
