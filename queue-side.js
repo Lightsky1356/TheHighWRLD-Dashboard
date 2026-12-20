@@ -31,6 +31,7 @@
   /* Multi-select keeps real track indexes, so reordering the queue does not
      change what is selected. */
   var selected = new Set();
+  var selectMode = false;
   var signedIn = function () {
     try { return !!localStorage.getItem("wantedAuthUser"); } catch (e) { return false; }
   };
@@ -162,7 +163,9 @@
       ".qs-row{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:13px;border:1px solid transparent;cursor:pointer;position:relative;content-visibility:auto;contain-intrinsic-size:auto 60px}" +
       ".qs-row:hover{background:rgba(255,255,255,.05)}" +
       ".qs-row.is-selected{background:linear-gradient(100deg,rgba(232,121,249,.18),rgba(255,255,255,.03));border-color:rgba(232,121,249,.45)}" +
+      "#queue-side:not(.is-selecting) .qs-check{display:none}" +
       ".qs-check{width:22px;height:22px;min-width:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:transparent;font-size:10px;cursor:pointer;flex-shrink:0;transition:background .15s,border-color .15s,color .15s}" +
+      ".qs-select-toggle.on{background:rgba(232,121,249,.2)!important;border-color:rgba(232,121,249,.5)!important;color:#f5d0fe!important}" +
       ".qs-check.is-on{background:#e879f9;border-color:#e879f9;color:#1a0d1f}" +
       ".qs-bulk-trash{color:#fb7185!important;border-color:rgba(251,113,133,.3)!important}" +
       ".qs-bulk-trash:hover{background:rgba(251,113,133,.18)!important;color:#fff!important;border-color:rgba(251,113,133,.55)!important}" +
@@ -253,6 +256,7 @@
       '<div class="qs-upnext">' +
         '<h3 class="qs-upnext-title">Up next<span class="qs-upnext-count" data-qs="count"></span></h3>' +
         '<span class="qs-upnext-tools">' +
+          '<button type="button" class="qs-tool' + (selectMode ? " on" : "") + '" data-qs="qs-select-mode" title="Toggle selection mode" aria-label="Toggle selection mode" aria-pressed="' + (selectMode ? "true" : "false") + '"><i class="fas fa-square-check"></i></button>' +
           '<button type="button" class="qs-tool qs-bulk-playlist" data-qs="qs-add-playlist" title="Add selected tracks to a playlist" aria-label="Add selected tracks to a playlist" hidden><i class="fas fa-list-check"></i></button>' +
           '<button type="button" class="qs-tool qs-bulk-trash" data-qs="qs-bin-selected" title="Remove selected tracks from the queue" aria-label="Remove selected tracks from the queue" hidden><i class="fas fa-trash"></i></button>' +
           '<button type="button" class="qs-tool" data-qs="qs-shuffle-order" title="Shuffle the queue" aria-label="Shuffle the queue"><i class="fas fa-shuffle"></i></button>' +
@@ -267,6 +271,7 @@
 
     (document.body || document.documentElement).appendChild(pane);
     el = pane;
+    pane.classList.toggle("is-selecting", selectMode);
     bind(pane);
     bindTabs(pane);
     updateSelectedTools();
@@ -430,8 +435,13 @@
     var n = selected.size;
     var pl = el.querySelector('[data-qs="qs-add-playlist"]');
     var bin = el.querySelector('[data-qs="qs-bin-selected"]');
-    if (pl) pl.hidden = !(n > 0 && signedIn());
-    if (bin) bin.hidden = !(n > 0);
+    var sel = el.querySelector('[data-qs="qs-select-mode"]');
+    if (sel) {
+      sel.classList.toggle("on", selectMode);
+      sel.setAttribute("aria-pressed", selectMode ? "true" : "false");
+    }
+    if (pl) pl.hidden = !(selectMode && n > 0 && signedIn());
+    if (bin) bin.hidden = !(selectMode && n > 0);
   }
 
   /* One picker for the whole selection: real playlists from the vault, no
@@ -528,6 +538,13 @@
         try { if (typeof updateQueueBadge === "function") updateQueueBadge(); } catch (err) {}
         lastSignature = "";
         render();
+        return;
+      }
+      if (a === "qs-select-mode") {
+        selectMode = !selectMode;
+        if (!selectMode) selected.clear();
+        if (el) el.classList.toggle("is-selecting", selectMode);
+        updateSelectedTools();
         return;
       }
       if (a === "qs-add-playlist") {
