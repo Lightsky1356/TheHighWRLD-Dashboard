@@ -6,6 +6,9 @@
 footer.foot .foot-brand{border-bottom:none!important}
 footer.foot .foot-bar{border-top:none!important}
 
+/* The faint circle behind the track title is not part of the cover art. */
+#player-sun{display:none!important}
+
 /* Close the empty strip between the footer text and the docked deck. */
 footer.foot{padding-bottom:8px!important}
 @media (min-width:768px){#deck-player{top:auto!important;bottom:8px!important}}

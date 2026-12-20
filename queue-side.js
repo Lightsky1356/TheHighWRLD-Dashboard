@@ -144,6 +144,9 @@
       ".qs-upnext{display:flex;align-items:center;justify-content:space-between;padding:13px 18px 9px;border-bottom:1px solid rgba(255,255,255,.05);flex-shrink:0}" +
       ".qs-upnext-title{margin:0;font-size:13px;font-weight:800;letter-spacing:.04em;color:rgba(255,255,255,.72);text-transform:uppercase}" +
       ".qs-upnext-count{color:#e879f9;font-variant-numeric:tabular-nums;margin-left:7px}" +
+      ".qs-upnext-tools{display:flex;align-items:center;gap:5px}" +
+      ".qs-tool{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:9px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:rgba(255,255,255,.6);font-size:10px;cursor:pointer;transition:background .15s,color .15s,border-color .15s}" +
+      ".qs-tool:hover{background:rgba(232,121,249,.16);color:#f5d0fe;border-color:rgba(232,121,249,.4)}" +
       ".qs-clear{background:none;border:none;color:rgba(255,255,255,.8);font-size:12px;font-weight:700;cursor:pointer;padding:6px 10px;border-radius:8px;transition:color .15s ease}" +
       ".qs-clear:hover{color:#fff}" +
       ".qs-clear:disabled{color:rgba(255,255,255,.25);cursor:default}" +
@@ -238,7 +241,12 @@
       '</div>' +
       '<div class="qs-upnext">' +
         '<h3 class="qs-upnext-title">Up next<span class="qs-upnext-count" data-qs="count"></span></h3>' +
-        '<button type="button" class="qs-clear" data-qs="clear">Clear</button>' +
+        '<span class="qs-upnext-tools">' +
+          '<button type="button" class="qs-tool" data-qs="qs-shuffle-order" title="Shuffle the queue" aria-label="Shuffle the queue"><i class="fas fa-shuffle"></i></button>' +
+          '<button type="button" class="qs-tool" data-qs="qs-play" title="Play the queue" aria-label="Play the queue"><i class="fas fa-play"></i></button>' +
+          '<button type="button" class="qs-tool" data-qs="qs-random10" title="Add 10 random tracks" aria-label="Add 10 random tracks"><i class="fas fa-dice"></i></button>' +
+          '<button type="button" class="qs-clear" data-qs="clear">Clear</button>' +
+        '</span>' +
       '</div>' +
       '<div class="qs-list" data-qs="list" role="list"></div>' +
       '<footer class="qs-foot"><p class="qs-foot-line" data-qs="foot"></p></footer>' +
@@ -439,6 +447,41 @@
       if (a === "clear") {
         try { if (typeof clearQueue === "function") clearQueue(); } catch (err) {}
         render();
+        return;
+      }
+      if (a === "qs-shuffle-order") {
+        var arr = queueSlice();
+        for (var i = arr.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+        }
+        try { if (typeof clearQueue === "function") clearQueue(); } catch (err) {}
+        arr.forEach(function (idx) { try { if (typeof addToQueue === "function") addToQueue(idx); } catch (err) {} });
+        lastSignature = "";
+        render();
+        try { if (typeof showToast === "function") showToast("Queue shuffled", "success", 1800); } catch (err) {}
+        return;
+      }
+      if (a === "qs-play") {
+        var first = queueSlice()[0];
+        if (typeof first !== "number") return;
+        try { if (typeof selectTrackFromList === "function") selectTrackFromList(first); } catch (err) {}
+        try { if (typeof playAudio === "function") playAudio(); } catch (err) {}
+        return;
+      }
+      if (a === "qs-random10") {
+        var tl = [];
+        try { tl = (typeof trackList !== "undefined" && trackList) ? trackList : []; } catch (err) {}
+        var pool = [];
+        for (var k = 0; k < tl.length; k++) pool.push(k);
+        for (var z = pool.length - 1; z > 0; z--) {
+          var r = Math.floor(Math.random() * (z + 1));
+          var t = pool[z]; pool[z] = pool[r]; pool[r] = t;
+        }
+        pool.slice(0, 10).forEach(function (idx) { try { if (typeof addToQueue === "function") addToQueue(idx); } catch (err) {} });
+        lastSignature = "";
+        render();
+        try { if (typeof showToast === "function") showToast("Added 10 random tracks", "success", 1800); } catch (err) {}
         return;
       }
       if (a === "np-fav") {

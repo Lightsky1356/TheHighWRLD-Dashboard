@@ -72,10 +72,13 @@ check("anonymous visitors can record plays", read("functions/api/listens/index.j
 check("footer glass fits the desktop deck position", read("design-system.css").includes('footer.foot{position:relative;z-index:1;padding-bottom:24px!important') && read("design-system.css").includes('html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px)') && read("design-system.css").includes('@media (max-width:767px){') && read("index.html").includes('<footer class="foot foot-glass">'));
 check("no strip above the footer glass", read("design-system.css").includes('border-top:none!important;box-shadow:none!important'));
 const overhaul = read("ui-overhaul.css");
-check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v11') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v11'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
+check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v12') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v12'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
 check("playlist header title hidden", overhaul.includes('.playlist-header-title{display:none!important}'));
 check("API docs borrowed from juicewrld.io", read("index.html").includes('class="api-facts"') && read("index.html").includes("fetch('/api/trending?days=7") && overhaul.includes('.api-facts{'));
 check("footer gap closed and More menu does not scroll", overhaul.includes('footer.foot{padding-bottom:8px!important}') && overhaul.includes('#deck-player{top:auto!important;bottom:8px!important}') && overhaul.includes('#nav-more-menu.nav-more-menu{max-height:none!important'));
+check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
+const qs = read("queue-side.js");
+check("queue up next has more options", qs.includes('data-qs="qs-shuffle-order"') && qs.includes('data-qs="qs-play"') && qs.includes('data-qs="qs-random10"') && qs.includes('a === "qs-random10"'));
 check("track info panel overhauled and cover squared", overhaul.includes('#info-panel.info-panel{') && overhaul.includes('#info-title.info-value-title{') && overhaul.includes('.vinyl-container{border-radius:18px!important}') && overhaul.includes('#player-cover{object-fit:cover!important'));
 check("info panel keeps its original size", !overhaul.includes('width:400px!important') && !overhaul.includes('grid-template-columns:168px') && !overhaul.includes('padding:24px 28px 18px') && overhaul.includes('original size, fresh finish'));
 check("no footer strip", overhaul.includes('footer.foot .foot-brand{border-bottom:none!important}') && overhaul.includes('footer.foot .foot-bar{border-top:none!important}'));
