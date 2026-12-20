@@ -99,7 +99,7 @@ async function sharedParts(env) {
       /* The index is named outright - see the trending endpoint for why. */
       "SELECT track_id AS title, COUNT(*) AS plays, COUNT(DISTINCT uid) AS listeners, MAX(ts) AS last_play " +
       "FROM listens INDEXED BY idx_listens_ts_track " +
-      "WHERE ts >= datetime('now', '-7 days') GROUP BY track_id ORDER BY plays DESC LIMIT 10"
+      "WHERE ts >= datetime('now', '-7 days') GROUP BY track_id ORDER BY plays DESC LIMIT 12"
     ).all();
     trending = (rows.results || []).map((r, i) => ({
       rank: i + 1,
