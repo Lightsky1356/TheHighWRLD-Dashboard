@@ -12,7 +12,7 @@ function _smallCoverTrending(src) {
   if (window.__trendingMounted) return;
   window.__trendingMounted = true;
 
-  var LIMIT = 8;
+  var LIMIT = 12;
   var FALLBACK_COVER = "Juice-WRLD.png";
 
   function esc(s) {
@@ -116,6 +116,17 @@ function _smallCoverTrending(src) {
       ".trending-skel-line{height:10px;margin:10px 11px 0;border-radius:5px;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:trending-shimmer 1.2s infinite}" +
       ".trending-skel-line.short{margin:7px 11px 12px;width:55%}" +
       "@media(max-width:640px){.trending-shell{padding:16px;border-radius:18px}.trending-title{font-size:19px}.trending-tools{align-items:flex-start}.trending-actions{justify-content:flex-start}.trending-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}" +
+      ".trending-sec.is-compact .trending-shell{padding:14px 16px}" +
+      ".trending-sec.is-compact .trending-head{margin-bottom:10px;gap:10px}" +
+      ".trending-sec.is-compact .trending-title{font-size:17px!important;margin:6px 0 0}" +
+      ".trending-sec.is-compact .trending-sub,.trending-sec.is-compact .trending-stats{display:none}" +
+      ".trending-sec.is-compact .trending-grid{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}" +
+      ".trending-sec.is-compact .trending-card{flex:0 0 132px;width:132px;scroll-snap-align:start}" +
+      ".trending-sec.is-compact .trending-meta{padding:8px 9px 9px}" +
+      ".trending-sec.is-compact .trending-name{font-size:11.5px}" +
+      ".trending-sec.is-compact .trending-plays{font-size:9px}" +
+      ".trending-sec.is-compact .trending-acts{display:none}" +
+      ".trending-sec.is-compact .trending-foot{margin-top:8px;padding-top:8px}" +
       "@keyframes trending-shimmer{to{background-position:-200% 0}}";
     (document.head || document.documentElement).appendChild(st);
   }
@@ -123,6 +134,8 @@ function _smallCoverTrending(src) {
   var currentDays = 7;
   var currentItems = [];
   var expanded = false;
+  var compact = false;
+  try { compact = localStorage.getItem("thw-trending-compact") === "1"; } catch (e) {}
   function statsHTML(items, days, total) {
     var listeners = {};
     (items || []).forEach(function (t) { listeners[t.title] = t.listeners || 0; });
@@ -151,12 +164,14 @@ function _smallCoverTrending(src) {
           '<button type="button" class="trending-bulk" id="trending-playall"><i class="fas fa-play"></i> Play all</button>' +
           '<button type="button" class="trending-bulk" id="trending-queueall"><i class="fas fa-list"></i> Queue all</button>' +
           '<button type="button" class="trending-shuffle" id="trending-shuffle"><i class="fas fa-shuffle"></i> Surprise me</button>' +
+          '<button type="button" class="trending-bulk" id="trending-shuffle100"><i class="fas fa-dice"></i> Shuffle 100</button>' +
+          '<button type="button" class="trending-bulk" id="trending-compact"><i class="fas ' + (compact ? 'fa-expand' : 'fa-compress') + '"></i> ' + (compact ? 'Expand' : 'Compact') + '</button>' +
         '</span>' +
       '</div></div>' +
       statsHTML(items, days, total) +
       body +
       '<div class="trending-foot"><span class="trending-range">' + label + ' &middot; ' + Number(total || 0).toLocaleString() + ' plays</span>' +
-        '<button type="button" class="trending-more" id="trending-more">' + (expanded ? "Show top 8" : "Show top 25") + '</button></div>' +
+        '<button type="button" class="trending-more" id="trending-more">' + (expanded ? "Show top 12" : "Show top 30") + '</button></div>' +
       '</div>';
   }
 
@@ -208,7 +223,7 @@ function _smallCoverTrending(src) {
     injectCSS();
     sec = document.createElement("section");
     sec.id = "trending-sec";
-    sec.className = "trending-sec";
+    sec.className = "trending-sec" + (compact ? " is-compact" : "");
     sec.innerHTML = panelHTML(7, 0, skelHTML(), []);
     /* Docked under the WRLD Player playlist. */
     var plist = document.getElementById("playlist-panel");
@@ -256,6 +271,34 @@ function _smallCoverTrending(src) {
         else if (kind === "queue" && hit.idx >= 0 && window.addToQueue) window.addToQueue(hit.idx);
         return;
       }
+      if (e.target.closest && e.target.closest("#trending-shuffle100")) {
+        /* Borrowed from juicewrld.io: a hundred random songs from the archive,
+           drawn from the same real catalogue the player uses. */
+        var tl = [];
+        try { tl = (typeof trackList !== "undefined" && trackList) ? trackList : []; } catch (err) {}
+        var idxs = [];
+        for (var n = 0; n < tl.length; n++) idxs.push(n);
+        for (var s = idxs.length - 1; s > 0; s--) {
+          var r = Math.floor(Math.random() * (s + 1));
+          var tmp = idxs[s]; idxs[s] = idxs[r]; idxs[r] = tmp;
+        }
+        var picks = idxs.slice(0, Math.min(100, idxs.length));
+        picks.forEach(function (idx, pos) {
+          if (pos === 0) { if (window.selectTrackFromList) window.selectTrackFromList(idx); }
+          else if (window.addToQueue) window.addToQueue(idx);
+        });
+        try { window.playAudio(); } catch (err) {}
+        try { window.showToast("Shuffled " + picks.length + " tracks from the archive", "success", 2200); } catch (err) {}
+        return;
+      }
+      var compactBtn = e.target.closest ? e.target.closest("#trending-compact") : null;
+      if (compactBtn) {
+        compact = !compact;
+        try { localStorage.setItem("thw-trending-compact", compact ? "1" : "0"); } catch (err) {}
+        sec.classList.toggle("is-compact", compact);
+        compactBtn.innerHTML = '<i class="fas ' + (compact ? 'fa-expand' : 'fa-compress') + '"></i> ' + (compact ? 'Expand' : 'Compact');
+        return;
+      }
       var more = e.target.closest ? e.target.closest("#trending-more") : null;
       if (more) { expanded = !expanded; loadRange(currentDays); return; }
       var sh = e.target.closest("#trending-shuffle");
@@ -287,7 +330,7 @@ function _smallCoverTrending(src) {
     if (!sec) { fetching = false; return; }
     var row = sec.querySelector("#trending-row");
     if (row && !silent) row.innerHTML = '<p class="trending-empty">Loading&hellip;</p>';
-    fetch("/api/trending?days=" + days + "&limit=" + (expanded ? 25 : LIMIT), { cache: "no-store" })
+    fetch("/api/trending?days=" + days + "&limit=" + (expanded ? 30 : LIMIT), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var payload = Array.isArray(d) ? { ok: true, trending: d, days: days, total_listens: 0 } : d;

@@ -394,7 +394,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <link rel="stylesheet" href="./mobile.css?v=thw-v2">
 <link rel="stylesheet" href="./desktop-polish.css?v=thw-v5">
 <link rel="stylesheet" href="./mobile-overhaul.css?v=thw-v7">
-<link rel="stylesheet" href="./design-system.css?v=thw-v60"><link rel="stylesheet" href="./ui-overhaul.css?v=thw-v5">
+<link rel="stylesheet" href="./design-system.css?v=thw-v61"><link rel="stylesheet" href="./ui-overhaul.css?v=thw-v11">
 <style>
   body.night-light::before { content:''; position:fixed; inset:0; background:rgba(120,60,0,.18); pointer-events:none; z-index:99999; }
   body.night-light::after { content:''; position:fixed; inset:0; background:rgba(180,100,20,.08); pointer-events:none; z-index:99999; mix-blend-mode:multiply; }
@@ -447,7 +447,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 <script src="./vault-discography.js?v=thw-v5" defer></script>
 <script src="./global-search.js?v=thw-v10" defer></script>
 <script src="./about-tabs.js?v=thw-v6" defer></script>
-<script src="./trending.js?v=thw-v13" defer></script>
+<script src="./trending.js?v=thw-v15" defer></script>
 <script src="./owner-search.js?v=thw-v3" defer></script>
 <script src="./owner-announce.js?v=thw-v3" defer></script>
 <script src="./bans.js?v=thw-v3" defer></script>
@@ -1946,6 +1946,7 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
         <span class="api-eyebrow">TheHighWRLD Dashboard</span>
         <h1 class="api-title">The public API</h1>
         <p class="api-lede">Everything the site knows that it is willing to say out loud, as JSON. No key, no account, no limit to speak of - just ask.</p>
+        <ul class="api-facts" aria-label="API at a glance"><li><b>10</b><span>endpoints</span></li><li><i class="fas fa-lock-open" aria-hidden="true"></i><span>Read-only JSON</span></li><li><i class="fas fa-key" aria-hidden="true"></i><span>No key needed</span></li><li><i class="fas fa-globe" aria-hidden="true"></i><span>Open to every site</span></li></ul>
       </header>
 
       <section class="api-sec" id="api-basics">
@@ -1961,6 +1962,13 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
           <pre>curl 'https://thehighwrlddashboard.pages.dev/api/trending?days=7&amp;limit=10'</pre>
         </div>
         <p class="api-p">That is the whole vault, sorted by plays: <code>days</code> sets the window (<code>0</code> = all time, max 90) and <code>limit</code> caps it (1-25). Marketing-sized answers, on purpose - ask for what you need and nothing more.</p>
+        <div class="api-card">
+          <div class="api-card-head"><span>JavaScript</span><button class="api-copy" onclick="window.__apiCopy(this)" data-api-copy="const r = await fetch('/api/trending?days=7&amp;limit=10'); const d = await r.json(); console.log(d.trending);">Copy</button></div>
+          <pre>const r = await fetch('/api/trending?days=7&amp;limit=10');
+const d = await r.json();
+console.log(d.trending);</pre>
+        </div>
+        <p class="api-p">Every answer sends <code>Access-Control-Allow-Origin: *</code>, so a page on any site can call these from the browser. Cache what you fetch - the catalogue changes a few times a day, not every second.</p>
       </section>
 
       <section class="api-sec" id="api-responses">
