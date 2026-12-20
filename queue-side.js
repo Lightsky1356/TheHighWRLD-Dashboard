@@ -28,6 +28,12 @@
   var syncIv = null;
   var dragQi = -1;
   var lastDropRow = null;
+  /* Multi-select keeps real track indexes, so reordering the queue does not
+     change what is selected. */
+  var selected = new Set();
+  var signedIn = function () {
+    try { return !!localStorage.getItem("wantedAuthUser"); } catch (e) { return false; }
+  };
 
   function notify(text) {
     try { if (typeof showToastSimple === "function") { showToastSimple(text, { type: "info" }); return; } } catch (e) {}
@@ -155,6 +161,11 @@
       ".qs-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px 8px}" +
       ".qs-row{display:flex;align-items:center;gap:8px;padding:7px 6px;border-radius:13px;border:1px solid transparent;cursor:pointer;position:relative;content-visibility:auto;contain-intrinsic-size:auto 60px}" +
       ".qs-row:hover{background:rgba(255,255,255,.05)}" +
+      ".qs-row.is-selected{background:linear-gradient(100deg,rgba(232,121,249,.18),rgba(255,255,255,.03));border-color:rgba(232,121,249,.45)}" +
+      ".qs-check{width:22px;height:22px;min-width:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.04);color:transparent;font-size:10px;cursor:pointer;flex-shrink:0;transition:background .15s,border-color .15s,color .15s}" +
+      ".qs-check.is-on{background:#e879f9;border-color:#e879f9;color:#1a0d1f}" +
+      ".qs-bulk-trash{color:#fb7185!important;border-color:rgba(251,113,133,.3)!important}" +
+      ".qs-bulk-trash:hover{background:rgba(251,113,133,.18)!important;color:#fff!important;border-color:rgba(251,113,133,.55)!important}" +
       ".qs-row.is-dragging{opacity:.35}" +
       ".qs-row.drop-above{border-top-color:#e879f9}" +
       ".qs-row.drop-below{border-bottom-color:#e879f9}" +
@@ -242,6 +253,8 @@
       '<div class="qs-upnext">' +
         '<h3 class="qs-upnext-title">Up next<span class="qs-upnext-count" data-qs="count"></span></h3>' +
         '<span class="qs-upnext-tools">' +
+          '<button type="button" class="qs-tool qs-bulk-playlist" data-qs="qs-add-playlist" title="Add selected tracks to a playlist" aria-label="Add selected tracks to a playlist" hidden><i class="fas fa-list-check"></i></button>' +
+          '<button type="button" class="qs-tool qs-bulk-trash" data-qs="qs-bin-selected" title="Remove selected tracks from the queue" aria-label="Remove selected tracks from the queue" hidden><i class="fas fa-trash"></i></button>' +
           '<button type="button" class="qs-tool" data-qs="qs-shuffle-order" title="Shuffle the queue" aria-label="Shuffle the queue"><i class="fas fa-shuffle"></i></button>' +
           '<button type="button" class="qs-clear" data-qs="clear">Clear</button>' +
         '</span>' +
@@ -256,6 +269,7 @@
     el = pane;
     bind(pane);
     bindTabs(pane);
+    updateSelectedTools();
     return pane;
   }
 
@@ -271,6 +285,11 @@
 
   function render() {
     if (!el) return;
+    if (selected.size) {
+      var present = new Set(queueSlice());
+      Array.from(selected).forEach(function (idx) { if (!present.has(idx)) selected.delete(idx); });
+      updateSelectedTools();
+    }
     var sig = signature();
     if (sig === lastSignature) return;
     lastSignature = sig;
@@ -345,12 +364,14 @@
           (function (qi, trackIdx) {
             var t2 = trackAt(trackIdx);
             var row = document.createElement("div");
-            row.className = "qs-row";
+            row.className = "qs-row" + (selected.has(trackIdx) ? " is-selected" : "");
+            row.draggable = true;
             row.setAttribute("data-qi", String(qi));
             row.setAttribute("role", "listitem");
             row.setAttribute("aria-label", "Play " + ((t2 && t2.title) || "track " + (trackIdx + 1)));
             row.innerHTML =
-              '<button type="button" class="qs-grip" draggable="true" tabindex="-1" aria-label="Drag to reorder"><i class="fas fa-grip-vertical" aria-hidden="true"></i></button>' +
+              '<button type="button" class="qs-check' + (selected.has(trackIdx) ? " is-on" : "") + '" data-qs-check="' + trackIdx + '" aria-label="Select track" aria-pressed="' + (selected.has(trackIdx) ? "true" : "false") + '"><i class="fas fa-check" aria-hidden="true"></i></button>' +
+              '<button type="button" class="qs-grip" tabindex="-1" aria-label="Drag to reorder"><i class="fas fa-grip-vertical" aria-hidden="true"></i></button>' +
               '<img decoding="async" class="qs-row-cover" loading="lazy" src="' + esc(coverThumb(coverOf(t2), "64")) + '" alt="" onerror="this.onerror=null;this.src=\'Juice-WRLD.png\'">' +
               '<div class="qs-row-meta">' +
                 '<p class="qs-row-title">' + esc((t2 && t2.title) || "Track " + (trackIdx + 1)) + '</p>' +
@@ -404,6 +425,43 @@
     results.hidden = false;
   }
 
+  function updateSelectedTools() {
+    if (!el) return;
+    var n = selected.size;
+    var pl = el.querySelector('[data-qs="qs-add-playlist"]');
+    var bin = el.querySelector('[data-qs="qs-bin-selected"]');
+    if (pl) pl.hidden = !(n > 0 && signedIn());
+    if (bin) bin.hidden = !(n > 0);
+  }
+
+  /* One picker for the whole selection: real playlists from the vault, no
+     invented destinations. */
+  function openBulkPlaylistPicker(idxs) {
+    var list = [];
+    try { list = (typeof customPlaylists !== "undefined" && customPlaylists) ? customPlaylists : []; } catch (e) {}
+    var overlay = document.createElement("div");
+    overlay.style.cssText = "position:fixed;inset:0;z-index:20600;background:rgba(0,0,0,.66);display:flex;align-items:center;justify-content:center";
+    var box = document.createElement("div");
+    box.style.cssText = "width:min(380px,92vw);border-radius:18px;padding:18px;background:linear-gradient(160deg,rgba(38,26,58,.96),rgba(10,9,22,.97));border:1px solid rgba(255,255,255,.15);color:#fff;font-family:inherit;box-shadow:0 30px 90px rgba(0,0,0,.6)";
+    box.innerHTML = '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><strong style="font-size:14px">Add ' + idxs.length + ' tracks to a playlist</strong><button type="button" data-close style="background:transparent;border:0;color:#fff;font-size:18px;cursor:pointer">&times;</button></div><div data-list></div>';
+    var listBox = box.querySelector("[data-list]");
+    listBox.innerHTML = list.map(function (p, pos) {
+      return '<button type="button" data-pl="' + pos + '" style="display:flex;align-items:center;justify-content:space-between;width:100%;padding:10px 12px;margin-bottom:6px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);color:#fff;cursor:pointer;text-align:left"><span>' + esc(p.name) + '</span><small style="color:rgba(255,255,255,.5)">' + ((p.tracks || []).length) + " tracks</small></button>";
+    }).join("") || '<p style="font-size:12px;color:rgba(255,255,255,.5)">No playlists yet — create one from the Vault.</p>';
+    listBox.onclick = function (e) {
+      var b = e.target.closest ? e.target.closest("[data-pl]") : null;
+      if (!b) return;
+      var pos = Number(b.getAttribute("data-pl"));
+      idxs.forEach(function (idx) { try { if (typeof addTrackToPlaylist === "function") addTrackToPlaylist(idx, pos); } catch (err) {} });
+      overlay.remove();
+      try { if (typeof showToast === "function") showToast("Added " + idxs.length + " tracks", "success", 2000); } catch (err) {}
+    };
+    box.querySelector("[data-close]").onclick = function () { overlay.remove(); };
+    overlay.onclick = function (e) { if (e.target === overlay) overlay.remove(); };
+    overlay.appendChild(box);
+    document.body.appendChild(overlay);
+  }
+
   function bind(pane) {
     var addSearch = pane.querySelector("#qs-add-search");
     var addResults = pane.querySelector("#qs-add-results");
@@ -419,6 +477,19 @@
         if (addSearch) addSearch.value = "";
         if (addResults) { addResults.innerHTML = ""; addResults.hidden = true; }
         render();
+        return;
+      }
+      var chk = e.target.closest ? e.target.closest("[data-qs-check]") : null;
+      if (chk) {
+        e.stopPropagation();
+        var ti = Number(chk.getAttribute("data-qs-check"));
+        if (selected.has(ti)) selected.delete(ti); else selected.add(ti);
+        var on = selected.has(ti);
+        chk.classList.toggle("is-on", on);
+        chk.setAttribute("aria-pressed", on ? "true" : "false");
+        var owner = chk.closest(".qs-row");
+        if (owner) owner.classList.toggle("is-selected", on);
+        updateSelectedTools();
         return;
       }
       var grip = e.target.closest ? e.target.closest(".qs-grip") : null;
@@ -452,9 +523,34 @@
         try {
           if (typeof trackQueue !== "undefined" && trackQueue && trackQueue.splice) trackQueue.splice(0, trackQueue.length);
         } catch (err) {}
+        selected.clear();
+        updateSelectedTools();
         try { if (typeof updateQueueBadge === "function") updateQueueBadge(); } catch (err) {}
         lastSignature = "";
         render();
+        return;
+      }
+      if (a === "qs-add-playlist") {
+        if (!selected.size || !signedIn()) return;
+        openBulkPlaylistPicker(Array.from(selected));
+        return;
+      }
+      if (a === "qs-bin-selected") {
+        if (!selected.size) return;
+        try {
+          if (typeof trackQueue !== "undefined" && trackQueue && trackQueue.length) {
+            for (var s = trackQueue.length - 1; s >= 0; s--) {
+              if (selected.has(trackQueue[s])) trackQueue.splice(s, 1);
+            }
+          }
+        } catch (err) {}
+        var removed = selected.size;
+        selected.clear();
+        try { if (typeof updateQueueBadge === "function") updateQueueBadge(); } catch (err) {}
+        updateSelectedTools();
+        lastSignature = "";
+        render();
+        notify("Removed " + removed + " tracks from the queue");
         return;
       }
       if (a === "qs-shuffle-order") {
@@ -497,10 +593,8 @@
 
     /* drag to reorder — from the grip only */
     pane.addEventListener("dragstart", function (e) {
-      var grip = e.target.closest ? e.target.closest(".qs-grip") : null;
-      if (!grip) { e.preventDefault(); return; }
-      var row = grip.closest(".qs-row");
-      if (!row) return;
+      var row = e.target.closest ? e.target.closest(".qs-row") : null;
+      if (!row) { e.preventDefault(); return; }
       dragQi = Number(row.getAttribute("data-qi"));
       lastDropRow = null;
       row.classList.add("is-dragging");

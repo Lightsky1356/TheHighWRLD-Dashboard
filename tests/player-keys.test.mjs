@@ -80,6 +80,7 @@ check("player sun circle removed", overhaul.includes('#player-sun{display:none!i
 const qs = read("queue-side.js");
 check("queue has clear-all and fast full shuffle only", qs.includes('data-qs="qs-shuffle-order"') && !qs.includes('data-qs="qs-play"') && !qs.includes('data-qs="qs-random10"') && qs.includes('trackQueue.splice(0, trackQueue.length)') && qs.includes('var arr = trackQueue;') && !qs.includes('arr.forEach(function (idx)'));
 check("now playing subline uses the album tag", qs.includes('getTrackAlbum(t) || ""'));
+check("queue has drag, multi-select, bulk playlist and bin", qs.includes('row.draggable = true') && qs.includes('data-qs-check=') && qs.includes('a === "qs-add-playlist"') && qs.includes('a === "qs-bin-selected"') && qs.includes('openBulkPlaylistPicker') && qs.includes('signedIn()'));
 check("track info panel overhauled and cover squared", overhaul.includes('#info-panel.info-panel{') && overhaul.includes('#info-title.info-value-title{') && overhaul.includes('.vinyl-container{border-radius:18px!important}') && overhaul.includes('#player-cover{object-fit:cover!important'));
 check("info panel keeps its original size", !overhaul.includes('width:400px!important') && !overhaul.includes('grid-template-columns:168px') && !overhaul.includes('padding:24px 28px 18px') && overhaul.includes('original size, fresh finish'));
 check("no footer strip", overhaul.includes('footer.foot .foot-brand{border-bottom:none!important}') && overhaul.includes('footer.foot .foot-bar{border-top:none!important}'));
