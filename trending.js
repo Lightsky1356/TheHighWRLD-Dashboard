@@ -12,7 +12,7 @@ function _smallCoverTrending(src) {
   if (window.__trendingMounted) return;
   window.__trendingMounted = true;
 
-  var LIMIT = 12;
+  var LIMIT = 30;
   var FALLBACK_COVER = "Juice-WRLD.png";
 
   function esc(s) {
@@ -171,7 +171,7 @@ function _smallCoverTrending(src) {
       statsHTML(items, days, total) +
       body +
       '<div class="trending-foot"><span class="trending-range">' + label + ' &middot; ' + Number(total || 0).toLocaleString() + ' plays</span>' +
-        '<button type="button" class="trending-more" id="trending-more">' + (expanded ? "Show top 12" : "Show top 30") + '</button></div>' +
+        '<button type="button" class="trending-more" id="trending-more">' + (expanded ? "Show top 30" : "Show top 12") + '</button></div>' +
       '</div>';
   }
 
@@ -330,7 +330,7 @@ function _smallCoverTrending(src) {
     if (!sec) { fetching = false; return; }
     var row = sec.querySelector("#trending-row");
     if (row && !silent) row.innerHTML = '<p class="trending-empty">Loading&hellip;</p>';
-    fetch("/api/trending?days=" + days + "&limit=" + (expanded ? 30 : LIMIT), { cache: "no-store" })
+    fetch("/api/trending?days=" + days + "&limit=" + (expanded ? 12 : LIMIT), { cache: "no-store" })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var payload = Array.isArray(d) ? { ok: true, trending: d, days: days, total_listens: 0 } : d;

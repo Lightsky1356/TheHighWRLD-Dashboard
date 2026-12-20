@@ -25,7 +25,7 @@ export async function onRequestGet(context) {
   try {
     const url = new URL(context.request.url);
     const days = Math.max(0, Math.min(90, Number(url.searchParams.get("days")) || 7));
-    const limit = Math.max(1, Math.min(25, Number(url.searchParams.get("limit")) || 10));
+    const limit = Math.max(1, Math.min(30, Number(url.searchParams.get("limit")) || 10));
     const db = context.env.wanted_vault;
 
     const where = days > 0 ? "WHERE ts >= datetime('now', '-' || ? || ' days')" : "";

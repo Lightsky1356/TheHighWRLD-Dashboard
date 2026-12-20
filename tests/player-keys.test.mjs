@@ -82,7 +82,7 @@ check("no footer strip", overhaul.includes('footer.foot .foot-brand{border-botto
 check("inner circle overhauled, feature cards reverted", overhaul.includes('#thw-social-panel .thw-social-tab[') && !overhaul.includes('#features-section>div:last-child'));
 check("rules, legal, partner and online panels overhauled", overhaul.includes('#thw-social-rules .thw-social-rules-card{') && overhaul.includes('#legal-info-overlay .legal-info-panel{') && overhaul.includes('#partner-dialog .modal-panel.hub-panel{') && overhaul.includes('#online-now-panel.online-now{'));
 check("trending has a compact mode", trend.includes('id="trending-compact"') && trend.includes('thw-trending-compact') && trend.includes('.trending-sec.is-compact .trending-grid{display:flex'));
-check("trending shows 12 and expands to 30", trend.includes('var LIMIT = 12;') && trend.includes('expanded ? 30 : LIMIT') && trend.includes('Show top 30') && trend.includes('Show top 12'));
+check("trending shows 30 with a 12-card option", trend.includes('var LIMIT = 30;') && trend.includes('expanded ? 12 : LIMIT') && read("functions/api/trending.js").includes('Math.min(30,'));
 check("borrowed shuffle-100 action", trend.includes('id="trending-shuffle100"') && trend.includes('Shuffled " + picks.length'));
 const cw = read("credits-wall.js");
 check("credits wall has a live filter", cw.includes('id="cwSearch"') && cw.includes('currentQuery') && cw.includes('data-cw-title=') && read("credits-wall.css").includes('.cw-search{'));
