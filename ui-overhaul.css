@@ -2,10 +2,13 @@
    Loaded after the other sheets; every rule is explicit so it wins over the
    older inline styles and the runtime-injected panel CSS. Styling only. */
 
-/* Disclaimer sits at the far left; the date/hints stay pinned right. */
+/* Disclaimer sits at the far left; the language and date sit at the far right. */
 footer.foot .foot-bar{justify-content:flex-start!important;padding-left:0!important}
 footer.foot .foot-note{margin-right:auto!important;text-align:left!important}
-footer.foot .foot-meta{margin-left:auto!important}
+footer.foot .foot-meta{margin-left:auto!important;display:flex;align-items:center;gap:12px}
+footer.foot .foot-bookmark-hint{order:1!important}
+footer.foot .foot-langs{order:2!important}
+footer.foot .foot-meta>span:not(.foot-bookmark-hint){order:3!important}
 /* Lift the bar a little when the deck is drawn, so it is not buried. */
 body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot .foot-bar{margin-top:14px!important;padding-top:14px!important}
 

@@ -715,6 +715,11 @@ window.addEventListener("message", function (event) {
   var target = data.page === "home" ? "home" : data.page;
   if (typeof window.switchAppPage === "function") window.switchAppPage(target);
 });
+/* The footer's "Updated" stamp follows the deploy day, never a stale date. */
+(function () {
+  var stamp = document.getElementById("foot-updated");
+  if (stamp) stamp.textContent = new Date().toISOString().slice(0, 10);
+})();
 /* Spinning ring on the deck and full-player play buttons while audio loads. */
 (function () {
   var a = document.querySelector("audio");
