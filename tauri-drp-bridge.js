@@ -9,12 +9,37 @@
   var invoke = internals.invoke.bind(internals);
   var callbacks = [];
   var last = "";
+  function call(cmd, args) {
+    return invoke(cmd, args).catch(function (e) {
+      var msg = (e && e.message) ? String(e.message) : String(e);
+      callbacks.forEach(function (cb) { try { cb({ type: "error", message: msg }); } catch (_) {} });
+      return Promise.reject(e);
+    });
+  }
   try {
     window.highwrld = {
-      getStatus: function () { return invoke("drp_status"); },
-      setEnabled: function (v) { return invoke("drp_set_enabled", { enabled: !!v }); },
-      setActivity: function (a) { return invoke("drp_set_activity", { activity: a || {} }); },
-      clearActivity: function () { return invoke("drp_clear"); },
+      getStatus: function () { return call("drp_status"); },
+      setEnabled: function (v) { return call("drp_set_enabled", { enabled: !!v }); },
+      setActivity: function (a) { return call("drp_set_activity", { activity: a || {} }); },
+      clearActivity: function () { return call("drp_clear"); },
+      /* The desktop build also mirrors these two settings. Without them the
+         settings panel throws before it ever starts presence reporting. */
+      getKeyboardShortcutsEnabled: function () {
+        var s = {};
+        try { s = JSON.parse(localStorage.getItem("wrldPlayerSettings") || "{}"); } catch (e) {}
+        return Promise.resolve({ enabled: s.keyboardShortcuts !== false });
+      },
+      setKeyboardShortcutsEnabled: function (v) {
+        var s = {};
+        try { s = JSON.parse(localStorage.getItem("wrldPlayerSettings") || "{}"); } catch (e) {}
+        s.keyboardShortcuts = !!v;
+        try { localStorage.setItem("wrldPlayerSettings", JSON.stringify(s)); } catch (e) {}
+        return Promise.resolve({ enabled: !!v });
+      },
+      onStatus: function (cb) {
+        if (typeof cb !== "function") return;
+        callbacks.push(cb);
+      },
       onDrpEvent: function (cb) {
         if (typeof cb !== "function") return;
         callbacks.push(cb);

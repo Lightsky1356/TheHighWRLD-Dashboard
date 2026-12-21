@@ -81,7 +81,7 @@ check("footer note far left and lifted with deck", overhaul.includes('footer.foo
 check("footer language and date pinned right with a live date", overhaul.includes('footer.foot .foot-langs{order:2!important}') && overhaul.includes('footer.foot .foot-meta>span:not(.foot-bookmark-hint){order:3!important}') && script.includes('document.getElementById("foot-updated")'));
 check("wrld log updated to v5.1", read("wrldlog-data.js").includes('version: "v5.1"') && read("wrldlog-data.js").includes('Player, Trending & Queue overhaul'));
 check("wrld log locks scrolling and touch", read("wrldlog.css").includes('html.wrldlog-scrolllock,') && read("wrldlog.css").includes('touch-action: none !important'));
-check("tauri desktop app gets a rich presence bridge", read("index.html").includes('tauri-drp-bridge.js?v=thw-v1') && read("sw.js").includes("'./tauri-drp-bridge.js?v=thw-v1'") && read("tauri-drp-bridge.js").includes('invoke("drp_set_activity"'));
+check("tauri desktop app gets a rich presence bridge", read("index.html").includes('tauri-drp-bridge.js?v=thw-v2') && read("sw.js").includes("'./tauri-drp-bridge.js?v=thw-v2'") && read("tauri-drp-bridge.js").includes('call("drp_set_activity"') && read("tauri-drp-bridge.js").includes('getKeyboardShortcutsEnabled'));
 check("rust app runs real Discord IPC", read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('DiscordIpcClient::new') && read("../TheHighWRLD-2.0/src-tauri/Cargo.toml").includes('discord-rich-presence'));
 check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
 const qs = read("queue-side.js");
