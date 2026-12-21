@@ -39,6 +39,12 @@
 
 window.THW_WRLDLOG = [
   {
+    version: "v5.1",
+    title: "Player, Trending & Queue overhaul",
+    chips: ["Trending in the WRLD rebuilt from real listen counts — 24h / 7d / 30d / All filters, Play all, Queue all, archive shuffle, live updates while you play, and a compact mode showing 12 with a 30-card option", "WRLD Player and playlist restyled — deep glass panels, squared cover art, a hidden playlist header label, and the track info panel kept at its original size with a fresh finish", "Queue panel upgraded — drag a whole row to reorder, a selection-mode toggle, add selected tracks to a playlist when signed in, and a bin button that removes the selection in one pass", "Housekeeping — the credits wall got a live title/artist filter, the footer glass now continues behind the deck and returns to normal when it is hidden, and the footer date follows the deploy day"],
+    notes: "Player, Trending & Queue overhaul · Trending in the WRLD rebuilt from real listen counts — 24h / 7d / 30d / All filters, Play all, Queue all, archive shuffle, live updates while you play, and a compact mode showing 12 with a 30-card option · WRLD Player and playlist restyled — deep glass panels, squared cover art, a hidden playlist header label, and the track info panel kept at its original size with a fresh finish · Queue panel upgraded — drag a whole row to reorder, a selection-mode toggle, add selected tracks to a playlist when signed in, and a bin button that removes the selection in one pass · Housekeeping — the credits wall got a live title/artist filter, the footer glass now continues behind the deck and returns to normal when it is hidden, and the footer date follows the deploy day",
+  },
+  {
     version: "v5.0",
     title: "Settings, Profile & Presence",
     chips: ["Settings rebuilt into a sidebar with tabs — Profile, Appearance, Playback, Notifications, Privacy, Account and Your suggestions; guests get a simplified panel with a link to sign in, and every section saves from within the tab it names", "Profile tab rebuilt into a real editor — a two-column preview rail beside the form: avatar & banner uploads, display name, readonly username, live 0/160 bio counter, favourite song search, banner cards (Top era default / Rank Fan '999' / your own image) · Discard & Save profile", "Live music presence — friends' rows and conversation headers show what each friend is listening to and play it with one tap · the window that silently returned nothing was fixed, so presence only appears while someone is listening and online"],

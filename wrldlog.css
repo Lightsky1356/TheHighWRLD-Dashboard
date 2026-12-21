@@ -264,4 +264,6 @@
    directly and would drop this lock on their way past - the same reason the
    Friends & Messages panel keeps its own. */
 html.wrldlog-vh-scrolllock,
-html.wrldlog-vh-scrolllock body { overflow: hidden !important; }
+html.wrldlog-vh-scrolllock body,
+html.wrldlog-scrolllock,
+html.wrldlog-scrolllock body { overflow: hidden !important; touch-action: none !important; overscroll-behavior: none !important; }
