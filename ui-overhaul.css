@@ -2,6 +2,13 @@
    Loaded after the other sheets; every rule is explicit so it wins over the
    older inline styles and the runtime-injected panel CSS. Styling only. */
 
+/* Disclaimer sits at the far left; the date/hints stay pinned right. */
+footer.foot .foot-bar{justify-content:flex-start!important;padding-left:0!important}
+footer.foot .foot-note{margin-right:auto!important;text-align:left!important}
+footer.foot .foot-meta{margin-left:auto!important}
+/* Lift the bar a little when the deck is drawn, so it is not buried. */
+body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot .foot-bar{margin-top:14px!important;padding-top:14px!important}
+
 /* No hairline strips in the footer. */
 footer.foot .foot-brand{border-bottom:none!important}
 footer.foot .foot-bar{border-top:none!important}
@@ -9,13 +16,13 @@ footer.foot .foot-bar{border-top:none!important}
 /* The faint circle behind the track title is not part of the cover art. */
 #player-sun{display:none!important}
 
-/* Close the empty strip between the footer text and the docked deck. */
+/* Extra footer space only while the deck is docked. With the deck hidden the
+   footer returns to its normal compact height. */
 footer.foot{padding-bottom:8px!important}
+body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot{padding-bottom:120px!important}
+body:has(#deck-player.hidden),body.deck-no-track{padding-bottom:0!important}
+@media (max-width:767px){footer.foot{padding-bottom:clamp(160px,calc(14vh + 120px),240px)!important}}
 @media (min-width:768px){#deck-player{top:auto!important;bottom:8px!important}}
-/* The footer glass carries down behind the docked deck. A fixed layer keeps
-   the body's bottom padding intact while matching the footer's surface. */
-body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:150px;z-index:0;pointer-events:none;background:linear-gradient(180deg,rgba(255,255,255,.02),rgba(8,6,20,.5));backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
-html.perf-lite body::after{backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important}
 
 /* The More menu shows every group at once - no inner scrollbar. */
 #nav-more-menu.nav-more-menu{max-height:none!important;overflow:visible!important;overflow-y:visible!important;overscroll-behavior:auto!important;-ms-overflow-style:auto!important}

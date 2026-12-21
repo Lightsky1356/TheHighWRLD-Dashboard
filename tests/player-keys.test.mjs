@@ -72,11 +72,12 @@ check("anonymous visitors can record plays", read("functions/api/listens/index.j
 check("footer glass fits the desktop deck position", read("design-system.css").includes('footer.foot{position:relative;z-index:1;padding-bottom:24px!important') && read("design-system.css").includes('html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px)') && read("design-system.css").includes('@media (max-width:767px){') && read("index.html").includes('<footer class="foot foot-glass">'));
 check("no strip above the footer glass", read("design-system.css").includes('border-top:none!important;box-shadow:none!important'));
 const overhaul = read("ui-overhaul.css");
-check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v16') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v16'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
+check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v18') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v18'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
 check("playlist header title hidden", overhaul.includes('.playlist-header-title{display:none!important}'));
 check("API docs borrowed from juicewrld.io", read("index.html").includes('class="api-facts"') && read("index.html").includes("fetch('/api/trending?days=7") && overhaul.includes('.api-facts{'));
 check("footer gap closed and More menu does not scroll", overhaul.includes('footer.foot{padding-bottom:120px!important}') && overhaul.includes('#deck-player{top:auto!important;bottom:8px!important}') && overhaul.includes('#nav-more-menu.nav-more-menu{max-height:none!important'));
-check("footer itself continues behind the deck", !overhaul.includes('body::after{content:""') && overhaul.includes('footer.foot{padding-bottom:120px!important}'));
+check("footer itself continues behind the deck", !overhaul.includes('body::after{content:""') && overhaul.includes('body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot{padding-bottom:120px!important}'));
+check("footer note far left and lifted with deck", overhaul.includes('footer.foot .foot-note{margin-right:auto!important') && overhaul.includes('footer.foot .foot-bar{margin-top:14px!important;padding-top:14px!important'));
 check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
 const qs = read("queue-side.js");
 check("queue has clear-all and fast full shuffle only", qs.includes('data-qs="qs-shuffle-order"') && !qs.includes('data-qs="qs-play"') && !qs.includes('data-qs="qs-random10"') && qs.includes('trackQueue.splice(0, trackQueue.length)') && qs.includes('var arr = trackQueue;') && !qs.includes('arr.forEach(function (idx)'));
