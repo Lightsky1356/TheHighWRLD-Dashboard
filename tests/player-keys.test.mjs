@@ -72,7 +72,7 @@ check("anonymous visitors can record plays", read("functions/api/listens/index.j
 check("footer glass fits the desktop deck position", read("design-system.css").includes('footer.foot{position:relative;z-index:1;padding-bottom:24px!important') && read("design-system.css").includes('html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px)') && read("design-system.css").includes('@media (max-width:767px){') && read("index.html").includes('<footer class="foot foot-glass">'));
 check("no strip above the footer glass", read("design-system.css").includes('border-top:none!important;box-shadow:none!important'));
 const overhaul = read("ui-overhaul.css");
-check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v15') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v15'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
+check("player, playlist and side panel overhauls are wired", read("index.html").includes('ui-overhaul.css?v=thw-v16') && read("sw.js").includes("'./ui-overhaul.css?v=thw-v16'") && overhaul.includes('#queue-side .qs-tab{') && overhaul.includes('#player-panel{') && overhaul.includes('#playlist-panel{'));
 check("playlist header title hidden", overhaul.includes('.playlist-header-title{display:none!important}'));
 check("API docs borrowed from juicewrld.io", read("index.html").includes('class="api-facts"') && read("index.html").includes("fetch('/api/trending?days=7") && overhaul.includes('.api-facts{'));
 check("footer gap closed and More menu does not scroll", overhaul.includes('footer.foot{padding-bottom:120px!important}') && overhaul.includes('#deck-player{top:auto!important;bottom:8px!important}') && overhaul.includes('#nav-more-menu.nav-more-menu{max-height:none!important'));
@@ -97,7 +97,7 @@ check("credits wall has a live filter", cw.includes('id="cwSearch"') && cw.inclu
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
-check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v64'));
+check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v65'));
 check("legal-info routes /delete-request in-app", read("legal-info.js").includes('"/delete-request": "delete-request"'));
 check("account routes map delete-request", read("account.js").includes('"delete-request": "/delete-request"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));

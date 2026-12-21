@@ -383,8 +383,11 @@ html[data-blobs="off"] .th-blob{display:none!important}
 footer.foot{position:relative;z-index:1;padding-bottom:24px!important;background:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,.025) 28%,rgba(8,6,20,.5));border-top:none!important;box-shadow:none!important;backdrop-filter:blur(18px) saturate(1.4);-webkit-backdrop-filter:blur(18px) saturate(1.4)}
 html.perf-lite footer.foot.foot-glass{backdrop-filter:blur(18px) saturate(1.4)!important;-webkit-backdrop-filter:blur(18px) saturate(1.4)!important}
 body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)){padding-bottom:0!important}
+/* Only hold the deck's space while it is actually shown; a hidden deck gives
+   the footer its normal footprint back. */
+body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot{padding-bottom:120px!important}
 @media (max-width:767px){
-  footer.foot{padding-bottom:clamp(160px,calc(14vh + 120px),240px)!important}
+  body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot{padding-bottom:clamp(160px,calc(14vh + 120px),240px)!important}
 }
 
 /* Spinning ring around the play buttons while a track's audio is loading. */
