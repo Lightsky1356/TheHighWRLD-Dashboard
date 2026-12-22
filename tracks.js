@@ -3245,5 +3245,16 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Star%20Of%20The%20Show.png",
     producer: "Nick Mira",
     year: "2018"
+  },
+  {
+    title: "AP Tik Tok",
+    tag: "AP Tik Tok",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/AP%20Tik%20Tok.mp3",
+    duration: 169,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/AP%20TikTok.png",
+    producer: "",
+    year: ""
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});
