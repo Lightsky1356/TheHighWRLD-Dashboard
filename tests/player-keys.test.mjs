@@ -86,6 +86,7 @@ check("rust app runs real Discord IPC", read("../TheHighWRLD-2.0/src-tauri/src/r
 check("discord presence uses Listening type and progress bar", read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('ActivityType::Listening') && read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('ts.end(start + duration)'));
 check("paused presence keeps title clean and counts paused time", !read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('(Paused)"') && read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('if !paused && duration > 0') && read("player-settings.js").includes('startedAt: (audio && audio.paused)'));
 check("profile gate hides playlists and offers retry", read("playlists-ui.js").includes('body.querySelector(".pv2-signin h2")') && read("profile.js").includes("Your profile couldn\\'t be loaded"));
+check("desktop page shows new preview and sign-in DRP benefits", read("index.html").includes('thw-app-preview-v2.png?v=thw-v1') && read("sw.js").includes("'./thw-app-preview-v2.png?v=thw-v1'") && read("index.html").includes('When you sign in') && read("index.html").includes('Discord Rich Presence'));
 check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
 const qs = read("queue-side.js");
 check("queue has clear-all and fast full shuffle only", qs.includes('data-qs="qs-shuffle-order"') && !qs.includes('data-qs="qs-play"') && !qs.includes('data-qs="qs-random10"') && qs.includes('trackQueue.splice(0, trackQueue.length)') && qs.includes('var arr = trackQueue;') && !qs.includes('arr.forEach(function (idx)'));
