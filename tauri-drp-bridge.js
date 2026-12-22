@@ -1,27 +1,65 @@
-/* The Rust/Tauri EXE exposes Tauri IPC, not Electron's window.highwrld object.
-   This adapter gives the player settings the same API it already understands,
-   so Discord Rich Presence can be turned on from the real desktop app. */
+/* The Rust/Tauri EXE cannot invoke app-defined IPC commands from the remote
+   dashboard origin (the ACL blocks them). Tauri's event plugin is allowed, so
+   this bridge speaks "drp-command" / "drp-event" over that channel and exposes
+   the same API the player settings already understands. */
 (function () {
   "use strict";
   if (window.highwrld) return;
   var internals = window.__TAURI_INTERNALS__;
-  if (!internals || typeof internals.invoke !== "function") return;
-  var invoke = internals.invoke.bind(internals);
+  if (!internals || typeof internals.invoke !== "function" || typeof internals.transformCallback !== "function") return;
+
   var callbacks = [];
-  var last = "";
-  function call(cmd, args) {
-    return invoke(cmd, args).catch(function (e) {
-      var msg = (e && e.message) ? String(e.message) : String(e);
-      callbacks.forEach(function (cb) { try { cb({ type: "error", message: msg }); } catch (_) {} });
-      return Promise.reject(e);
+  var pending = {};
+  var seq = 1;
+  var lastStatus = "";
+
+  function push(payload) {
+    callbacks.forEach(function (cb) { try { cb(payload); } catch (e) {} });
+  }
+
+  function request(action, args) {
+    return new Promise(function (resolve, reject) {
+      var id = seq++;
+      pending[id] = { resolve: resolve, reject: reject };
+      internals.invoke("plugin:event|emit", {
+        event: "drp-command",
+        payload: { id: id, action: action, args: args || {} }
+      }).catch(function (e) {
+        delete pending[id];
+        push({ type: "error", message: String((e && e.message) || e) });
+        reject(e);
+      });
     });
   }
+
+  try {
+    internals.invoke("plugin:event|listen", {
+      event: "drp-event",
+      target: { kind: "Any" },
+      handler: internals.transformCallback(function (event) {
+        var p = event && event.payload;
+        if (typeof p === "string") {
+          try { p = JSON.parse(p); } catch (e) { return; }
+        }
+        if (!p) return;
+        if (p.id && pending[p.id]) {
+          var q = pending[p.id];
+          delete pending[p.id];
+          if (p.ok) q.resolve(p.result);
+          else q.reject(new Error(String(p.error || "Discord Rich Presence failed")));
+          return;
+        }
+        push(p);
+      })
+    }).catch(function () {});
+  } catch (e) {}
+
   try {
     window.highwrld = {
-      getStatus: function () { return call("drp_status"); },
-      setEnabled: function (v) { return call("drp_set_enabled", { enabled: !!v }); },
-      setActivity: function (a) { return call("drp_set_activity", { activity: a || {} }); },
-      clearActivity: function () { return call("drp_clear"); },
+      getStatus: function () { return request("status"); },
+      setEnabled: function (v) { return request("setEnabled", { enabled: !!v }); },
+      setActivity: function (a) { return request("setActivity", { activity: a || {} }); },
+      clearActivity: function () { return request("clear"); },
       /* The desktop build also mirrors these two settings. Without them the
          settings panel throws before it ever starts presence reporting. */
       getKeyboardShortcutsEnabled: function () {
@@ -36,27 +74,19 @@
         try { localStorage.setItem("wrldPlayerSettings", JSON.stringify(s)); } catch (e) {}
         return Promise.resolve({ enabled: !!v });
       },
-      onStatus: function (cb) {
-        if (typeof cb !== "function") return;
-        callbacks.push(cb);
-      },
-      onDrpEvent: function (cb) {
-        if (typeof cb !== "function") return;
-        callbacks.push(cb);
-      }
+      onStatus: function (cb) { if (typeof cb === "function") callbacks.push(cb); },
+      onDrpEvent: function (cb) { if (typeof cb === "function") callbacks.push(cb); }
     };
     document.documentElement.classList.add("is-desktop-app");
-    /* The Rust side owns the connection. Push status changes into the same
-       event shape the Electron build reports, without hammering IPC. */
+
+    /* Push status changes into the same event shape the Electron build used. */
     setInterval(function () {
       if (!callbacks.length || document.hidden) return;
-      invoke("drp_status").then(function (status) {
+      request("status").then(function (status) {
         var sig = JSON.stringify(status || {});
-        if (sig === last) return;
-        last = sig;
-        callbacks.forEach(function (cb) {
-          try { cb({ type: "status", status: status || {} }); } catch (e) {}
-        });
+        if (sig === lastStatus) return;
+        lastStatus = sig;
+        push({ type: "status", status: status || {} });
       }).catch(function () {});
     }, 2000);
   } catch (e) {}
