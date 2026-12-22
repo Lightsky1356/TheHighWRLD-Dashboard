@@ -296,7 +296,9 @@
         album: album,
         cover: coverUrl,
         duration: dur,
-        startedAt: dur ? Math.round(Date.now() / 1000 - (audio.currentTime || 0)) : 0,
+        /* When paused, the Discord clock counts how long the song has been
+           paused; while playing it shows the current song position. */
+        startedAt: (audio && audio.paused) ? Math.round(Date.now() / 1000) : (dur ? Math.round(Date.now() / 1000 - (audio.currentTime || 0)) : 0),
         paused: !!(audio && audio.paused)
       }).catch(function(){});
     }catch(e){}
