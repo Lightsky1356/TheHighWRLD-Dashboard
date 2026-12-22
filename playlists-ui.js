@@ -263,6 +263,8 @@
   function mountManager() {
     var body = document.getElementById("profilePageBody");
     if (!body || !isSelfProfile() || document.getElementById(WID)) return;
+    /* No playlists block on the sign-in / error / private gate states. */
+    if (body.querySelector(".pv2-signin h2")) return;
     css();
     var v2 = !!window.__THW_PROFILE_V2;
     var div = document.createElement("div");

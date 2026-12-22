@@ -545,6 +545,15 @@
   }
 
   function signInGate() {
+    var signed = false;
+    try { signed = !!localStorage.getItem("wantedAuthUser") || signedInNow(); } catch (e) {}
+    if (signed) {
+      /* The nav avatar says signed in while the profile server returned no
+         record. Telling them to sign in again is wrong - offer a retry. */
+      return '<div class="pv2-signin"><i class="fas fa-triangle-exclamation"></i><h2>Your profile couldn\'t be loaded</h2>' +
+        '<p>You are signed in on this device, but the profile server didn\'t answer. Try again in a moment.</p>' +
+        '<button type="button" class="pv2-link" onclick="if(window.openProfile)window.openProfile()"><i class="fas fa-rotate-right"></i> Retry</button></div>';
+    }
     return '<div class="pv2-signin"><i class="fas fa-user-lock"></i><h2>Your profile lives here</h2><p>Sign in and the page fills with your plays, your level, your top songs, your eras.</p><button type="button" class="pv2-link" onclick="if(window.switchAppPage)window.switchAppPage(\'login\')"><i class="fas fa-right-to-bracket"></i> Sign in</button></div>';
   }
 

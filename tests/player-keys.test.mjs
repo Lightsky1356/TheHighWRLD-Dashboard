@@ -83,6 +83,8 @@ check("wrld log updated to v5.1", read("wrldlog-data.js").includes('version: "v5
 check("wrld log locks scrolling and touch", read("wrldlog.css").includes('html.wrldlog-scrolllock,') && read("wrldlog.css").includes('touch-action: none !important'));
 check("tauri desktop app gets a rich presence bridge", read("index.html").includes('tauri-drp-bridge.js?v=thw-v3') && read("sw.js").includes("'./tauri-drp-bridge.js?v=thw-v3'") && read("tauri-drp-bridge.js").includes('plugin:event|emit') && read("tauri-drp-bridge.js").includes('drp-command') && read("tauri-drp-bridge.js").includes('getKeyboardShortcutsEnabled'));
 check("rust app runs real Discord IPC", read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('DiscordIpcClient::new') && read("../TheHighWRLD-2.0/src-tauri/Cargo.toml").includes('discord-rich-presence'));
+check("discord presence uses Listening type and progress bar", read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('ActivityType::Listening') && read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('ts.end(start + duration)'));
+check("profile gate hides playlists and offers retry", read("playlists-ui.js").includes('body.querySelector(".pv2-signin h2")') && read("profile.js").includes("Your profile couldn\\'t be loaded"));
 check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
 const qs = read("queue-side.js");
 check("queue has clear-all and fast full shuffle only", qs.includes('data-qs="qs-shuffle-order"') && !qs.includes('data-qs="qs-play"') && !qs.includes('data-qs="qs-random10"') && qs.includes('trackQueue.splice(0, trackQueue.length)') && qs.includes('var arr = trackQueue;') && !qs.includes('arr.forEach(function (idx)'));
