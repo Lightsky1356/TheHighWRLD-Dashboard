@@ -261,6 +261,8 @@
   }
 
   function mountManager() {
+    /* The profile page no longer carries the My Playlists block. */
+    return;
     var body = document.getElementById("profilePageBody");
     if (!body || !isSelfProfile() || document.getElementById(WID)) return;
     /* No playlists block on the sign-in / error / private gate states. */

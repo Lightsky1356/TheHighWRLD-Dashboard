@@ -934,9 +934,29 @@
     var gen = ++_profileRenderGen;
     function current() { return gen === _profileRenderGen && document.getElementById("profilePageBody") === host; }
     host.classList.remove("cmp-profile-host");
-    host.innerHTML = '<div class="pv2-signin"><i class="fas fa-circle-notch fa-spin"></i><p>Loading your profile&hellip;</p></div>';
+    /* Show the last known self profile instantly, then refresh it in place. */
+    var cached = null;
+    try {
+      if (isSelfView()) {
+        var raw = sessionStorage.getItem("thw_profile_self_cache");
+        if (raw) cached = JSON.parse(raw);
+      }
+    } catch (e) {}
+    if (cached && cached.profile) {
+      try {
+        if (!Array.isArray(cached.profile.links)) cached.profile.links = [];
+        host.innerHTML = '<div class="pv2-page">' + buildPage(cached.profile, cached.xp, true) + '</div>';
+        bindCopy(host, cached.profile);
+        bindSongs(host);
+      } catch (e) {}
+    } else {
+      host.innerHTML = '<div class="pv2-signin"><i class="fas fa-circle-notch fa-spin"></i><p>Loading your profile&hellip;</p></div>';
+    }
     loadData().then(function (d) {
       if (!current()) return; /* a newer profile was opened while this one loaded */
+      if (d && d.self && d.profile && d.profile.ok !== false) {
+        try { sessionStorage.setItem("thw_profile_self_cache", JSON.stringify(d)); } catch (e) {}
+      }
       if (!d || !d.profile) { host.innerHTML = '<div class="pv2-page">' + signInGate() + '</div>'; return; }
       if (d.profile.ok === false) { host.innerHTML = '<div class="pv2-page">' + signInGate() + '</div>'; return; }
       if (d.profile.hidden) { host.innerHTML = '<div class="pv2-page">' + privateGate() + '</div>'; return; }

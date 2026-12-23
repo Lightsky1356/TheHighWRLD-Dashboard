@@ -113,7 +113,7 @@ check("credits wall has a live filter", cw.includes('id="cwSearch"') && cw.inclu
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
-check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v69'));
+check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v70'));
 check("legal-info routes /delete-request in-app", read("legal-info.js").includes('"/delete-request": "delete-request"'));
 check("account routes map delete-request", read("account.js").includes('"delete-request": "/delete-request"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));

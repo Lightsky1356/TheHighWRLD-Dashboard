@@ -2629,11 +2629,11 @@ const trackList=[
     year: "2018"
   },
   {
-    title: "AP TikTok (Sessions)",
-    tag: "AP TikTok (2019 My Year) (Sessions) (DRFL)",
+    title: "AP TikTok",
+    tag: "AP TikTok (2019 My Year) (DRFL)",
     artist: "Juice WRLD",
     category: "leaks",
-    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/AP%20TikTok%20(DRFL)%20(Sessions).mp3",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/AP%20TikTok.mp3",
     duration: 1109,
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/AP%20TikTok.png",
     producer: "Ilya Salmanzadeh & Max Martin",
