@@ -724,8 +724,12 @@ window.addEventListener("message", function (event) {
 (function () {
   var a = document.querySelector("audio");
   if (!a) return;
-  var buttons = [document.getElementById("deck-play"), document.getElementById("play-btn")];
   var set = function (on) {
+    var buttons = [
+      document.getElementById("deck-play"),
+      document.getElementById("play-btn"),
+      document.querySelector(".dpl-play")
+    ];
     buttons.forEach(function (b) { if (b) b.classList.toggle("is-loading", !!on); });
   };
   a.addEventListener("loadstart", function () { set(true); });

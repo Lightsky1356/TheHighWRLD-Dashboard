@@ -403,8 +403,8 @@ body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.f
 #ps-nav-drp.drp-err .drp-dot{background:#fb7185!important;box-shadow:0 0 8px rgba(251,113,133,.7)}
 
 /* Spinning ring around the play buttons while a track's audio is loading. */
-#play-btn,#deck-play{position:relative}
-#play-btn.is-loading::after,#deck-play.is-loading::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:#fbbf24;border-right-color:rgba(251,191,36,.45);animation:thw-play-spin .7s linear infinite;pointer-events:none;z-index:1}
+#play-btn,#deck-play,.dpl-play{position:relative}
+#play-btn.is-loading::after,#deck-play.is-loading::after,.dpl-play.is-loading::after{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px solid rgba(255,255,255,.12);border-top-color:#fbbf24;border-right-color:rgba(251,191,36,.45);animation:thw-play-spin .7s linear infinite;pointer-events:none;z-index:1}
 @keyframes thw-play-spin{to{transform:rotate(360deg)}}
 
 /* iOS home-screen apps cannot expose reliable lock-screen media controls. Offer

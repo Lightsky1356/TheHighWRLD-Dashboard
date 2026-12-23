@@ -559,7 +559,12 @@
       ".deck-expand-btn{display:flex}" +
 
       /* responsive: shorter screens tighten the column */
-      "@media (max-height:760px){.dpl-cover{width:min(44%,420px)}.dpl-title{margin-top:14px;font-size:clamp(20px,2.2vw,26px)}}" +
+      "@media (max-height:760px){" +
+        ".dpl-left{justify-content:flex-start;padding-top:8px;padding-bottom:28px}" +
+        ".dpl-cover{width:min(28vh,240px);flex-shrink:0}" +
+        ".dpl-titlerow{margin-top:10px}" +
+        ".dpl-title{margin-top:0;font-size:clamp(18px,2vw,24px)}" +
+      "}" +
       "@media (max-width:1100px){.dpl-body{grid-template-columns:minmax(0,1.1fr) minmax(380px,1fr);gap:18px;padding-left:22px;padding-right:22px}}" +
       "@media (max-width:880px){.dpl-body{grid-template-columns:1fr;overflow-y:auto}.dpl-left{justify-content:flex-start}.dpl-right{min-height:420px}}" +
 
