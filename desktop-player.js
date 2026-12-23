@@ -619,7 +619,7 @@
             '<button type="button" class="dpl-act" data-dpl="lyrics" aria-label="Synced lyrics" title="Synced lyrics"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
             '<button type="button" class="dpl-act" data-dpl="songpage" aria-label="Open the song page" title="Open the song page"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>' +
           '</div>' +
-          '<p class="dpl-meta"><span class="dpl-meta-tag"><i class="fas fa-asterisk" aria-hidden="true"></i><span data-dpl="album">Session edit</span></span><span class="dpl-meta-artists" data-dpl="artist">' + esc(artist) + '</span></p>' +
+          '<p class="dpl-meta"><span class="dpl-meta-tag"><i class="fas fa-asterisk" aria-hidden="true"></i><span data-dpl="album">' + esc(tag || "") + '</span></span><span class="dpl-meta-artists" data-dpl="artist">' + esc(artist) + '</span></p>' +
           '<div class="dpl-chips">' +
             '<span class="dpl-chip ' + chipClass + '" data-dpl="chip-cat">' + esc(catLabel(t) || "") + '</span>' +
             '<span class="dpl-chip chip-era" data-dpl="chip-era">' + esc(eraName(t)) + '</span>' +
