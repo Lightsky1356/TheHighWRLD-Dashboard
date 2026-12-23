@@ -184,6 +184,24 @@
     }
   }
 
+  function drpWho(){
+    try{
+      var u = JSON.parse(localStorage.getItem('wantedAuthUser') || '{}');
+      return u.username || u.name || u.display_name || '';
+    }catch(e){ return ''; }
+  }
+  function setDrpWho(who, connected){
+    var badge = document.getElementById('ps-drp-who');
+    if(!badge) return;
+    if(who && connected){
+      badge.hidden = false;
+      var b = badge.querySelector('b');
+      if(b) b.textContent = String(who).replace(/^@/, '');
+    } else {
+      badge.hidden = true;
+    }
+  }
+
   function applyDrpGate(){
     var drpToggle = document.getElementById('ps-drp-toggle');
     var drpDesc = document.getElementById('ps-drp-desc');
@@ -210,7 +228,8 @@
     }
     drpToggle.disabled = false;
     if(row) row.style.opacity = '';
-    if(drpDesc) drpDesc.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile. (Connect Discord to your account)';
+    if(drpDesc) drpDesc.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile.';
+    setDrpWho(drpWho(), false);
     window.highwrld.getStatus().then(function(s){
       drpToggle.checked = !!(s && s.enabled);
       refreshDrpStatus(s);
@@ -241,17 +260,17 @@
     if(!enabled){
       el.className = 'drp-off';
       if(txtEl) txtEl.textContent = 'Off';
+      setDrpWho('', false);
       return;
     }
     if(connected){
       el.className = 'drp-ok';
-      var who = '';
-      try{
-        var u = JSON.parse(localStorage.getItem('wantedAuthUser') || '{}');
-        who = u.username || u.name || u.display_name || '';
-      }catch(e){}
+      var who = drpWho();
       if(txtEl) txtEl.textContent = who ? 'Connected as ' + who : 'Connected';
       el.title = who ? 'Discord Rich Presence connected as ' + who : 'Discord Rich Presence connected';
+      var dWho = document.getElementById('ps-drp-desc');
+      if(dWho) dWho.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile.';
+      setDrpWho(who, true);
       return;
     }
     var err = s.error ? String(s.error) : '';
@@ -262,12 +281,14 @@
       el.title = 'Discord Rich Presence error: ' + err;
       var d = document.getElementById('ps-drp-desc');
       if(d) d.textContent = 'Discord Rich Presence error: ' + err;
+      setDrpWho('', false);
       return;
     }
     el.className = 'drp-wait';
     if(txtEl) txtEl.textContent = 'Connecting\u2026';
     var dOk = document.getElementById('ps-drp-desc');
-    if(dOk) dOk.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile. (Connect Discord to your account)';
+    if(dOk) dOk.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile.';
+    setDrpWho('', false);
   }
 
   /* ---------------------------------------------- Discord Rich Presence
