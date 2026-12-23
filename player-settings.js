@@ -344,6 +344,16 @@
     }catch(e){}
   }
 
+  /* When Discord isn't ready yet, setActivity fails silently. Retry a few
+     times at short intervals so the current track shows up as soon as Discord
+     answers, instead of waiting for the next track change or the slow beat. */
+  function drpReportWithRetry(tries){
+    if(!isElectron || !window.highwrld || typeof window.highwrld.setActivity !== 'function') return;
+    drpReport();
+    if(tries <= 0) return;
+    setTimeout(function(){ drpReportWithRetry(tries - 1); }, 1200);
+  }
+
   /* Switching track fires a burst of events - the title changes, playback starts,
      metadata loads - and Discord only needs to be told once. Sending each one
      spends its rate-limit budget, and the extras get rejected, which left the
@@ -439,11 +449,10 @@
         if(payload && payload.type === 'status'){
           var st = payload.status || {};
           try { sayAboutDiscord(st); } catch (e) {}
-          /* looked up here on purpose: these live inside init() and applyDrpGate(),
-             so referencing them from this scope would throw under Electron */
           var tgl = document.getElementById('ps-drp-toggle');
           if(tgl){ tgl.checked = !!st.enabled; }
           refreshDrpStatus(st);
+          if(st.enabled && st.available){ drpReport(); }
           var desc = document.getElementById('ps-drp-desc');
           if(desc){
             if(drpDefaultDesc === null) drpDefaultDesc = desc.textContent;
@@ -636,7 +645,8 @@
           if(this.checked){
             refreshDrpStatus({enabled:true});
           }
-          window.highwrld.setEnabled(this.checked).then(function(){if(window.highwrld.getStatus){window.highwrld.getStatus().then(function(s){refreshDrpStatus(s); drpReport();}).catch(function(){});}}).catch(function(){});
+          var nowOn = this.checked;
+          window.highwrld.setEnabled(this.checked).then(function(){if(window.highwrld.getStatus){window.highwrld.getStatus().then(function(s){refreshDrpStatus(s); if(nowOn){drpReportWithRetry(5);}else{window.highwrld.clearActivity();}}).catch(function(){});}}).catch(function(){});
         }
       });
     }
