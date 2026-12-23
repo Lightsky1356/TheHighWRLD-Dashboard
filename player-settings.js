@@ -254,8 +254,20 @@
       el.title = who ? 'Discord Rich Presence connected as ' + who : 'Discord Rich Presence connected';
       return;
     }
+    var err = s.error ? String(s.error) : '';
+    if(err){
+      el.className = 'drp-err';
+      var short = err.length > 38 ? err.slice(0, 38) + '\u2026' : err;
+      if(txtEl) txtEl.textContent = 'Error: ' + short;
+      el.title = 'Discord Rich Presence error: ' + err;
+      var d = document.getElementById('ps-drp-desc');
+      if(d) d.textContent = 'Discord Rich Presence error: ' + err;
+      return;
+    }
     el.className = 'drp-wait';
     if(txtEl) txtEl.textContent = 'Connecting\u2026';
+    var dOk = document.getElementById('ps-drp-desc');
+    if(dOk) dOk.textContent = 'Display what you\'re listening to in the WRLD Player on your Discord profile. (Connect Discord to your account)';
   }
 
   /* ---------------------------------------------- Discord Rich Presence
