@@ -245,7 +245,13 @@
     }
     if(connected){
       el.className = 'drp-ok';
-      if(txtEl) txtEl.textContent = 'Connected';
+      var who = '';
+      try{
+        var u = JSON.parse(localStorage.getItem('wantedAuthUser') || '{}');
+        who = u.username || u.name || u.display_name || '';
+      }catch(e){}
+      if(txtEl) txtEl.textContent = who ? 'Connected as ' + who : 'Connected';
+      el.title = who ? 'Discord Rich Presence connected as ' + who : 'Discord Rich Presence connected';
       return;
     }
     el.className = 'drp-wait';
@@ -308,11 +314,11 @@
      metadata loads - and Discord only needs to be told once. Sending each one
      spends its rate-limit budget, and the extras get rejected, which left the
      old track sitting on the profile until something else pushed an update. */
-  var drpTimer = null;
   function scheduleDrpReport(){
     if(!isElectron || !window.highwrld) return;
-    if(drpTimer) clearTimeout(drpTimer);
-    drpTimer = setTimeout(function(){ drpTimer = null; drpReport(); }, 250);
+    /* Send immediately: a debounce left the old song on Discord for a beat
+       after every track switch. */
+    drpReport();
   }
 
   function bindDrpReporting(){
@@ -335,7 +341,8 @@
       /* Discord rate-limits updates (the main process retries and dedupes), so a
          slow beat is enough here: this catches a switch whose event lands after
          one of the bursts above, plus any drift the observers miss entirely. */
-      setInterval(function () { if (!document.hidden) scheduleDrpReport(); }, 4000);
+      /* Slow safety net only - real updates are sent on every event above. */
+      setInterval(function () { if (!document.hidden) scheduleDrpReport(); }, 15000);
     }
     if(typeof window.highwrld.onDrpEvent === 'function'){
       var drpUnavailable = 'Discord Rich Presence needs the Discord desktop app running, and this build has no Discord client id yet.';
