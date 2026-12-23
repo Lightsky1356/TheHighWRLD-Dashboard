@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v848';
+const VERSION = 'thw-v849';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -149,7 +149,7 @@ const PRECACHE = [
   './user-relations.js?v=thw-v3',
   './user-menu.js?v=thw-v8',
   './tauri-drp-bridge.js?v=thw-v3',
-  './player-settings.js?v=thw-v34',
+  './player-settings.js?v=thw-v35',
   './profile.js?v=thw-v73',
   './profile.css?v=thw-v34',
   './cover-pref.js?v=thw-v16',

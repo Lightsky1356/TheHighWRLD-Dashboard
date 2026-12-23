@@ -233,6 +233,7 @@
     window.highwrld.getStatus().then(function(s){
       drpToggle.checked = !!(s && s.enabled);
       refreshDrpStatus(s);
+      drpReport();
     }).catch(function(){});
   }
 
@@ -635,7 +636,7 @@
           if(this.checked){
             refreshDrpStatus({enabled:true});
           }
-          window.highwrld.setEnabled(this.checked).then(function(){if(window.highwrld.getStatus){window.highwrld.getStatus().then(function(s){refreshDrpStatus(s);}).catch(function(){});}}).catch(function(){});
+          window.highwrld.setEnabled(this.checked).then(function(){if(window.highwrld.getStatus){window.highwrld.getStatus().then(function(s){refreshDrpStatus(s); drpReport();}).catch(function(){});}}).catch(function(){});
         }
       });
     }
