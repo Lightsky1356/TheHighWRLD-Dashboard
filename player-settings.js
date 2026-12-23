@@ -276,7 +276,7 @@
     var err = s.error ? String(s.error) : '';
     if(err){
       el.className = 'drp-err';
-      var short = err.length > 38 ? err.slice(0, 38) + '\u2026' : err;
+      var short = err.length > 22 ? err.slice(0, 22) + '\u2026' : err;
       if(txtEl) txtEl.textContent = 'Error: ' + short;
       el.title = 'Discord Rich Presence error: ' + err;
       var d = document.getElementById('ps-drp-desc');

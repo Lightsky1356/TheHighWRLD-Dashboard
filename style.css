@@ -117,7 +117,7 @@ body.drp-desktop #ps-nav-drp{display:inline-flex}
 #ps-nav-drp.drp-off .drp-dot{background:#64748b}
 #ps-nav-drp.drp-wait{color:#fbbf24}
 #ps-nav-drp.drp-wait .drp-dot{background:#f59e0b;box-shadow:0 0 6px rgba(245,158,11,.6)}
-#ps-nav-drp.drp-wait .drp-ico{animation:drpSpin 1s linear infinite}
+#ps-nav-drp.drp-wait .drp-ico{animation:drpSpin .6s linear infinite}
 #ps-nav-drp.drp-ok{color:#4ade80;border-color:rgba(34,197,94,.3);background:rgba(34,197,94,.08)}
 #ps-nav-drp.drp-ok .drp-dot{background:#4ade80;box-shadow:0 0 6px rgba(74,222,128,.6)}
 @keyframes drpSpin{to{transform:rotate(360deg)}}
