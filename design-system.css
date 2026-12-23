@@ -356,6 +356,10 @@ html[data-blobs="off"] .th-blob{display:none!important}
 .thw-app-smart strong{color:rgba(255,255,255,.72)}
 .thw-app-shot{margin:36px 0 0;border-radius:18px;overflow:hidden;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.02)}
 .thw-app-shot img{display:block;width:100%;height:auto}
+.thw-drp-shots{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.thw-drp-shots figure{margin:0;padding:14px;border-radius:16px;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.09)}
+.thw-drp-shots img{display:block;width:100%;height:auto;border-radius:10px}
+.thw-drp-shots figcaption{margin-top:10px;font-size:11.5px;color:rgba(255,255,255,.55);text-align:center}
 .thw-app-sec{margin-top:44px}
 .thw-app-sec h2{font-size:22px;font-weight:800;margin:0 0 18px;color:#fff}
 .thw-app-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}

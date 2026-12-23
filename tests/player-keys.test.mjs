@@ -87,6 +87,8 @@ check("discord presence uses Listening type and progress bar", read("../TheHighW
 check("paused presence keeps title clean and counts paused time", !read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('(Paused)"') && read("../TheHighWRLD-2.0/src-tauri/src/rpc.rs").includes('if !paused && duration > 0') && read("player-settings.js").includes('startedAt: (audio && audio.paused)'));
 check("profile gate hides playlists and offers retry", read("playlists-ui.js").includes('body.querySelector(".pv2-signin h2")') && read("profile.js").includes("Your profile couldn\\'t be loaded"));
 check("desktop page shows new preview and sign-in DRP benefits", read("index.html").includes('thw-app-preview-v2.png?v=thw-v1') && read("sw.js").includes("'./thw-app-preview-v2.png?v=thw-v1'") && read("index.html").includes('When you sign in') && read("index.html").includes('Discord Rich Presence'));
+check("desktop page shows both Discord presence previews", read("index.html").includes('thw-drp-playing.png?v=thw-v1') && read("index.html").includes('thw-drp-paused.png?v=thw-v1') && read("sw.js").includes("'./thw-drp-playing.png?v=thw-v1'") && read("sw.js").includes("'./thw-drp-paused.png?v=thw-v1'"));
+check("installer has language selector, TOS and startup option", read("../TheHighWRLD-2.0/src-tauri/tauri.conf.json").includes('"licenseFile": "TOS.txt"') && read("../TheHighWRLD-2.0/src-tauri/tauri.conf.json").includes('"displayLanguageSelector": true') && read("../TheHighWRLD-2.0/src-tauri/installer-hooks.nsh").includes('"Open on Start Up"'));
 check("player sun circle removed", overhaul.includes('#player-sun{display:none!important}'));
 const qs = read("queue-side.js");
 check("queue has clear-all and fast full shuffle only", qs.includes('data-qs="qs-shuffle-order"') && !qs.includes('data-qs="qs-play"') && !qs.includes('data-qs="qs-random10"') && qs.includes('trackQueue.splice(0, trackQueue.length)') && qs.includes('var arr = trackQueue;') && !qs.includes('arr.forEach(function (idx)'));
@@ -107,7 +109,7 @@ check("credits wall has a live filter", cw.includes('id="cwSearch"') && cw.inclu
 check("host listens for embedded delete-request navigation", script.includes('data.type !== "thw-delete-nav"') && script.includes('window.switchAppPage(target)'));
 check("delete-request is an in-app SPA page", read("index.html").includes('id="page-section-delete-request"') && read("index.html").includes('id="delete-request-frame"'));
 check("delete-request SPA frame is styled", read("design-system.css").includes('#delete-request-frame'));
-check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v65'));
+check("delete-request clears the fixed nav", read("design-system.css").includes('#page-section-delete-request{padding:calc(var(--nav-offset,72px) + 24px)') && read("index.html").includes('design-system.css?v=thw-v66'));
 check("legal-info routes /delete-request in-app", read("legal-info.js").includes('"/delete-request": "delete-request"'));
 check("account routes map delete-request", read("account.js").includes('"delete-request": "/delete-request"'));
 check("comments panel has no Up next tab or standalone overlay", !read("song-comments.js").includes('data-tab="upnext"') && !read("song-comments.js").includes("song-comments-overlay"));
