@@ -344,6 +344,19 @@
       /* Slow safety net only - real updates are sent on every event above. */
       setInterval(function () { if (!document.hidden) scheduleDrpReport(); }, 15000);
     }
+    /* Wrap the player's switch functions so a song change reports on the same
+       call stack, before MutationObserver or audio events ever fire. */
+    ['selectTrackFromList','playAudio','nextTrack','prevTrack'].forEach(function(name){
+      var orig = window[name];
+      if(typeof orig !== 'function' || orig.__thwDrpWrapped) return;
+      var wrapped = function(){
+        var out = orig.apply(this, arguments);
+        try { drpReport(); } catch(e){}
+        return out;
+      };
+      wrapped.__thwDrpWrapped = true;
+      window[name] = wrapped;
+    });
     if(typeof window.highwrld.onDrpEvent === 'function'){
       var drpUnavailable = 'Discord Rich Presence needs the Discord desktop app running, and this build has no Discord client id yet.';
       /* remembered so the normal wording comes back when Discord does show up */
