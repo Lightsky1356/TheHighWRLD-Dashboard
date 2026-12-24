@@ -10,7 +10,7 @@ const out = [];
 const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
 
 const release = "https://github.com/Lightsky1356/TheHighWRLD-2.0/releases/download/v2.0.0/TheHighWRLD.Dashboard-Setup.exe";
-const checksum = "E08A68762B9C3C666BD48C19506D94D75F54DD61A4252C1E2824804F510B0526";
+const checksum = "56AB5F40878D15ECA94432A2D90C7DF1342D1A6EC7B5ECFB2CC16B7813F778DA";
 
 check("Windows download uses the 2.0 release", html.split(release).length - 1 === 2);
 check("no stale platform or release links remain", !/v1\.[01]\.\d|arm64\.dmg|\.deb|AppImage|See all releases/.test(html));
