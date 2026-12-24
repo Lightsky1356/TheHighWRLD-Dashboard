@@ -1342,12 +1342,22 @@
     if (liveEl) liveEl.classList.toggle("paused", np.playing === false);
     /* Re-anchor. Seek backwards bends the anchor into the past; it lands here
        because every publish/protocol is client-authoritative on position. */
+    /* positionAt is normally an ISO string, but some publishers store the
+       epoch-ms value as a numeric string. Parse numbers as numbers, never
+       call Date.parse on a numeric string (that yields NaN). */
+    var pa = np.positionAt;
+    var anchorAt = Date.now();
+    if (pa != null && pa !== "") {
+      if (typeof pa === "number") anchorAt = pa;
+      else if (/^\d+$/.test(String(pa))) anchorAt = Number(pa);
+      else { var parsed = Date.parse(pa); if (isFinite(parsed)) anchorAt = parsed; }
+    }
     presenceState = {
       title: np.title,
       anchorMs: Math.max(0, Number(np.positionMs) || 0),
       durationMs: Number(np.durationMs) || 0,
       playing: np.playing !== false,
-      anchorAt: typeof np.positionAt === "string" || typeof np.positionAt === "number" ? (typeof np.positionAt === "number" ? np.positionAt : Date.parse(np.positionAt)) : Date.now(),
+      anchorAt: anchorAt,
     };
     if (!isFinite(presenceState.anchorAt) || presenceState.anchorAt > Date.now() + 60000) presenceState.anchorAt = Date.now();
     startPresenceTimer();
@@ -1464,9 +1474,12 @@
      viewer's progress bar to stay smooth. */
   var lastPresenceTrack = null;
   var presenceRateAt = 0;
+  var presenceBackoff = 0;   // until-ms to pause publishes after a 429
   function publishPresence(force) {
     try {
       if (!isSelfView()) return;
+      var now = Date.now();
+      if (presenceBackoff && now < presenceBackoff) return;   // respect 429 backoff
       var uid = headPollUid();
       if (!uid) return;
       if (typeof isPlaying === "undefined" || !isPlaying) return;
@@ -1479,7 +1492,6 @@
       if (t.cover) artwork = String(t.cover);
       else { var cr = coverForId(t.title); if (cr) artwork = cr; }
       if (!force) {
-        var now = Date.now();
         if (t.title === lastPresenceTrack && now - presenceRateAt < 8000) return;
         if (now - presenceRateAt < 2000) return;
         presenceRateAt = now;
@@ -1503,7 +1515,17 @@
           playing: playing,
           positionAt: Date.now(),
         })
-      }).catch(function () {});
+      }).then(function (r) {
+        if (r.status === 429) {
+          /* Server asked us to slow down: back off briefly instead of dropping
+             the publish or hammering the endpoint. */
+          presenceBackoff = now + 30000;   // pause publishes for 30s
+          return r.json().catch(function () { return {}; });
+        }
+      }).catch(function () {
+        // network failure - just back off once and stop
+        presenceBackoff = now + 30000;
+      });
     } catch (e) {}
   }
 
@@ -1545,7 +1567,7 @@
     presencePublishTimer = setInterval(function () {
       if (document.hidden) return;
       publishPresence();
-    }, 8000);
+    }, 20000);
     /* Position/anchor publishes for the viewer watching from anywhere: stay
        smooth without a flood of requests while still landing every seek. */
     var a = document.querySelector("audio");
@@ -1554,13 +1576,20 @@
       var last = 0;
       a.addEventListener("timeupdate", function () {
         var now = Date.now();
-        if (now - last < 2500) return;
+        if (now - last < 1500) return;
         last = now;
         publishPresence(true);
       });
       a.addEventListener("seeked", function () { last = 0; publishPresence(true); });
       a.addEventListener("play", function () { publishPresence(true); });
       a.addEventListener("pause", function () { publishPresence(true); });
+      /* Track change: the player fires thw:trackchange from loadTrack, so
+         "Now Playing" follows the song actually in the deck, not the last
+         periodic sample. The event carries the new track, so publish now.
+         publishPresence(true) re-reads currentTrackIndex/isPlaying anyway. */
+      window.addEventListener("thw:trackchange", function () {
+        publishPresence(true);
+      });
     }
   }
 

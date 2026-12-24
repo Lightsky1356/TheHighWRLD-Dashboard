@@ -47,18 +47,24 @@ export async function onRequestGet(context) {
       let name = "", avatar = "", handle = "";
       try {
         const u = await db.prepare("SELECT name, avatar FROM users WHERE uid = ?").bind(uid).first();
-        if (u) { name = u.name || ""; avatar = u.avatar || ""; handle = u.name || ""; }
+        if (u) { name = u.name || ""; avatar = u.avatar || ""; }
       } catch (_) {}
       try {
         const p = await db.prepare("SELECT name, avatar FROM user_profiles WHERE site_uid = ?").bind(uid).first();
         if (p) { name = p.name || name; avatar = p.avatar || avatar; }
       } catch (_) {}
       try {
-        const d = await db.prepare("SELECT display_name, avatar FROM discord_links WHERE site_uid = ?").bind(uid).first();
-        if (d) { name = d.display_name || name; avatar = d.avatar || avatar; }
+        const d = await db.prepare("SELECT display_name, username, avatar FROM discord_links WHERE site_uid = ?").bind(uid).first();
+        if (d) {
+          if (d.display_name) name = d.display_name || name;
+          if (d.username) handle = d.username;
+          avatar = d.avatar || avatar;
+        }
       } catch (_) {}
-      if (!name) continue;
-      let level = 1, xp = 0;
+      // Never skip an authed member who actually has a live heartbeat just
+      // because no display name is stored yet.
+      if (!name) name = handle || uid || "Member";
+      if (!handle) handle = name;
       try {
         const x = await db.prepare("SELECT xp, level FROM xp WHERE user_id = ?").bind(uid).first();
         if (x) { xp = x.xp || 0; level = x.level || levelFor(xp); }

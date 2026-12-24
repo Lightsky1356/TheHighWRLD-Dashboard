@@ -275,10 +275,10 @@
   window.Presence = {
     init: start,
     refresh() { poll(true); },
-    isUserOnline() { return false; },
+    isUserOnline() { return state.online > 0; },
     getOnline() { return state.online; },
     getGuests() { return state.guests; },
-    get connected() { return true; },
+    get connected() { return ws ? ws.readyState === WebSocket.OPEN : false; },
   };
 
   if (document.readyState === 'loading') {

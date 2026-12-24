@@ -122,6 +122,9 @@
         ".gs-box{display:flex;align-items:center;gap:8px}" +
         ".gs-box input{flex:1;background:rgba(255,255,255,.07);border:1px solid var(--th-border,rgba(255,255,255,.14));border-radius:12px;color:#fff;padding:12px 14px;font-size:14px;outline:none;transition:border-color .18s,box-shadow .18s}" +
         ".gs-box input:focus{border-color:var(--th-accent,#22d3ee);box-shadow:0 0 0 3px var(--th-glow,rgba(34,211,238,.15))}" +
+        /* Hide native search cancel pseudo-elements so only our custom clear ✕ shows */
+        "#gsInput::-webkit-search-cancel-button{display:none!important}" +
+        "#gsInput::-ms-clear{display:none!important}" +
         ".gs-results{margin-top:8px}" +
         ".gs-head{display:flex;align-items:center;gap:8px;padding:2px 2px 10px}" +
         ".gs-title{font-size:14px;font-weight:800;letter-spacing:.02em;color:#fff;display:flex;align-items:center;gap:8px}" +
@@ -470,19 +473,27 @@
       var myQ = q;
       if (_abort) { try { _abort.abort(); } catch (e) {} }
       _abort = (typeof AbortController !== "undefined") ? new AbortController() : null;
+      // Timeout: abort after 8 seconds so "Searching..." doesn't linger forever
+      var abortTimer = null;
+      if (_abort) { abortTimer = setTimeout(function () { try { _abort.abort(); } catch (e) {} }, 8000); }
       results.innerHTML = '<p class="gs-loading"><i class="fas fa-circle-notch fa-spin"></i> ' + esc(_tt("gsSearching", "Searching...")) + '</p>';
       fetch(SEARCH_ENDPOINT + "?q=" + encodeURIComponent(q), { cache: "no-store", signal: _abort ? _abort.signal : undefined })
         .then(function (r) { return r.json(); })
         .catch(function (err) { return { ok: false, error: "fetch", aborted: !!err && err.name === "AbortError" }; })
         .then(function (d) {
+          // Clear the timeout if request completed naturally
+          if (abortTimer) { clearTimeout(abortTimer); abortTimer = null; }
           if (!d || d.aborted) return;
-          if (input.value.trim() !== myQ) return;
+          if (input.value.trim() !== myQ) return; // stale request, ignore
           if (d.ok !== true) {
             results.innerHTML = '<p class="gs-empty">' + esc((d && d.error) || _tt("gsFailed", "Search failed. Try again.")) + '</p>';
             return;
           }
           _lastData = d;
-          render(d, q);
+          try { render(d, q); } catch (e) {
+            // Render failure: still show something instead of leaving blank loading state
+            results.innerHTML = '<p class="gs-empty">' + esc(_tt("gsFailed", "Search failed. Try again.")) + '</p>';
+          }
         });
     }
 

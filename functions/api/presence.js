@@ -53,9 +53,17 @@ export async function onRequestGet(context) {
     if (session && session.uid) viewerUid = session.uid;
   } catch (_) {}
 
+  // Forward the original request's headers (esp. Cookie) so the hub can
+  // resolve the viewer's session identity. Keep the original search params
+  // (?user=...) on the stub request so the hub answers the right lookup.
+  const stubRequest = new Request("https://community-hub.internal/presence" + url.search, {
+    method: request.method || "GET",
+    headers: new Headers(request.headers),
+  });
+
   try {
     if (checkUid) {
-      const pres = await stub.fetch(new Request(stubUrl(url, "?user=" + encodeURIComponent(checkUid))));
+      const pres = await stub.fetch(stubRequest);
       const p = await pres.json();
       let extra = {};
       if (env.wanted_vault) {
@@ -78,10 +86,10 @@ export async function onRequestGet(context) {
       return json({ ok: true, online: !!p.online, uid: checkUid, ...extra });
     }
 
-    const pres = await stub.fetch(new Request(stubUrl(url)));
+    const pres = await stub.fetch(stubRequest);
     const p = await pres.json();
     // Only expose the count + public display names (privacy: no IPs/tokens/emails).
-    const users = (p.users || []).map((u) => ({ type: u.type, name: u.name || "" }));
+    const users = (p.users || []).map((u) => ({ type: u.type, name: u.name || "", handle: u.handle || "" }));
     return json({ ok: true, online: p.online, users });
   } catch (err) {
     return json({ ok: false, error: String(err && err.message || err) }, 500);
@@ -90,10 +98,4 @@ export async function onRequestGet(context) {
 
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
-}
-
-function stubUrl(url, extra) {
-  const base = "https://community-hub.internal/presence" + (extra || "");
-  void url;
-  return base;
 }

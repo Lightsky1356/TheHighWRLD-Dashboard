@@ -159,14 +159,15 @@ export async function onRequestGet(context) {
       sql(
         `SELECT l.site_uid, l.display_name, l.avatar, p.name AS site_name,
                 u.name AS username,
-                l.discord_id, l.bio
+                l.discord_id, l.bio,
+                l.username AS l_username
          FROM discord_links l
          LEFT JOIN user_profiles p ON p.site_uid = l.site_uid
          LEFT JOIN users u ON u.uid = l.site_uid
-         WHERE ${anyColWordLike(["l.display_name", "p.name", "u.name"], ws)}
+         WHERE ${anyColWordLike(["l.display_name", "l.username", "p.name", "u.name"], ws)}
          ORDER BY ${rankLead("l.display_name")}, LENGTH(l.display_name) ASC LIMIT ?`
       )
-        .bind(...wordParams(["l.display_name", "p.name", "u.name"], ws), q, prefix, cap)
+        .bind(...wordParams(["l.display_name", "l.username", "p.name", "u.name"], ws), q, prefix, cap)
         .all(),
       // --- playlists: public (name + description) ---
       sql(
@@ -237,10 +238,10 @@ export async function onRequestGet(context) {
       users: (users.results || []).map((r) => ({
         uid: r.site_uid,
         discord_id: r.discord_id || "",
-        name: r.display_name || r.site_name || r.username || "",
+        name: r.display_name || r.site_name || r.l_username || r.username || "",
         /* The member's Discord username is the account's handle, never the
-           site uid. Search rows show @username under the display name. */
-        username: r.username || "",
+           site uid. Prefer discord_links.username for the @handle line. */
+        username: r.l_username || r.username || "",
         avatar: r.avatar || "",
         bio: (r.bio || "").slice(0, 120),
         linked: !!r.discord_id,

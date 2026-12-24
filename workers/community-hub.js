@@ -481,8 +481,10 @@ export class CommunityHub extends DurableObject {
   }
 
   /* Everyone the hub currently holds, with just enough to draw the row -
-     name, avatar, level, xp. Built from its in-memory map and one narrow
-     D1 read per signed-in member. Anonymous visitors stay a count. */
+     name, avatar, level, xp, listening. Built from its in-memory map and one
+     narrow D1 read per signed-in member. Anonymous visitors stay a count.
+     A signed-in member is never skipped just because no display name was
+     stored yet - fall back to the uid or "Member". */
   async membersSnapshot() {
     const LEVEL_BASE = 50;
     const levelFor = (xp) => Math.max(1, Math.floor(Math.sqrt(Math.max(0, Number(xp) || 0) / LEVEL_BASE)) + 1);
@@ -491,7 +493,7 @@ export class CommunityHub extends DurableObject {
       if (info.type !== "auth") continue;
       const uid = key.slice(2);
       let name = info.name || "";
-      let avatar = "", xp = 0, level = 1;
+      let avatar = "", xp = 0, level = 1, username = "";
       if (this.env.wanted_vault) {
         try {
           const u = await this.env.wanted_vault.prepare("SELECT name, avatar FROM users WHERE uid = ?").bind(uid).first();
@@ -502,16 +504,34 @@ export class CommunityHub extends DurableObject {
           if (p) { name = p.name || name; avatar = p.avatar || avatar; }
         } catch (_) {}
         try {
-          const d = await this.env.wanted_vault.prepare("SELECT display_name, avatar FROM discord_links WHERE site_uid = ?").bind(uid).first();
-          if (d) { name = d.display_name || name; avatar = d.avatar || avatar; }
+          const d = await this.env.wanted_vault.prepare("SELECT display_name, username, avatar FROM discord_links WHERE site_uid = ?").bind(uid).first();
+          if (d) {
+            if (d.display_name) name = d.display_name || name;
+            if (d.username) username = d.username;
+            avatar = d.avatar || avatar;
+          }
         } catch (_) {}
         try {
           const x = await this.env.wanted_vault.prepare("SELECT xp, level FROM xp WHERE user_id = ?").bind(uid).first();
           if (x) { xp = x.xp || 0; level = x.level || levelFor(xp); }
         } catch (_) {}
       }
-      if (!name) continue;
-      out.push({ uid, name: String(name).slice(0, 64), avatar: String(avatar || "").slice(0, 512), level, xp });
+      // Never skip an authed presence entry; fall back to the uid / "Member"
+      // so the roster still lists the person who is actually here.
+      if (!name) name = username || uid || "Member";
+      // Listening: latest unexpired listening row, same as the HTTP members list.
+      let listening = null;
+      if (this.env.wanted_vault) {
+        try {
+          const a = await this.env.wanted_vault.prepare(
+            "SELECT title, artist FROM friend_activity " +
+            "WHERE uid = ? AND type = 'listening' AND (expires_at IS NULL OR expires_at > strftime('%Y-%m-%dT%H:%M:%fZ','now')) " +
+            "ORDER BY created_at DESC LIMIT 1"
+          ).bind(uid).first();
+          if (a && a.title) listening = { title: String(a.title).slice(0, 120), artist: String(a.artist || "").slice(0, 120) };
+        } catch (_) {}
+      }
+      out.push({ uid, name: String(name).slice(0, 64), handle: String(username || name).slice(0, 64), avatar: String(avatar || "").slice(0, 512), level, xp, listening });
     }
     out.sort((a, b) => (Number(b.level || 1) - Number(a.level || 1)) || (Number(b.xp || 0) - Number(a.xp || 0)));
     return out;
