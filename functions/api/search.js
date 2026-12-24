@@ -157,7 +157,8 @@ export async function onRequestGet(context) {
     const [users, playlists, wantedPosts, suggestions, communityPosts, trackRows, galleryRows] = await Promise.all([
       // --- users: linked Discord accounts (+ site name fallback) ---
       sql(
-        `SELECT l.site_uid, l.display_name, l.avatar, p.name AS site_name, u.name AS email_name,
+        `SELECT l.site_uid, l.display_name, l.avatar, p.name AS site_name,
+                u.name AS username,
                 l.discord_id, l.bio
          FROM discord_links l
          LEFT JOIN user_profiles p ON p.site_uid = l.site_uid
@@ -236,7 +237,10 @@ export async function onRequestGet(context) {
       users: (users.results || []).map((r) => ({
         uid: r.site_uid,
         discord_id: r.discord_id || "",
-        name: r.display_name || r.site_name || r.email_name || "",
+        name: r.display_name || r.site_name || r.username || "",
+        /* The member's Discord username is the account's handle, never the
+           site uid. Search rows show @username under the display name. */
+        username: r.username || "",
         avatar: r.avatar || "",
         bio: (r.bio || "").slice(0, 120),
         linked: !!r.discord_id,

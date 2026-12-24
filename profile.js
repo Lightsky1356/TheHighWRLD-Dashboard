@@ -304,6 +304,25 @@
 
   /* ---------- HTML builders ---------- */
   function esc2(s) { return esc(s); }
+  /* The handle shown under a member's name is their stored Discord username.
+     A raw site uid is never displayed as a handle: if no username has been
+     stored yet the handle line is omitted until the member refreshes their
+     Discord link. */
+  function isSiteUid(v, uid) {
+    var s = String(v == null ? "" : v).trim();
+    if (!s) return false;
+    if (uid && s === String(uid)) return true;
+    return /^u[a-z0-9]{14,}$/i.test(s);
+  }
+  function profileHandleText(d, p, dc) {
+    d = d || {}; p = p || {}; dc = dc || {};
+    var cands = [p.username, d.username, dc.username];
+    for (var i = 0; i < cands.length; i++) {
+      var v = String(cands[i] == null ? "" : cands[i]).trim().replace(/^@+/, "");
+      if (v && !isSiteUid(v, d.uid)) return v;
+    }
+    return "";
+  }
   function favChipHTML(favSong) {
     favSong = favSong || "";
     if (!favSong) return '<button type="button" class="pv2-favsong hidden" id="pv2FavChip"></button>';
@@ -567,7 +586,7 @@
        the address (which canonicalisation may have changed meanwhile). */
     var isMe = (typeof selfFlag === "boolean") ? selfFlag : isSelfView();
     var name = p.name || d.name || dc.name || (isMe ? "You" : "999_" + String(d.uid || "").slice(-4));
-    var uname = p.username || d.handle || String(d.uid || "");
+    var uname = profileHandleText(d, p, dc);
     var xpObj = (xp && xp.me) || null;
     var rank = xpObj && xpObj.rankAll != null ? xpObj.rankAll : null;
     var xpTotal = xpObj ? xpObj.xp : 0;
@@ -622,7 +641,7 @@
     html += '<div class="pv2-hero-mid"><div class="pv2-avatar-wrap">' + avatarHtml(p) +
       statusDotHTML(p.status, name, isMe) + '</div>';
     html += '<div class="pv2-meta"><h1 class="pv2-name" id="pv2HeroName">' + esc2(name) + '</h1>' +
-      '<p class="pv2-handle">@' + esc2(String(uname).toLowerCase()) + '</p>';
+      (uname ? '<p class="pv2-handle">@' + esc2(String(uname).toLowerCase()) + '</p>' : '');
     html += '<p class="pv2-joined">' + (p.joined ? 'Joined ' + esc2(joinedStr(p.joined)) : '') + (dc.linked ? (p.joined ? ' &middot; ' : '') + 'Discord linked' : '') + '</p>';
     html += '<p class="pv2-bio' + (p.bio ? '' : ' hidden') + '" id="pv2HeroBio">' + esc2(p.bio || "") + '</p>';
     if (topEra) html += '<span class="pv2-era-chip"><i class="fas fa-crown"></i>' + esc2(eraLabel(topEra)) + '</span>';
@@ -915,9 +934,9 @@
      is replaced with the handle form. */
   function canonicaliseProfileAddress(apiData) {
     try {
-      var handle = (apiData && (apiData.handle || (apiData.profile && apiData.profile.username))) || "";
+      var handle = (apiData && (apiData.handle || apiData.username || (apiData.profile && apiData.profile.username))) || "";
       handle = String(handle).trim().replace(/^@/, "");
-      if (!handle) return;
+      if (!handle || handle === String((apiData && apiData.uid) || "")) return;
       var want = (typeof window.profilePathFor === "function")
         ? window.profilePathFor(handle)
         : "/@" + encodeURIComponent(handle);
@@ -950,7 +969,13 @@
         bindSongs(host);
       } catch (e) {}
     } else {
-      host.innerHTML = '<div class="pv2-signin"><i class="fas fa-circle-notch fa-spin"></i><p>Loading your profile&hellip;</p></div>';
+      var loadingMsg = "Loading your Profile";
+      if (!isSelfView()) {
+        var who = "";
+        try { who = String(profileKey() || "").replace(/^@+/, ""); } catch (e) {}
+        loadingMsg = who ? ("Loading " + who + "'s Profile") : "Loading Profile";
+      }
+      host.innerHTML = '<div class="pv2-signin"><i class="fas fa-circle-notch fa-spin"></i><p>' + esc2(loadingMsg) + '</p></div>';
     }
     loadData().then(function (d) {
       if (!current()) return; /* a newer profile was opened while this one loaded */

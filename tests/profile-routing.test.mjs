@@ -67,6 +67,13 @@ check("links section has a separator", /border-top:1px solid var\(--pv-border-so
 const social = read("social-panel.js");
 check("chat name links use the handle", /profilePathFor\(friend\.handle/.test(social));
 
+/* The profile handle is the member's Discord username, not a site uid, and
+   the loading state knows whether it is your own page or somebody else's. */
+check("profile v2 reads the username fields, not the raw uid", /cands = \[p\.username, d\.username, dc\.username\]/.test(profile) && !/var uname = p\.username \|\| d\.handle \|\| String\(d\.uid/.test(profile));
+check("profile loading names the member being opened", /Loading your Profile/.test(profile) && /Loading " \+ who \+ "'s Profile"/.test(profile) && /profileHandleText/.test(profile));
+check("legacy profile loading names the member too", /Loading your Profile/.test(account) && /Loading " \+ who \+ "'s Profile"/.test(account));
+check("legacy compact profile handles avoid the raw uid", /String\(pr\.username \|\| ""\)/.test(account) && /d\.discord && String\(d\.discord\.username/.test(account));
+
 const online = read("functions/api/online/members.js");
 check("the online list supplies a handle for links", /handle:\s*String\(handle/.test(online));
 

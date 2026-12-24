@@ -13,6 +13,27 @@ import { banRejection } from "../_lib/bans.js";
 
 function nowIso() { return new Date().toISOString(); }
 
+/* Discord username is the public handle. A site uid is never used as one;
+   display names are only a last-resort routable address when no username has
+   ever been stored for the account. */
+function usableUsername(v, uid) {
+  const s = String(v == null ? "" : v).trim().replace(/^@+/, "");
+  if (!s || (uid && s === String(uid))) return "";
+  return s.slice(0, 64);
+}
+
+async function readDiscordLink(db, uid) {
+  try {
+    return await db.prepare(
+      "SELECT discord_id, display_name, avatar, bio, username FROM discord_links WHERE site_uid = ?"
+    ).bind(uid).first();
+  } catch (_) {
+    return await db.prepare(
+      "SELECT discord_id, display_name, avatar, bio FROM discord_links WHERE site_uid = ?"
+    ).bind(uid).first();
+  }
+}
+
 /* Same shape as the account endpoint's recorder, kept local so this file does
    not depend on another endpoint's internals. */
 async function recordActivity(db, uid, type, label, detail, track_id) {
@@ -155,6 +176,15 @@ export async function onRequestGet(context) {
           headProf = await db.prepare("SELECT * FROM user_profiles WHERE site_uid = ?").bind(uid).first();
         }
       }
+      if (!headProf) {
+        try {
+          const byLinkUsername = await db.prepare("SELECT site_uid FROM discord_links WHERE LOWER(username) = LOWER(?) LIMIT 1").bind(uid).first();
+          if (byLinkUsername && byLinkUsername.site_uid) {
+            uid = byLinkUsername.site_uid;
+            headProf = await db.prepare("SELECT * FROM user_profiles WHERE site_uid = ?").bind(uid).first();
+          }
+        } catch (_) {}
+      }
       const prof = headProf;
       const viewer = await getSessionUser(db, context.request).catch(() => null);
       const isSelf = !!(viewer && viewer.uid && viewer.uid === uid);
@@ -173,7 +203,7 @@ export async function onRequestGet(context) {
       }
       if (!isSelf && showProfile === 0) return json({ ok: true, uid: uid, hidden: true });
       const userRow = await db.prepare("SELECT name, verified FROM users WHERE uid = ?").bind(uid).first();
-      const link = await db.prepare("SELECT avatar, display_name FROM discord_links WHERE site_uid = ?").bind(uid).first().catch(() => null);
+      const link = await readDiscordLink(db, uid).catch(() => null);
       let nowPlaying = null;
       try {
         if (isSelf || showActivity !== 0) {
@@ -212,13 +242,16 @@ export async function onRequestGet(context) {
         };
       } catch (_) {}
 
+      const uname = usableUsername((userRow && userRow.name) || (link && link.username), uid);
+      const dname = (prof && prof.name) || (link && link.display_name) || (userRow && userRow.name) || "";
       return json({
         ok: true,
         uid,
         stats: headStats,
         xp: headXp,
-        name: (prof && prof.name) || (link && link.display_name) || (userRow && userRow.name) || "999_" + String(uid).slice(-4).toUpperCase(),
-        handle: (userRow && userRow.name) || String(uid || ""),
+        name: dname || "999_" + String(uid).slice(-4).toUpperCase(),
+        username: uname,
+        handle: uname || usableUsername(dname, uid) || String(uid || ""),
         bio: (prof && prof.bio) || "",
         status: (prof && prof.status) || "Online",
         avatar: (prof && prof.avatar) || (link && link.avatar) || "",
@@ -252,9 +285,6 @@ export async function onRequestGet(context) {
       return json({ ok: true, uid: uid, hidden: false, activities: activities });
     }
 
-    const link = await db.prepare(
-      "SELECT discord_id, display_name, avatar, bio FROM discord_links WHERE site_uid = ?"
-    ).bind(uid).first();
     let prof = await db.prepare("SELECT * FROM user_profiles WHERE site_uid = ?").bind(uid).first();
     if (!prof) {
       /* The site's username IS the Discord username, and it is what a profile
@@ -283,11 +313,23 @@ export async function onRequestGet(context) {
         prof = await db.prepare("SELECT * FROM user_profiles WHERE site_uid = ?").bind(uid).first();
       }
     }
+    if (!prof) {
+      try {
+        const byLinkUsername = await db.prepare("SELECT site_uid FROM discord_links WHERE LOWER(username) = LOWER(?) LIMIT 1").bind(uid).first();
+        if (byLinkUsername && byLinkUsername.site_uid) {
+          uid = byLinkUsername.site_uid;
+          prof = await db.prepare("SELECT * FROM user_profiles WHERE site_uid = ?").bind(uid).first();
+        }
+      } catch (_) {}
+    }
 
+    const link = await readDiscordLink(db, uid).catch(() => null);
     const userRow = await db.prepare("SELECT name, verified FROM users WHERE uid = ?").bind(uid).first();
+    const uname = usableUsername((userRow && userRow.name) || (link && link.username), uid);
+    const dname = (prof && prof.name) || (link && link.display_name) || (userRow && userRow.name) || "";
     const profile = {
-      name: (prof && prof.name) || (link && link.display_name) || "999_" + String(uid).slice(-4).toUpperCase(),
-      username: (userRow && userRow.name) || "",
+      name: dname || "999_" + String(uid).slice(-4).toUpperCase(),
+      username: uname,
       verified: !!(userRow && userRow.verified),
       bio: (prof && prof.bio) || (link && link.bio) || "",
       status: (prof && prof.status) || "Online",
@@ -395,9 +437,10 @@ export async function onRequestGet(context) {
     return json({
       ok: true,
       uid,
-      handle: (userRow && userRow.name) || String(uid || ""),
+      handle: uname || usableUsername(dname, uid) || String(uid || ""),
+      username: uname,
       profile,
-      discord: link ? { linked: true, name: link.display_name || "" } : { linked: false, name: "" },
+      discord: link ? { linked: true, name: link.display_name || "", username: uname } : { linked: false, name: "" },
       links: links.results,
       visibility: vis,
       stats: {

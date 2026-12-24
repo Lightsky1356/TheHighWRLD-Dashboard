@@ -111,8 +111,8 @@ export async function onRequestGet(context) {
       }
 
       await db.prepare(
-        "INSERT INTO discord_links (site_uid, discord_id, display_name, avatar, bio, linked_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(site_uid) DO UPDATE SET discord_id = excluded.discord_id, display_name = excluded.display_name, avatar = excluded.avatar, bio = excluded.bio, linked_at = excluded.linked_at"
-      ).bind(user.uid, discordId, displayName, avatar, bio, nowIso()).run();
+        "INSERT INTO discord_links (site_uid, discord_id, display_name, username, avatar, bio, linked_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(site_uid) DO UPDATE SET discord_id = excluded.discord_id, display_name = excluded.display_name, username = excluded.username, avatar = excluded.avatar, bio = excluded.bio, linked_at = excluded.linked_at"
+      ).bind(user.uid, discordId, displayName, handle, avatar, bio, nowIso()).run();
       await adoptStrayDiscordData(db, discordId, user.uid);
       await db.prepare("DELETE FROM discord_links WHERE discord_id = ? AND site_uid != ?").bind(discordId, user.uid).run();
 
@@ -142,8 +142,8 @@ export async function onRequestGet(context) {
     const uid = (stateParts[0] || "").slice(0, 40);
     if (uid) {
       await context.env.wanted_vault.prepare(
-        "INSERT INTO discord_links (site_uid, discord_id, display_name, avatar, bio, linked_at) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT(site_uid) DO UPDATE SET discord_id = excluded.discord_id, display_name = excluded.display_name, avatar = excluded.avatar, bio = excluded.bio, linked_at = excluded.linked_at"
-      ).bind(uid, discordId, displayName, avatar, bio, new Date().toISOString()).run();
+        "INSERT INTO discord_links (site_uid, discord_id, display_name, username, avatar, bio, linked_at) VALUES (?, ?, ?, ?, ?, ?, ?) ON CONFLICT(site_uid) DO UPDATE SET discord_id = excluded.discord_id, display_name = excluded.display_name, username = excluded.username, avatar = excluded.avatar, bio = excluded.bio, linked_at = excluded.linked_at"
+      ).bind(uid, discordId, displayName, handle, avatar, bio, new Date().toISOString()).run();
       await context.env.wanted_vault.prepare("UPDATE users SET name = ?, avatar = ?, updated_at = ? WHERE uid = ?").bind(handle, avatar, new Date().toISOString(), uid).run();
       await context.env.wanted_vault.prepare(
         "INSERT INTO user_profiles (site_uid, name, bio, avatar) VALUES (?, ?, ?, ?) ON CONFLICT(site_uid) DO UPDATE SET name = excluded.name, bio = CASE WHEN excluded.bio != '' THEN excluded.bio ELSE user_profiles.bio END, avatar = excluded.avatar, updated_at = ?"

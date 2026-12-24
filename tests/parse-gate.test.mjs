@@ -987,10 +987,19 @@ if (!/<base href="\/"\s*>/.test(html)) {
   }
 
   const profileApi = readFileSync(join(ROOT, "functions/api/profile.js"), "utf8");
-  if (!/handle:\s*\(userRow\s*&&\s*userRow\.name\)\s*\|\|\s*String\(uid/.test(profileApi)) {
-    structureFail("the API's handle does not fall back to the uid, so a member with no username has no address");
+  if (!/handle:\s*uname\s*\|\|\s*usableUsername\(dname/.test(profileApi)) {
+    structureFail("the API's handle does not prefer the Discord username (with a non-uid fallback)");
+  } else if (!/username:\s*uname/.test(profileApi)) {
+    structureFail("the API's profile does not expose the username field");
   } else {
-    structureOk("every member has a handle, the uid standing in when there is no username");
+    structureOk("the API's handle prefers the Discord username and never shows a raw uid while a display name exists");
+  }
+
+  const callbackSrc = readFileSync(join(ROOT, "functions/api/discord/callback.js"), "utf8");
+  if (!/INSERT INTO discord_links \(site_uid, discord_id, display_name, username/.test(callbackSrc)) {
+    structureFail("the Discord callback does not store the member's username");
+  } else {
+    structureOk("the Discord callback stores the member's username");
   }
 }
 

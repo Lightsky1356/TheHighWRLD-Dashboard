@@ -360,7 +360,14 @@
 function compactProfileViewHtml(d) {
     var pr = d.profile || {}, st = d.stats || {}, dc = d.discord || {};
     var name = pr.name || "999";
-    var uname = pr.username || d.handle || d.uid || name;
+    /* A profile link is the member's handle, so the Discord username is the
+       first thing preferred. Display names are only the fallback for rows
+       that never stored a username; the raw site uid is the last resort. */
+    const handle =
+      String(pr.username || "").trim() ||
+      (d.discord && String(d.discord.username || "").trim()) ||
+      (String(d.handle || "").trim() !== String(d.uid || "") ? String(d.handle || "").trim() : "") ||
+      name;
     var avatar = pr.avatar ? '<img decoding="async" src="' + esc(pr.avatar) + '" alt="" onerror="this.style.display=\'none\'">' : esc(initial(name));
     var verified = !!(dc.linked || pr.verified);
     var status = pr.status || "Online";
@@ -391,7 +398,7 @@ function compactProfileViewHtml(d) {
     if (banner) html += '<div class="pv-banner-wrap">' + banner + '</div>';
     html += '<div class="cmp-top"><span class="pv-avatar">' + avatar + '<span class="pv-dot" style="background:' + dotC + ';box-shadow:0 0 12px ' + dotC + '"></span></span>';
     html += '<div class="cmp-id"><div class="cmp-name-row"><h3 class="cmp-name">' + esc(name) + '</h3>' + cmpVerifiedHtml(verified) + '</div>';
-    html += '<p class="pv-handle">@' + esc(String(uname).toLowerCase()) + '</p>';
+    html += '<p class="pv-handle">@' + esc(String(handle).toLowerCase()) + '</p>';
     html += '<span class="pv-status" style="color:' + dotC + '"><i class="fas fa-circle" style="font-size:6px"></i> ' + esc(status) + '</span><span class="cmp-site-presence" data-uid="' + esc(String(d.uid || "")) + '"></span><span class="um-profile-status" data-uid="' + esc(String(d.uid || "")) + '"></span></div></div>';
     html += (pr.joined ? '<p class="pv-joined"><i class="fas fa-calendar"></i> ' + esc(_tt("joinedWord", "Joined")) + ' ' + esc(String(pr.joined).slice(0, 10)) + '</p>' : '');
     html += (pr.bio ? '<div class="cmp-bio">' + esc(pr.bio) + '</div>' : '');
@@ -415,7 +422,7 @@ function compactProfileViewHtml(d) {
       if (d.uid && _data && _data.discord && _data.discord.linked) {
         html += '<button type="button" class="cmp-btn report-flag-btn" data-report="profile:u:' + esc(String(d.uid)) + '" data-report-title="' + esc(name) + '" title="Report this profile" style="margin-left:8px"><i class="fas fa-flag"></i> Report</button>';
       }
-      html += '<button type="button" class="cmp-btn user-menu-btn" data-user-menu data-uid="' + esc(String(d.uid)) + '" data-name="' + esc(name) + '" data-username="' + esc(String(d.handle || "")) + '" aria-label="More user actions" title="More user actions" style="margin-left:8px"><i class="fas fa-ellipsis"></i></button>';
+      html += '<button type="button" class="cmp-btn user-menu-btn" data-user-menu data-uid="' + esc(String(d.uid)) + '" data-name="' + esc(name) + '" data-username="' + esc(String(pr.username || d.username || d.handle || "")) + '" aria-label="More user actions" title="More user actions" style="margin-left:8px"><i class="fas fa-ellipsis"></i></button>';
       html += '</div>';
     }
     html += '</div>';
@@ -3276,7 +3283,12 @@ function compactProfileViewHtml(d) {
     return '<div class="cmp-qstat"><b>' + htmlVal + '</b><span>' + esc(label) + '</span></div>';
   }
   function profilePageLoading() {
-    return '<div class="pp-loading"><div class="pp-spinner"></div><p>' + esc(_tt("loadingProfile", "Loading profile...")) + '</p></div>';
+    var msg = "Loading your Profile";
+    if (window.isOtherProfilePath && window.isOtherProfilePath()) {
+      var who = window.profilePathKey ? window.profilePathKey() : "";
+      msg = who ? "Loading " + who + "'s Profile" : "Loading Profile";
+    }
+    return '<div class="pp-loading"><div class="pp-spinner"></div><p>' + esc(msg) + '</p></div>';
   }
   function profilePageError(msg) {
     return '<div class="pp-error"><div class="pp-error-ico"><i class="fas fa-user-slash"></i></div><h2>' + esc(_tt("profileNotFound", "Profile Not Found")) + '</h2><p>' + esc(msg || _tt("profileNotFoundSub", "This profile doesn't exist or was deleted.")) + '</p><button type="button" class="pp-btn pp-btn-ghost" onclick="switchAppPage(&#39;home&#39;)"><i class="fas fa-arrow-left"></i><span>' + esc(_tt("backLobby", "Back to Lobby")) + '</span></button></div>';

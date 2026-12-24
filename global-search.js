@@ -552,8 +552,13 @@
         h += '<div class="gs-group"><div class="gs-group-title">' + esc(_tt("gsUsers", "Users")) + ' <span class="gs-count">' + users.length + '</span></div>';
         users.slice(0, 6).forEach(function (u) {
           var av = (u.avatar) ? '<span class="gs-ava" style="background-image:url(\'' + esc(u.avatar) + '\')"></span>' : '<span class="gs-ava"><i class="fas fa-user"></i></span>';
-          h += '<button type="button" class="gs-row" data-gs-user="' + esc(u.uid || u.username || "") + '">' +
-            av + '<span class="gs-row-txt"><b>' + esc(u.name || u.username || u.uid) + '</b><span class="gs-row-sub">@' + esc(u.username || u.uid || "") + '</span></span><i class="fas fa-angle-right gs-row-go"></i></button>';
+          /* Show the person's Discord username, never their raw site uid. */
+          var uname = String(u.username || u.handle || "").replace(/^@+/, "");
+          var dname = u.name || uname || _tt("gsMember", "Member");
+          h += '<button type="button" class="gs-row" data-gs-user="' + esc(uname || u.name || u.uid || "") + '">' +
+            av + '<span class="gs-row-txt"><b>' + esc(dname) + '</b>' +
+            (uname ? '<span class="gs-row-sub">@' + esc(uname) + '</span>' : '') +
+            '</span><i class="fas fa-angle-right gs-row-go"></i></button>';
         });
         h += '</div>';
       }

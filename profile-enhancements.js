@@ -46,7 +46,7 @@
   PLATFORMS.forEach(function (p) { PLATFORM_BY_KEY[p.key] = p; });
 
   /* Latest known profile state, so the panel can pre-fill and save safely. */
-  var state = { uid: "", name: "", bio: "", status: "Online", avatar: "", banner: "", links: [], privacy: null };
+  var state = { uid: "", name: "", username: "", bio: "", status: "Online", avatar: "", banner: "", links: [], privacy: null };
   var avatarDraft = "";
 
   function esc(s) {
@@ -1051,8 +1051,9 @@
     if (nameNode && state.name) nameNode.textContent = state.name;
     var bioNode = card.querySelector(".cmp-bio");
     if (bioNode) bioNode.textContent = state.bio || tt("cmpNoBio", "No bio yet - let the 999s know who you are.");
+    var handleTxt = String(state.username || state.name || "").trim();
     var handle = card.querySelector(".cmp-handle");
-    if (handle) handle.textContent = "@" + String(state.name || state.uid).toLowerCase();
+    if (handle && handleTxt) handle.textContent = "@" + handleTxt.toLowerCase();
     var dot = card.querySelector(".cmp-online");
     if (dot) {
       var c = state.status === "Online" ? "#10b981" : state.status === "Idle" ? "#f59e0b" : state.status === "Do Not Disturb" ? "#ef4444" : "#64748b";
@@ -1063,7 +1064,7 @@
     var navName = document.getElementById("profileName");
     if (navName && state.name) navName.textContent = state.name;
     var navHandle = document.getElementById("profileHandle");
-    if (navHandle && state.name) navHandle.textContent = "@" + String(state.name).toLowerCase();
+    if (navHandle && handleTxt) navHandle.textContent = "@" + handleTxt.toLowerCase();
   }
 
   /* Take over the pencil button. The old handler opened #editProfileModal,
@@ -1108,6 +1109,7 @@
         state = {
           uid: uid,
           name: prof.name || "",
+          username: prof.username || (d && d.username) || "",
           bio: prof.bio || "",
           status: prof.status || "Online",
           avatar: prof.avatar || ((d.discord && d.discord.avatar) || ""),

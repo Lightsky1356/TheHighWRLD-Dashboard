@@ -122,9 +122,15 @@ function nowIso() {
 }
 
 async function getDiscordLink(db, uid) {
-  return await db.prepare(
-    "SELECT discord_id, display_name, avatar, bio FROM discord_links WHERE site_uid = ?"
-  ).bind(uid).first();
+  try {
+    return await db.prepare(
+      "SELECT discord_id, display_name, avatar, bio, username FROM discord_links WHERE site_uid = ?"
+    ).bind(uid).first();
+  } catch (_) {
+    return await db.prepare(
+      "SELECT discord_id, display_name, avatar, bio FROM discord_links WHERE site_uid = ?"
+    ).bind(uid).first();
+  }
 }
 
 function parseUA(ua) {
@@ -159,9 +165,10 @@ async function loadAccountState(env, db, uid, req, session) {
   const who = session === undefined ? await getSessionUser(db, req) : session;
   const isSessionOwner = !!(who && who.uid === uid);
 
+  const username = String((link && link.username) || (userRow && userRow.name) || "").trim();
   const profile = {
     name: (prof && prof.name) || (link && link.display_name) || (userRow && userRow.name) || ("999_" + String(uid).slice(-4).toUpperCase()),
-    username: (userRow && userRow.name) || "",
+    username: username && username !== String(uid) ? username : "",
     verified: !!(userRow && userRow.verified),
     bio: (prof && prof.bio) || (link && link.bio) || "999 Forever. Streaming the vault on repeat. LLJW.",
     status: (prof && prof.status) || "Online",
@@ -240,7 +247,7 @@ async function loadAccountState(env, db, uid, req, session) {
     uid,
     isOwner,
     isSessionOwner,
-    discord: link ? { id: discordId, name: link.display_name || "", avatar: link.avatar || "", bio: link.bio || "", linked: !!link.discord_id } : { id: "", name: "", avatar: "", bio: "", linked: false },
+    discord: link ? { id: discordId, name: link.display_name || "", username: username && username !== String(uid) ? username : "", avatar: link.avatar || "", bio: link.bio || "", linked: !!link.discord_id } : { id: "", name: "", username: "", avatar: "", bio: "", linked: false },
     profile,
     ...(isSessionOwner && userRow ? {
       account: {
