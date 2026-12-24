@@ -1516,15 +1516,11 @@
     qa(ov, "[data-dpl='album']").forEach(function (el) {
       var label = "";
       try {
-        /* the tag's trailing parenthesis is this version's name ("Session edit",
-           "Sessions") — the honest bit of metadata the vault carries */
-        var m2 = String((t && t.title) || "").match(/\(([^)]*)\)\s*$/);
-        var v = m2 ? String(m2[1] || "").trim() : "";
-        label = v;
-        if (!label && typeof getTrackAlbum === "function" && t) label = String(getTrackAlbum(t) || "");
+        if (typeof getTrackAlbum === "function" && t) label = String(getTrackAlbum(t) || "");
+        if (!label && t) label = String(t.tag || "");
         if (!label && t) label = eraName(t);
       } catch (e) {}
-      el.textContent = label;
+      if (el.textContent !== label) el.textContent = label;
       el.style.display = label ? "" : "none";
     });
     qa(ov, "[data-dpl='cover']").forEach(function (img) {
