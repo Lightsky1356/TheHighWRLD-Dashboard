@@ -62,14 +62,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           wranglerVersion: "4"
-          command: >-
-            d1 execute wanted-vault --remote --command "UPDATE discord_links
-            SET username = COALESCE((SELECT name FROM users WHERE users.uid = discord_links.site_uid), '')
-            WHERE username = ''
-              AND COALESCE((SELECT name FROM users WHERE users.uid = discord_links.site_uid), '') <> ''
-              AND NOT EXISTS (SELECT 1 FROM d1_migrations WHERE name = '0068_discord_username.sql');
-            CREATE INDEX IF NOT EXISTS idx_discord_links_username ON discord_links(username);
-            INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0068_discord_username.sql');"
+          command: d1 execute wanted-vault --remote --file=scripts/reconcile-0068-discord-username.sql
 
       - name: Apply D1 migrations
         uses: cloudflare/wrangler-action@v3
