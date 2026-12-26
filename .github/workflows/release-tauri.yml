@@ -72,7 +72,8 @@ jobs:
           $artifact = $sig.Name.Substring(0, $sig.Name.Length - 4)
           if (-not (Test-Path (Join-Path $out $artifact))) { throw "Signature $($sig.Name) has no matching artifact $artifact" }
 
-          $encodedArtifact = [uri]::EscapeDataString($artifact)
+          $downloadName = $artifact.Replace(" ", ".")
+          $encodedArtifact = [uri]::EscapeDataString($downloadName)
           $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$encodedArtifact"
           $manifest = [ordered]@{
             version   = $version
