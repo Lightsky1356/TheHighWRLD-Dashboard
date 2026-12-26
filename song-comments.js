@@ -943,9 +943,9 @@
   window.SongComments = {
     renderThreadInto: renderThreadInto,
     open: function (title) {
-      /* On desktop the thread lives in the shared Queue / Lyrics / Comments
-         side panel; phones keep the slide-up comments sheet. */
-      if (window.innerWidth >= 768 && window.thwOpenSideTab && !window.__thwSideEmbedded) {
+      /* The comments always live in the shared Queue / Lyrics / Comments
+         side panel - the old standalone slide-up panel is gone. */
+      if (window.thwOpenSideTab) {
         window.__thwSideCommentsTitle = title;
         window.thwOpenSideTab("comments");
         return;

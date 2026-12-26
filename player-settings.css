@@ -475,7 +475,10 @@ footer .hub-panel select{border-color:var(--th-border2)}
 .mbn-item.active{color:#fff;background:rgba(255,255,255,.07)}
 .mbn-item.active i{color:var(--th-accent,#22d3ee);text-shadow:0 0 12px var(--th-glow,rgba(34,211,238,.3))}
 .mbn-item:active{transform:scale(.92)}
-@media(max-width:767px){.mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr)}}
+@media(max-width:767px){
+.mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr)}
+#mobile-bottom-nav .mbn-item > span:not(.mbn-avatar){display:none}
+}
 /* Mobile Popup */
 .mobile-popup{position:fixed;bottom:60px;left:0;right:0;z-index:101;padding:0 16px 16px;display:flex;justify-content:center}
 .mobile-popup.hidden{display:none!important}
@@ -1787,6 +1790,19 @@ html.wrldlog-scrolllock,html.wrldlog-scrolllock body{overflow:hidden!important}
 .psp-row-desktop-only{display:none!important}
 }
 
+/* The Keyboard Shortcuts row is a desktop control - phones have no keyboard
+   to shortcut, so the row is hidden entirely on mobile. */
+@media (max-width:767px){
+.psp-row:has(#ps-keyboard-toggle){display:none!important}
+}
+
+/* Keyboard Shortcuts toggle: disabled on Web and Mobile, and on the EXE
+   when signed out. The slider dims and ignores pointer events. */
+.psp-toggle.is-disabled .slider{opacity:.4;cursor:not-allowed;pointer-events:none}
+.psp-toggle.is-disabled input{cursor:not-allowed}
+.psp-toggle.is-disabled input:checked + .slider{background:rgba(255,255,255,.12)}
+.psp-toggle.is-disabled input:checked + .slider::before{transform:translateX(0)}
+
 /* ===== The cover credit in the Info Panel =====
    It is a button now - it goes to the Covers page, filtered to the
    artist who made this picture - so it looks like one. */
@@ -2458,6 +2474,36 @@ footer .hub-panel{display:none}
     outline:none;
   }
   #deck-player .deck-volume-slider:focus-visible{box-shadow:0 0 0 2px rgba(34,211,238,.6)}
+  #deck-player .deck-volume-slider::after{
+    content:attr(data-volume);
+    position:absolute;
+    left:50%;
+    bottom:calc(100% + 8px);
+    z-index:20;
+    min-width:36px;
+    padding:4px 7px;
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:7px;
+    background:rgba(13,10,24,.96);
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    line-height:1;
+    text-align:center;
+    white-space:nowrap;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translate(-50%,3px);
+    transition:opacity .12s ease,transform .12s ease,visibility .12s ease;
+  }
+  #deck-player .deck-volume-slider:hover::after,
+  #deck-player .deck-volume-slider:focus-visible::after{
+    opacity:1;
+    visibility:visible;
+    transform:translate(-50%,0);
+  }
   #deck-player .deck-volume-fill{
     position:absolute;
     left:0;

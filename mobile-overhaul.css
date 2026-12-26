@@ -87,4 +87,30 @@
     bottom:calc(var(--mbn-h,54px) + 96px) !important;
     z-index:10000 !important;
   }
+
+  /* ---- Top and Night Light sit under the synced (deck) panel on mobile ---- */
+  body #nightLightToggle{
+    bottom:calc(var(--mbn-h,54px) + 108px) !important;
+    right:16px !important;
+    z-index:10001 !important;
+    width:40px !important;
+    height:40px !important;
+    font-size:16px !important;
+  }
+  body:has(#deck-player:not(.hidden):not(.deck-away)) #nightLightToggle{
+    bottom:calc(var(--mbn-h,54px) + 108px) !important;
+    z-index:10001 !important;
+  }
+  body:has(#page-section-player.active):has(#deck-player) #nightLightToggle,
+  body:has(#page-section-vault.active):has(#deck-player) #nightLightToggle,
+  body:has(#page-section-hub.active):has(#deck-player) #nightLightToggle{
+    bottom:calc(var(--mbn-h,54px) + 142px) !important;
+    z-index:10001 !important;
+  }
+  body:has(#page-section-player.active):has(#deck-player) #scrollTopBtn,
+  body:has(#page-section-vault.active):has(#deck-player) #scrollTopBtn,
+  body:has(#page-section-hub.active):has(#deck-player) #scrollTopBtn{
+    bottom:calc(var(--mbn-h,54px) + 62px) !important;
+    z-index:10000 !important;
+  }
 }

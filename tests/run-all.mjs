@@ -46,6 +46,7 @@ const GROUPS = [
   { name: "listens-rollup", file: "./listens-rollup.test.mjs", needsServer: false },
   { name: "friend-activity", file: "./friend-activity.test.mjs", needsServer: false },
   { name: "asset-tokens", file: "./asset-tokens.test.mjs", needsServer: false },
+  { name: "search-trends", file: "./search-trends.test.mjs", needsServer: false },
   { name: "cover-thumbs", file: "./cover-thumbs.test.mjs", needsServer: false },
   { name: "era-palettes", file: "./era-palettes.test.mjs", needsServer: false },
   { name: "settings-route", file: "./settings-route.test.mjs", needsServer: false },

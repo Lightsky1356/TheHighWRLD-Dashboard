@@ -33,6 +33,127 @@
     return document.querySelector("audio");
   }
 
+  var PLAYBACK_STATE_KEY = "thw-deck-playback";
+  var playbackRestoring = false;
+  var playbackStateSavedAt = 0;
+  var playbackStorageWarningIssued = false;
+  var pageIsLeaving = false;
+
+  function playbackTrack() {
+    if (typeof trackList === "undefined" || !Array.isArray(trackList) ||
+        typeof currentTrackIndex !== "number" || currentTrackIndex < 0) return null;
+    var track = trackList[currentTrackIndex];
+    if (!track) return null;
+    return {
+      index: currentTrackIndex,
+      title: String(track.title || ""),
+      artist: String(track.artist || ""),
+    };
+  }
+
+  function reportPlaybackStorageError(error) {
+    if (playbackStorageWarningIssued) return;
+    playbackStorageWarningIssued = true;
+    console.warn("Could not access the WRLD Deck playback state.", error);
+  }
+
+  function savePlaybackState(force) {
+    if (playbackRestoring) return;
+    var a = audio();
+    var track = playbackTrack();
+    if (!a || !track) return;
+    var now = Date.now();
+    if (!force && now - playbackStateSavedAt < 5000) return;
+    playbackStateSavedAt = now;
+    var playing = typeof isPlaying !== "undefined" ? !!isPlaying : !a.paused;
+    try {
+      localStorage.setItem(PLAYBACK_STATE_KEY, JSON.stringify({
+        version: 1,
+        index: track.index,
+        title: track.title,
+        artist: track.artist,
+        time: Math.max(0, Number(a.currentTime) || 0),
+        playing: playing,
+      }));
+    } catch (error) {
+      reportPlaybackStorageError(error);
+    }
+  }
+
+  function syncDeckPlayButton() {
+    var a = audio();
+    var button = el("deck-play");
+    if (!a || !button) return;
+    var playing = !a.paused;
+    var icon = button.querySelector("i");
+    if (icon) icon.className = "fas fa-" + (playing ? "pause" : "play");
+    button.setAttribute("aria-label", playing ? "Pause" : "Play");
+    button.title = playing ? "Pause" : "Play";
+  }
+
+  function restorePlaybackState() {
+    var state;
+    try {
+      var raw = localStorage.getItem(PLAYBACK_STATE_KEY);
+      if (!raw) return;
+      state = JSON.parse(raw);
+    } catch (error) {
+      reportPlaybackStorageError(error);
+      return;
+    }
+    if (!state || state.version !== 1 || state.playing !== true) return;
+    if (typeof trackList === "undefined" || !Array.isArray(trackList) ||
+        typeof loadTrack !== "function" || typeof playAudio !== "function") return;
+
+    var title = String(state.title || "").trim();
+    var artist = String(state.artist || "").trim();
+    var matchesSavedTrack = function (track) {
+      return !!track &&
+        String(track.title || "").trim() === title &&
+        (!artist || String(track.artist || "").trim() === artist);
+    };
+    var index = Number(state.index);
+    if (!Number.isInteger(index) || index < 0 || index >= trackList.length ||
+        (title && !matchesSavedTrack(trackList[index]))) {
+      index = title ? trackList.findIndex(matchesSavedTrack) : -1;
+    }
+    if (index < 0 || index >= trackList.length) return;
+    if (typeof currentTrackIndex === "number" && currentTrackIndex >= 0) return;
+
+    var a = audio();
+    if (!a) return;
+    var savedTime = Number(state.time);
+    if (!Number.isFinite(savedTime) || savedTime < 0) savedTime = 0;
+    var restorePosition = function () {
+      var position = savedTime;
+      var duration = Number(a.duration);
+      if (Number.isFinite(duration) && duration > 0) {
+        position = Math.min(position, Math.max(0, duration - 0.25));
+      }
+      try {
+        if (position > 0) a.currentTime = position;
+      } catch (error) {
+        console.warn("Could not restore the WRLD Deck playback position.", error);
+      }
+      playbackRestoring = false;
+      playbackStateSavedAt = 0;
+      savePlaybackState(true);
+    };
+
+    playbackRestoring = true;
+    a.addEventListener("loadedmetadata", restorePosition, { once: true });
+    try {
+      currentTrackIndex = index;
+      isPlaying = false;
+      loadTrack(index, true);
+      playAudio();
+    } catch (error) {
+      a.removeEventListener("loadedmetadata", restorePosition);
+      playbackRestoring = false;
+      console.warn("Could not resume the WRLD Deck after reload.", error);
+    }
+  }
+
   /* ---- the bar and the times at its ends ---- */
   var lastBarGrad = "";
   function paintBarGradient() {
@@ -78,7 +199,12 @@
     var slider = el("deck-volume-slider");
     if (fill) fill.style.width = v * 100 + "%";
     if (thumb) thumb.style.left = v * 100 + "%";
-    if (slider) slider.setAttribute("aria-valuenow", String(Math.round(v * 100)));
+    if (slider) {
+      var percent = Math.round(v * 100);
+      slider.setAttribute("aria-valuenow", String(percent));
+      slider.setAttribute("aria-valuetext", percent + "%");
+      slider.setAttribute("data-volume", percent + "%");
+    }
     if (icon) {
       icon.className = "fas " + (v === 0 ? "fa-volume-xmark" : v < 0.5 ? "fa-volume-low" : "fa-volume-up");
     }
@@ -126,10 +252,50 @@
   function wire() {
     var a = audio();
     if (a) {
-      a.addEventListener("timeupdate", paintProgress);
+      a.addEventListener("timeupdate", function () {
+        paintProgress();
+        savePlaybackState(false);
+      });
       a.addEventListener("loadedmetadata", paintProgress);
       a.addEventListener("durationchange", paintProgress);
       a.addEventListener("volumechange", paintVolume);
+      a.addEventListener("play", function () {
+        if (typeof isPlaying !== "undefined") isPlaying = true;
+        syncDeckPlayButton();
+        savePlaybackState(true);
+      });
+      a.addEventListener("pause", function () {
+        if (!pageIsLeaving && a.paused && typeof isPlaying !== "undefined") isPlaying = false;
+        syncDeckPlayButton();
+        savePlaybackState(true);
+      });
+      var playButton = el("deck-play");
+      if (playButton) {
+        playButton.addEventListener("click", function () {
+          if (typeof isPlaying !== "undefined") isPlaying = !a.paused;
+        }, true);
+        if (window.MutationObserver) {
+          new MutationObserver(function () {
+            syncDeckPlayButton();
+            savePlaybackState(true);
+          }).observe(playButton, { childList: true, subtree: true });
+        }
+      }
+      window.addEventListener("beforeunload", function () {
+        pageIsLeaving = true;
+        savePlaybackState(true);
+      });
+      window.addEventListener("pagehide", function () {
+        pageIsLeaving = true;
+        savePlaybackState(true);
+      });
+      window.addEventListener("pageshow", function () {
+        pageIsLeaving = false;
+        syncDeckPlayButton();
+      });
+      window.addEventListener("thw:trackchange", function () {
+        savePlaybackState(true);
+      });
     }
 
     /* The heart: the same favourite the player page has. */
@@ -283,6 +449,7 @@
     paintVolume();
     paintTag();
     paintFav();
+    syncDeckPlayButton();
   }
 
   /* Drag-to-seek on the deck's own bar. The full-screen player has its own
@@ -332,6 +499,7 @@
 
   function boot() {
     wire();
+    restorePlaybackState();
     wireSeek();
     /* The page may load the audio late, so the first paint is repeated a
        little while the page settles. */

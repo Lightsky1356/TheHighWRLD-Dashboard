@@ -1,3 +1,59 @@
+/* External links open in the system default browser (Tauri EXE).
+   On the web this is a no-op - target="_blank" already handles it.
+   The EXE runs this site in a webview with the shell plugin registered.
+   The global Tauri bundle has no `.shell` helper, so call the plugin
+   command itself through the IPC bridge (permitted by capabilities/remote.json). */
+(function(){
+  if(!window.__TAURI__&&!window.__TAURI_INTERNALS__)return;
+  function openInBrowser(url){
+    try{
+      var internals=window.__TAURI_INTERNALS__;
+      if(internals&&typeof internals.invoke==="function"){
+        return internals.invoke("plugin:shell|open",{path:url}).catch(function(){});
+      }
+      if(window.__TAURI__&&window.__TAURI__.core&&typeof window.__TAURI__.core.invoke==="function"){
+        return window.__TAURI__.core.invoke("plugin:shell|open",{path:url}).catch(function(){});
+      }
+    }catch(e){}
+  }
+  document.addEventListener("click",function(e){
+    var a=e.target.closest?e.target.closest("a"):null;
+    if(!a)return;
+    if(a.hasAttribute&&a.hasAttribute("download"))return;
+    var href=a.getAttribute("href");
+    if(!href)return;
+    if(href.indexOf("http://")!==0&&href.indexOf("https://")!==0)return;
+    /* Links to the dashboard itself stay in the app window. */
+    try{if(new URL(href,location.href).origin===location.origin)return;}catch(err){}
+    e.preventDefault();
+    openInBrowser(href);
+  },true);
+})();
+/* Keyboard Shortcuts toggle: disabled on Web, Mobile, and on the EXE when
+   signed out. The slider dims and ignores pointer events via .is-disabled. */
+(function(){
+  function applyKbdToggleState(){
+    var row=document.querySelector(".psp-row:has(#ps-keyboard-toggle)");
+    if(!row)return;
+    var wrap=row.querySelector(".psp-toggle");
+    if(!wrap)return;
+    var isTauri=!!window.__TAURI__;
+    var isMobile=window.innerWidth<768;
+    var signedIn=false;
+    try{if(typeof window.__thwAuthSignedIn==="boolean")signedIn=window.__thwAuthSignedIn;}catch(e){}
+    if(!signedIn){try{signedIn=!!localStorage.getItem("wantedAuthUser");}catch(e){}}
+    var shouldDisable=!isTauri||isMobile||!signedIn;
+    wrap.classList.toggle("is-disabled",shouldDisable);
+    var input=wrap.querySelector("input");
+    if(input)input.disabled=shouldDisable;
+  }
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",applyKbdToggleState);
+  else applyKbdToggleState();
+  window.addEventListener("thw:authchanged",applyKbdToggleState);
+  window.addEventListener("resize",applyKbdToggleState);
+  setTimeout(applyKbdToggleState,1500);
+  setTimeout(applyKbdToggleState,4000);
+})();
 "scrollRestoration"in history&&(history.scrollRestoration="manual"),window.scrollTo(0,0);var _scrollLockCount=0;function _lockScroll(){++_scrollLockCount>1||document.documentElement.classList.add("scroll-locked")}function _unlockScroll(){--_scrollLockCount>0||(_scrollLockCount<0&&(_scrollLockCount=0),document.documentElement.classList.remove("scroll-locked"))}setTimeout(function(){var _p=(location.pathname||"/").replace(/\/+$/,"");if(_p!=="/"&&_p!=="")return;try{window.switchAppPage("home")}catch(e){}try{var _showLog=function(){try{showWrldLog()}catch(e){}};if(typeof requestIdleCallback==="function")requestIdleCallback(_showLog,{timeout:1500});else setTimeout(_showLog,300)}catch(e){}},0);var _savedPlaylistScroll=0;window.switchAppPage=function(e){trackVisit(e),window.scrollTo(0,0),document.getElementById("page-section-player").classList.contains("active")&&(_savedPlaylistScroll=playlistContainer?playlistContainer.scrollTop:0),hideInfoPanel(),hideCoverArt(),_artistPanelOpen&&toggleArtistPanel(_artistPanelOpen),"function"==typeof hideMobileMenu&&hideMobileMenu(),document.querySelectorAll(".page-tab-btn").forEach(e=>{e.classList.remove("active")});const t=document.getElementById(`page-nav-${"suggestions"===e?"wanted":e}`);t&&t.classList.add("active"),document.querySelectorAll(".app-page").forEach(e=>{e.classList.remove("active")});const a=document.getElementById(`page-section-${e}`);a&&a.classList.add("active"),"account"===e&&"function"==typeof window.accountSectionShown&&window.accountSectionShown(),"profile"===e&&"function"==typeof window.profileSectionShown&&window.profileSectionShown();var n=document.querySelector("nav");n.className=n.className.replace(/nav-\w+/g,"").trim(),n.classList.add("nav-"+e);var o;"player"===e?(renderPlaylistUI(),requestAnimationFrame(function(){playlistContainer&&(playlistContainer.scrollTop=_savedPlaylistScroll)}),showShortcutsToast(),hideDeckPlayer(),"function"==typeof requestIdleCallback?requestIdleCallback(_initBgMotion,{timeout:800}):setTimeout(_initBgMotion,200)):((o=document.getElementById("shortcuts-toast"))&&(o.remove(),_shortcutsToast=null)),"hub"===e&&renderCommunityTab(),"wanted"===e&&(renderWantedVault(),initWanted()),"suggestions"===e&&window.renderSuggestions&&window.renderSuggestions(),"owner"===e&&(ownerAutoUnlock()),"community"===e&&"function"==typeof window.initCommunityRealtime&&window.initCommunityRealtime();try{window.dispatchEvent(new Event("thw:pagechange"))}catch(_){}}/* Escape cancels an open Wanted Vault reply. This used to live inside the dead mobile-menu branch, where the if (menuToggle && mobileMenu) guard meant it never ran - so Escape did nothing. Registered for real now that the branch is gone. */
 document.addEventListener("keydown",function(e){"Escape"===e.key&&_wantedReplyTo&&cancelReplyWanted()});
 /* Shared swipe-down-to-dismiss for the bottom sheets. One implementation so

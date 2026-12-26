@@ -110,6 +110,13 @@ function _smallCoverTrending(src) {
       ".trending-range{font-size:10.5px;color:rgba(255,255,255,.45);font-family:monospace}" +
       ".trending-more{border:1px solid rgba(251,191,36,.3);background:rgba(251,191,36,.08);color:#fbbf24;border-radius:9999px;padding:6px 14px;font-size:10.5px;font-weight:800;cursor:pointer;font-family:inherit}" +
       ".trending-more:hover{background:rgba(251,191,36,.18);color:#fff}" +
+      ".trending-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid rgba(255,255,255,.15);background:rgba(0,0,0,.6);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:rgba(255,255,255,.8);cursor:pointer;display:none;align-items:center;justify-content:center;font-size:14px;transition:background .15s,color .15s,opacity .15s;opacity:0}" +
+      ".trending-shell:hover .trending-nav{opacity:1}" +
+      ".trending-nav:hover{background:rgba(251,191,36,.25);color:#fff;border-color:rgba(251,191,36,.5)}" +
+      ".trending-nav-prev{left:8px}" +
+      ".trending-nav-next{right:8px}" +
+      ".trending-sec.is-compact .trending-nav{display:flex}" +
+      "@media(max-width:767px){.trending-nav{display:none!important;opacity:0!important}}" +
       ".trending-empty{grid-column:1/-1;font-size:12px;color:rgba(255,255,255,.5);padding:26px 4px;text-align:center}" +
       ".trending-skel{border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02)}" +
       ".trending-skel-cover{width:100%;aspect-ratio:1/1;background:linear-gradient(100deg,rgba(255,255,255,.04) 30%,rgba(255,255,255,.1) 50%,rgba(255,255,255,.04) 70%);background-size:200% 100%;animation:trending-shimmer 1.2s infinite}" +
@@ -127,6 +134,7 @@ function _smallCoverTrending(src) {
       ".trending-sec.is-compact .trending-plays{font-size:9px}" +
       ".trending-sec.is-compact .trending-acts{display:none}" +
       ".trending-sec.is-compact .trending-foot{margin-top:8px;padding-top:8px}" +
+      "@media(max-width:767px){#trending-compact{display:none!important}.trending-sec .trending-shell{padding:14px 16px;border-radius:18px}.trending-sec .trending-title{font-size:17px!important;margin:6px 0 0}.trending-sec .trending-sub,.trending-sec .trending-stats{display:none}.trending-sec .trending-grid{display:flex;overflow-x:auto;gap:10px;padding:2px 2px 8px;scroll-snap-type:x mandatory;scrollbar-width:thin}.trending-sec .trending-card{flex:0 0 132px;width:132px;scroll-snap-align:start}.trending-sec .trending-meta{padding:8px 9px 9px}.trending-sec .trending-name{font-size:11.5px}.trending-sec .trending-plays{font-size:9px}.trending-sec .trending-acts{display:none}.trending-sec .trending-foot{margin-top:8px;padding-top:8px}}" +
       "@keyframes trending-shimmer{to{background-position:-200% 0}}";
     (document.head || document.documentElement).appendChild(st);
   }
@@ -172,6 +180,8 @@ function _smallCoverTrending(src) {
       body +
       '<div class="trending-foot"><span class="trending-range">' + label + ' &middot; ' + Number(total || 0).toLocaleString() + ' plays</span>' +
         '<button type="button" class="trending-more" id="trending-more">' + (expanded ? "Show top 12" : "Show top 30") + '</button></div>' +
+      '<button type="button" class="trending-nav trending-nav-prev" id="trending-nav-prev" aria-label="Scroll trending left"><i class="fas fa-chevron-left"></i></button>' +
+      '<button type="button" class="trending-nav trending-nav-next" id="trending-nav-next" aria-label="Scroll trending right"><i class="fas fa-chevron-right"></i></button>' +
       '</div>';
   }
 
@@ -297,6 +307,18 @@ function _smallCoverTrending(src) {
         try { localStorage.setItem("thw-trending-compact", compact ? "1" : "0"); } catch (err) {}
         sec.classList.toggle("is-compact", compact);
         compactBtn.innerHTML = '<i class="fas ' + (compact ? 'fa-expand' : 'fa-compress') + '"></i> ' + (compact ? 'Expand' : 'Compact');
+        return;
+      }
+      var navPrev = e.target.closest ? e.target.closest("#trending-nav-prev") : null;
+      if (navPrev) {
+        var gridP = sec.querySelector("#trending-row");
+        if (gridP) gridP.scrollBy({ left: -280, behavior: "smooth" });
+        return;
+      }
+      var navNext = e.target.closest ? e.target.closest("#trending-nav-next") : null;
+      if (navNext) {
+        var gridN = sec.querySelector("#trending-row");
+        if (gridN) gridN.scrollBy({ left: 280, behavior: "smooth" });
         return;
       }
       var more = e.target.closest ? e.target.closest("#trending-more") : null;

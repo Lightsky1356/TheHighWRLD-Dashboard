@@ -36,7 +36,7 @@ export function bareState(state) {
 }
 
 /* The little window's page: it tells the page that opened it and closes
-   itself. */
+   itself. Tauri-created windows use the event API because they have no opener. */
 export function popupDonePage(provider, message) {
   const who = provider || "the provider";
   const say = message || "You are signed in.";
@@ -57,10 +57,20 @@ export function popupDonePage(provider, message) {
     "<h1>" + escHtml(say) + "</h1>" +
     "<p>This window closes by itself. You can close it now too.</p>" +
     "</div><script>(function(){" +
+    "var payload={type:'thw:signed-in',provider:'" + escHtml(who) + "'};" +
+    "var completion=Promise.resolve();var canClose=false;" +
     "try{if(window.opener&&!window.opener.closed){" +
-    "window.opener.postMessage({type:'thw:signed-in',provider:'" + escHtml(who) + "'},window.location.origin);" +
-    "}}catch(e){}" +
-    "setTimeout(function(){try{window.close();}catch(e){}},900);" +
+    "window.opener.postMessage(payload,window.location.origin);canClose=true;" +
+    "}else if(window.__TAURI__&&window.__TAURI__.event&&window.__TAURI__.event.emit){" +
+    "completion=window.__TAURI__.event.emit('thw:signed-in',payload);canClose=true;" +
+    "}else{canClose=true;" +
+    "}}catch(e){completion=Promise.reject(e)}" +
+    "if(canClose)completion.then(function(){setTimeout(function(){" +
+    "try{if(window.__TAURI__&&window.__TAURI__.window&&window.__TAURI__.window.getCurrentWindow){" +
+    "window.__TAURI__.window.getCurrentWindow().close();return}}" +
+    "catch(e){console.error('Could not close sign-in window:',e)}" +
+    "try{window.close()}catch(e){console.error('Could not close sign-in window:',e)}" +
+    "},900)}).catch(function(e){console.error('Could not notify the dashboard about sign-in:',e)})" +
     "})();</script></body></html>"
   );
 }

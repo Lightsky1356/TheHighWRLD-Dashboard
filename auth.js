@@ -323,12 +323,26 @@
       var w = 420, h = 600;
       var left = Math.max(0, Math.round((window.screen.width - w) / 2));
       var top = Math.max(0, Math.round((window.screen.height - h) / 2));
-      popup = window.open(target, "thw-oauth", "popup=yes,width=" + w + ",height=" + h + ",left=" + left + ",top=" + top);
+      popup = window.open(target, "thw-oauth", "width=" + w + ",height=" + h + ",left=" + left + ",top=" + top + ",menubar=no,toolbar=no,location=no,status=no");
     } catch (e) {
       popup = null;
     }
     if (!popup) {
-      window.location.href = url + (url.indexOf("?") >= 0 ? "&" : "?") + "popup=0";
+      /* In the Tauri EXE the sign-in goes to the system default browser
+         instead of navigating this window away. The shell plugin is
+         called through the IPC bridge - the global bundle has no
+         `.shell` helper. */
+      var fallback = url + (url.indexOf("?") >= 0 ? "&" : "?") + "popup=0";
+      try {
+        if (window.__TAURI_INTERNALS__ && typeof window.__TAURI_INTERNALS__.invoke === "function") {
+          window.__TAURI_INTERNALS__.invoke("plugin:shell|open", { path: fallback });
+          return;
+        }
+      } catch (e2) {}
+      if (window.__TAURI__ && window.__TAURI__.shell) {
+        try { window.__TAURI__.shell.open(fallback); return; } catch (e3) {}
+      }
+      window.location.href = fallback;
       return;
     }
     try { popup.focus(); } catch (e) {}
@@ -346,9 +360,10 @@
   /* Reads the session and redraws the part that says who is signed in. */
   function refreshSession() {
     return fetchJson("/api/auth/session").then(function (d) {
-      if (!d || !d.uid) return;
-      applyLoggedIn({ uid: d.uid, email: d.email, name: d.name });
-      toast("Signed in as " + (d.name || "999") + "!", "success");
+      var u = d && (d.user || (d.uid ? d : null));
+      if (!u || !u.uid) return;
+      applyLoggedIn({ uid: u.uid, email: u.email, name: u.name });
+      toast("Signed in as " + (u.name || "999") + "!", "success");
     }).catch(function () {});
   }
 

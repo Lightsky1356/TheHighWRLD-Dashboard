@@ -97,6 +97,10 @@ check("the page listens for the small window",
 check("the page reads the session again rather than reloading",
   /\/api\/auth\/session/.test(client) && !/location\.reload/.test(client),
   "");
+const refreshSession = /function refreshSession\(\) \{([\s\S]*?)\n  \}/.exec(client);
+check("popup refresh accepts the session endpoint's user envelope",
+  !!refreshSession && /d\.user/.test(refreshSession[1]),
+  "");
 check("and it only believes its own origin",
   /ev\.origin\s*!==\s*location\.origin/.test(client),
   "");
@@ -143,6 +147,66 @@ check("the session slides forward as it is used",
       "");
     check("the desktop app does not wipe its cookies when it closes",
       !/clearStorageData|cookies\.remove/.test(electron),
+      "");
+  }
+}
+
+/* ---- 6b. the Tauri desktop app (thw-2.0) ---- */
+{
+  let conf = null;
+  try {
+    conf = JSON.parse(readFileSync(join(ROOT, "thw-2.0/src-tauri/tauri.conf.json"), "utf8"));
+  } catch (e) { /* not in this checkout */ }
+  if (!conf) {
+    check("the Tauri app is not in this checkout, so there is nothing to check", true, "");
+  } else {
+    check("the Tauri app exposes the global webview-window API",
+      conf.app && conf.app.withGlobalTauri === true,
+      "");
+
+    let remote = { permissions: [] };
+    try {
+      remote = JSON.parse(readFileSync(join(ROOT, "thw-2.0/src-tauri/capabilities/remote.json"), "utf8"));
+    } catch (e) {}
+    check("the live dashboard can create its Discord sign-in window",
+      Array.isArray(remote.permissions) &&
+      remote.permissions.includes("core:webview:allow-create-webview-window"),
+      "");
+
+    const popupCapability = JSON.parse(readFileSync(
+      join(ROOT, "thw-2.0/src-tauri/capabilities/auth-popup.json"), "utf8"
+    ));
+    check("the Discord popup is scoped to its remote window label and site origin",
+      popupCapability.windows.includes("discord-auth") &&
+      popupCapability.remote.urls.some((url) => /thehighwrlddashboard\.pages\.dev/.test(url)),
+      "");
+    check("the Discord popup can emit completion and close itself",
+      popupCapability.permissions.includes("core:event:allow-emit") &&
+      popupCapability.permissions.includes("core:window:allow-close") &&
+      popupCapability.permissions.includes("core:window:allow-set-focus"),
+      "");
+
+    const desktopBridge = readFileSync(join(ROOT, "thw-2.0/src-tauri/src/titlebar.rs"), "utf8");
+    check("the EXE routes Discord login into a native webview window",
+      /new WebviewWindow\('discord-auth'/.test(desktopBridge) &&
+      /target\.pathname !== '\/api\/discord\/login'/.test(desktopBridge),
+      "");
+    check("the EXE waits for the native popup before focusing it",
+      /created\.once\('tauri:\/\/created'[\s\S]*?popupReady = true;[\s\S]*?focus\(created\)/.test(desktopBridge) &&
+      /popupHandle\(win\)[\s\S]*?if \(popupReady\) focus\(win\)/.test(desktopBridge),
+      "");
+    check("the EXE relays popup completion to the existing login page",
+      /listen\('thw:signed-in'/.test(desktopBridge) &&
+      /window\.__thwDiscordSignInComplete\(payload\.provider\)/.test(desktopBridge) &&
+      /window\.postMessage\(\{ type: 'thw:signed-in'/.test(desktopBridge),
+      "");
+    check("the EXE can detect sign-in with an already-deployed callback",
+      /fetch\('\/api\/auth\/session'/.test(desktopBridge) &&
+      /data\.user/.test(desktopBridge),
+      "");
+    check("the native popup callback emits completion and closes itself",
+      /__TAURI__\.event\.emit\('thw:signed-in'/.test(helper) &&
+      /getCurrentWindow\(\)\.close\(\)/.test(helper),
       "");
   }
 }

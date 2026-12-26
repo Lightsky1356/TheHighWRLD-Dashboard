@@ -39,18 +39,18 @@
       localStorage.setItem("gs_recent", JSON.stringify(rc));
     } catch (e) {}
   }
-  /* Trending searches come from real listen counts, never made-up terms. */
+  /* Trending searches are aggregated from recent search-log entries. */
   var trendingTerms = [];
   var trendingLoaded = false;
   function loadTrending() {
     if (trendingLoaded) return;
     trendingLoaded = true;
     try {
-      fetch("/api/trending?days=7&limit=5", { cache: "no-store" })
+      fetch("/api/search?trending=1", { cache: "no-store" })
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (d) {
-          if (!d || !d.ok || !d.trending || !d.trending.length) return;
-          trendingTerms = d.trending.map(function (t) { return String(t.title || "").trim(); }).filter(Boolean).slice(0, 5);
+          if (!d || !d.ok || !Array.isArray(d.searches) || !d.searches.length) return;
+          trendingTerms = d.searches.map(function (t) { return String(t.query || "").trim(); }).filter(Boolean).slice(0, 5);
           var box = document.getElementById("gsResults");
           var input = document.getElementById("gsInput");
           if (box && input && !input.value.trim()) box.innerHTML = hintHTML();

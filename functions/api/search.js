@@ -88,7 +88,8 @@ export async function onRequestGet(context) {
     // ---------------- trending (no query text) ----------------
     if (url.searchParams.get("trending") === "1") {
       const cap = 5;
-      const [tTracks, tComm, tSugg, tWanted, tPls] = await Promise.all([
+      const searchSince = new Date(Date.now() - 7 * 86400000).toISOString();
+      const [tTracks, tComm, tSugg, tWanted, tPls, tSearches] = await Promise.all([
         sql(
           `SELECT t.id, t.title, t.note, COUNT(l.id) AS plays
            FROM tracks t LEFT JOIN listens l ON l.track_id = CAST(t.id AS TEXT)
@@ -113,6 +114,16 @@ export async function onRequestGet(context) {
            FROM playlists pl LEFT JOIN user_profiles p ON p.site_uid = pl.uid
            WHERE pl.visibility = 'public' ORDER BY pl.id DESC LIMIT ?`
         ).bind(cap).all(),
+        sql(
+          `SELECT MIN(TRIM(q)) AS query, COUNT(*) AS searches
+           FROM search_logs
+           WHERE ts >= ? AND LENGTH(TRIM(q)) BETWEEN 2 AND ?
+             AND INSTR(q, '@') = 0 AND INSTR(q, '://') = 0
+           GROUP BY LOWER(TRIM(q))
+           HAVING COUNT(*) >= ?
+           ORDER BY searches DESC, query COLLATE NOCASE ASC
+           LIMIT ?`
+        ).bind(searchSince, MAX_Q, 3, cap).all(),
       ]);
       const results = {
         tracks: (tTracks.results || []).map((r) => ({
@@ -142,6 +153,10 @@ export async function onRequestGet(context) {
         ok: true, trending: true, results,
         tracks: results.tracks, community: results.community, suggestions: results.suggestions,
         wanted: results.wanted, playlists: results.playlists, users: [],
+        searches: (tSearches.results || []).map((r) => ({
+          query: String(r.query || "").trim(),
+          searches: Number(r.searches) || 0,
+        })),
       });
     }
 

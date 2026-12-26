@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v861';
+const VERSION = 'thw-v862';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -49,20 +49,20 @@ const PRECACHE = [
   './thw-lyrics.wasm?v=thw-v1',
   './synced-lyrics.js?v=thw-v14',
   './i18n.js?v=11',
-  './script.js?v=thw-v176',
+  './script.js?v=thw-v178',
   './palette-picker.js?v=thw-v11',
   './favorites-layout.js?v=thw-v5',
   './desktop-mobile-notifications.js?v=thw-v10',
   './notification-banner.js?v=thw-v3',
   './suggestions.js?v=thw-v3',
   './submission-rules-ui.js?v=thw-v2',
-  './auth.js?v=thw-v26',
+  './auth.js?v=thw-v28',
   './wanted-realtime.js?v=thw-v5',
   './presence.js?v=thw-v19',
   './api-side.js?v=thw-v1',
   './pwa.js?v=thw-v13',
   './electron-playback.js?v=thw-v1',
-  './song-comments.js?v=thw-v15',
+  './song-comments.js?v=thw-v16',
   './era-page.js?v=thw-v11',
 
 
@@ -72,7 +72,7 @@ const PRECACHE = [
   './queue-side.js?v=thw-v13',
   './comment-markers.js?v=thw-v1',
   './vault-pull.js?v=thw-v1',
-  './deck.js?v=thw-v18',
+  './deck.js?v=thw-v21',
   './command-palette.js?v=thw-v5',
   './updates-page.js?v=thw-v2',
   './tracker.js?v=thw-v4',
@@ -80,13 +80,13 @@ const PRECACHE = [
   './all.min.css?v=thw-v2',
   './account.css?v=thw-v39',
   './account-shared.css?v=thw-v7',
-  './player-settings.css?v=thw-v253',
+  './player-settings.css?v=thw-v255',
   './style.css?v=thw-v64',
   './site-mode.css?v=thw-v10',
   './mobile.css?v=thw-v2',
-  './desktop-polish.css?v=thw-v5',
-  './mobile-overhaul.css?v=thw-v7',
-  './design-system.css?v=thw-v70',
+  './desktop-polish.css?v=thw-v6',
+  './mobile-overhaul.css?v=thw-v8',
+  './design-system.css?v=thw-v71',
   './ui-overhaul.css?v=thw-v19',
   './thw-app-preview.png?v=thw-v1',
   './thw-app-preview-v2.png?v=thw-v1',
@@ -94,7 +94,7 @@ const PRECACHE = [
   './thw-drp-paused.png?v=thw-v1',
   './tailwind.css?v=thw-v3',
   './themes.css?v=thw-v26',
-  './perf-lite.css?v=thw-v4',
+  './perf-lite.css?v=thw-v5',
   './progress-perf.css?v=thw-v1',  './lyrics.css?v=thw-v12',
   './css2.css?v=thw-v2',
   './about.css?v=thw-v6',
@@ -170,9 +170,9 @@ const PRECACHE = [
   './player-performance.js?v=thw-v16',
     './queue-ui.js?v=thw-v28',
   './vault-discography.js?v=thw-v5',
-  './global-search.js?v=thw-v12',
+  './global-search.js?v=thw-v13',
   './about-tabs.js?v=thw-v6',
-  './trending.js?v=thw-v18',
+  './trending.js?v=thw-v19',
   './owner-search.js?v=thw-v3',
   './owner-announce.js?v=thw-v3',
   './bans.js?v=thw-v3',

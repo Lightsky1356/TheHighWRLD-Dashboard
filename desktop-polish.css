@@ -99,6 +99,7 @@
   background:rgba(255,255,255,.05);
   border:1px solid rgba(255,255,255,.1);
   color:rgba(255,255,255,.6);
+  margin-left:6px;
 }
 #player-comments-btn i{
   background:none;
