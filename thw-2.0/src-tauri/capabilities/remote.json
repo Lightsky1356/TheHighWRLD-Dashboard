@@ -7,6 +7,11 @@
     "urls": ["https://thehighwrlddashboard.pages.dev/*"]
   },
   "permissions": [
+    "core:event:allow-emit",
+    "core:event:allow-listen",
+    "core:webview:allow-create-webview-window",
+    "updater:allow-check",
+    "updater:allow-download-and-install",
     "core:window:allow-minimize",
     "core:window:allow-set-fullscreen",
     "core:window:allow-show",
@@ -15,6 +20,16 @@
     "core:window:allow-start-dragging",
     "core:window:allow-toggle-maximize",
     "core:window:allow-maximize",
-    "notification:allow-notify"
+    {
+      "identifier": "opener:allow-open-url",
+      "allow": [
+        { "url": "https://www.tiktok.com/**" },
+        { "url": "https://www.instagram.com/**" },
+        { "url": "https://x.com/**" },
+        { "url": "https://www.reddit.com/**" },
+        { "url": "https://paa.ge/**" },
+        { "url": "https://ko-fi.com/**" }
+      ]
+    }
   ]
 }

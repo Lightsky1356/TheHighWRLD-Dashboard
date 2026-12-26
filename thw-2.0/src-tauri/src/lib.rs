@@ -31,13 +31,9 @@ pub fn run() {
     logging::init();
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_shell::init())
-        .plugin(tauri_plugin_notification::init())
-        .plugin(tauri_plugin_global_shortcut::Builder::new().build())
-        .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
-            open_window(app);
-            deeplink::open_from_args(app, &args);
-        }))
+        .plugin(tauri_plugin_opener::init())
+        .plugin(tauri_plugin_process::init())
+        .plugin(tauri_plugin_updater::Builder::new().build())
         .setup(|app| {
             // Rust-side audio cache: the first play downloads, all later plays
             // and seeks come from disk through a loopback Range server.

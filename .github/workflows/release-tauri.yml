@@ -1,0 +1,98 @@
+name: Release (Tauri)
+
+# Builds the Tauri desktop app (thw-2.0) on a version tag, signs the
+# updater artifacts and publishes them together with latest.json, which
+# the app polls at:
+#   https://github.com/Lightsky1356/TheHighWRLD-Dashboard/releases/latest/download/latest.json
+#
+# Required repository secret:
+#   TAURI_SIGNING_PRIVATE_KEY           contents of thw-2.0/src-tauri/tauri.conf.key
+#   TAURI_SIGNING_PRIVATE_KEY_PASSWORD  its password (empty for an unencrypted key)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Set up Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: thw-2.0/src-tauri -> target
+
+      # package-lock.json is intentionally not committed, so `npm ci`
+      # cannot be used here.
+      - name: Install desktop dependencies
+        working-directory: thw-2.0
+        run: npm install
+
+      - name: Build app, installer and updater artifacts
+        working-directory: thw-2.0
+        run: npx tauri build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Collect release files and write latest.json
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $conf = Get-Content "thw-2.0/src-tauri/tauri.conf.json" -Raw | ConvertFrom-Json
+          $version = $conf.version
+          $tag = "${{ github.ref_name }}"
+          if ($tag -ne "v$version") { throw "Release tag $tag must match configured app version v$version" }
+          $bundle = "thw-2.0/src-tauri/target/release/bundle/nsis"
+          $out = "release-files"
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+
+          Get-ChildItem $bundle -File |
+            Where-Object { $_.Extension -in ".exe", ".zip", ".sig" } |
+            Copy-Item -Destination $out
+
+          $sig = Get-ChildItem $out -Filter "*.sig" | Select-Object -First 1
+          if (-not $sig) { throw "No updater signature (.sig) was produced in $bundle" }
+          $artifact = $sig.Name.Substring(0, $sig.Name.Length - 4)
+          if (-not (Test-Path (Join-Path $out $artifact))) { throw "Signature $($sig.Name) has no matching artifact $artifact" }
+
+          $encodedArtifact = [uri]::EscapeDataString($artifact)
+          $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$encodedArtifact"
+          $manifest = [ordered]@{
+            version   = $version
+            notes     = "TheHighWRLD Dashboard $version"
+            pub_date  = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ")
+            platforms = @{
+              "windows-x86_64" = @{
+                signature = (Get-Content $sig.FullName -Raw).Trim()
+                url       = $url
+              }
+            }
+          }
+          $manifest | ConvertTo-Json -Depth 5 | Set-Content "$out/latest.json" -Encoding utf8
+
+          Get-ChildItem $out | Select-Object Name, Length
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release-files/*
+          generate_release_notes: true
+          overwrite: true
+          fail_on_unmatched_files: true
