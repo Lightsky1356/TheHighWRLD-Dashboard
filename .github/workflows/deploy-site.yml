@@ -54,6 +54,23 @@ jobs:
       # this step fails, the site keeps shipping the build it already has
       # rather than shipping code the database cannot answer - the failure
       # points at the migration instead of at the panel.
+      # 0068's column already exists in production; finish its backfill/index
+      # and record it so Wrangler can continue with later migrations.
+      - name: Reconcile pre-existing Discord username column
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          wranglerVersion: "4"
+          command: >-
+            d1 execute wanted-vault --remote --command "UPDATE discord_links
+            SET username = COALESCE((SELECT name FROM users WHERE users.uid = discord_links.site_uid), '')
+            WHERE username = ''
+              AND COALESCE((SELECT name FROM users WHERE users.uid = discord_links.site_uid), '') <> ''
+              AND NOT EXISTS (SELECT 1 FROM d1_migrations WHERE name = '0068_discord_username.sql');
+            CREATE INDEX IF NOT EXISTS idx_discord_links_username ON discord_links(username);
+            INSERT OR IGNORE INTO d1_migrations (name) VALUES ('0068_discord_username.sql');"
+
       - name: Apply D1 migrations
         uses: cloudflare/wrangler-action@v3
         with:
