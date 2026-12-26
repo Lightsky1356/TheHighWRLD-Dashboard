@@ -104,7 +104,7 @@ function _smallCoverTrending(src) {
       ".trending-plays i{color:#fbbf24}" +
       ".trending-acts{display:flex;gap:5px;margin-top:9px;opacity:0;transition:opacity .18s ease}" +
       ".trending-card:hover .trending-acts,.trending-card:focus-within .trending-acts{opacity:1}" +
-      ".trending-act{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);font-size:9px;cursor:pointer}" +
+      ".trending-act{width:25px;height:25px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.06);color:rgba(255,255,255,.65);font-size:11px;cursor:pointer}" +
       ".trending-act:hover{background:rgba(251,191,36,.18);border-color:rgba(251,191,36,.4);color:#fcd34d}" +
       ".trending-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,.07)}" +
       ".trending-range{font-size:10.5px;color:rgba(255,255,255,.45);font-family:monospace}" +
@@ -196,7 +196,7 @@ function _smallCoverTrending(src) {
       '<span class="trending-acts">' +
         '<button type="button" class="trending-act" data-trending-act="songpage" title="Open song page" aria-label="Open song page"><i class="fas fa-arrow-up-right-from-square"></i></button>' +
         '<button type="button" class="trending-act" data-trending-act="fav" title="Favorite" aria-label="Favorite"><i class="fas fa-heart"></i></button>' +
-        '<button type="button" class="trending-act" data-trending-act="queue" title="Add to queue" aria-label="Add to queue"><i class="fas fa-list-plus"></i></button>' +
+        '<button type="button" class="trending-act" data-trending-act="queue" title="Add to queue" aria-label="Add to queue"><i class="fas fa-plus"></i></button>' +
       '</span></span></div>';
   }
 

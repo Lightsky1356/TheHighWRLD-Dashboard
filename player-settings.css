@@ -1881,6 +1881,8 @@ html.is-idle #nightLightToggle{backdrop-filter:blur(6px) saturate(1.1)!important
 .comps-tabs .tab-btn{padding:3px 9px!important;font-size:9.5px!important;line-height:1.4;white-space:nowrap}
 #features-section .lobby-panel-rules{display:flex;flex-direction:column;min-height:0}
 #features-section .lobby-panel-rules > div.flex-grow{flex:1 1 auto;min-height:0;max-height:320px!important}
+#features-section .lobby-panel-fade:has(#comps-list){display:flex;flex-direction:column;min-height:0}
+#features-section .lobby-panel-fade:has(#comps-list) > .flex-grow{flex:1 1 0%;min-height:0;max-height:none!important;overflow-y:auto}
 
 /* ---------------------------------------------------------------------------
    THE FOOTER
