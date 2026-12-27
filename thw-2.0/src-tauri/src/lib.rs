@@ -155,6 +155,9 @@ pub fn run() {
         })
         .on_window_event(|window, event| {
             if let WindowEvent::CloseRequested { api, .. } = event {
+                if window.label() == "discord-auth" {
+                    return;
+                }
                 api.prevent_close();
                 let _ = window.hide();
                 let _ = window.emit(events::WINDOW_HIDDEN, ());
