@@ -924,14 +924,18 @@ function refreshForAddedTracks(added, backfilled) {
   fs.writeFileSync(files[0], html, "utf8");
 
   for (const asset of assets) {
-    const re = new RegExp("(" + asset.replace(/\./g, "\\.") + "\\?v=)thw-v(\\d+)");
+    const escapedAsset = asset.replace(/\./g, "\\.");
+    const re = new RegExp("(" + escapedAsset + "\\?v=)thw-v(\\d+)");
     const hit = html.match(re);
     if (!hit) throw new Error("could not find " + asset + "'s current token in index.html");
     const next = String(Number(hit[2]) + 1);
     for (const file of files) {
       let src = fs.readFileSync(file, "utf8");
       const before = src;
-      src = src.replace(new RegExp("(" + asset.replace(/\./g, "\\.") + "\\?v=)thw-v(\\d+)", "g"), "$1thw-v" + next);
+      src = src.replace(new RegExp("(" + escapedAsset + "\\?v=)thw-v(\\d+)", "g"), "$1thw-v" + next);
+      const cacheLineRe = new RegExp("^([^\\r\\n]*" + escapedAsset +
+        "\\?v=thw-v\\d+[^\\r\\n]*?)[ \\t]+(?=\\r?$)", "gm");
+      src = src.replace(cacheLineRe, "$1");
       if (src !== before) {
         fs.writeFileSync(file, src, "utf8");
         log("cache token " + asset + " -> thw-v" + next);
