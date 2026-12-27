@@ -3245,5 +3245,16 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Star%20Of%20The%20Show.png",
     producer: "Nick Mira",
     year: "2018"
+  },
+  {
+    title: "Burn (Sessions)",
+    tag: "Burn (Sessions)",
+    artist: "Juice WRLD",
+    category: "sessions",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Burn%20(Sessions).mp3",
+    duration: 418,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Burn.png",
+    producer: "Joël Fajerman & Metro Boomin'",
+    year: "2019"
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});
