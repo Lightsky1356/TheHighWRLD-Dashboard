@@ -10,7 +10,7 @@
         no vault song at all (orphans), vault songs with no cover, and vault
         songs whose cover has no entry in the gradient table yet.
      3. Live timers: the track-sync workflow runs every 30 minutes on GitHub
-        Actions (cron every :00 and :30) - the tab counts down to the next sync,
+        Actions (cron at :17 and :47 UTC) - the tab counts down to the next sync,
         shows the last run's status, and can auto-rescan on a timer while the
         dashboard is open.
    The browser cannot write to the repo, so nothing here pushes - the writes
@@ -22,7 +22,7 @@
   var AUDIO_REPO = "Lightsky1356/TheHighWRLD";
   var DASH_REPO = "Lightsky1356/TheHighWRLD-Dashboard";
   var BRANCH = "main";
-  var CRON_MIN = 30;       /* track-sync.yml: every 30 min */
+  var CRON_MINUTES = [17, 47]; /* track-sync.yml, in UTC */
   var AUTO_MIN = 15;       /* auto-rescan cadence while the panel is open */
   var AUTO_KEY = "thwVaultSyncAuto";
 
@@ -380,10 +380,16 @@
     if (!els.nextEl) return;
     if (!els.panel || els.panel.style.display === "none" ||
         (els.panel.classList && els.panel.classList.contains("hidden")) || document.hidden) return;
-    /* the scheduled run fires at every :00 and :30 */
-    var ms = CRON_MIN * 60 * 1000;
-    var next = Math.ceil((Date.now() + 1000) / ms) * ms;
-    var s = Math.round((next - Date.now()) / 1000);
+    /* Scheduled runs are at :17 and :47 UTC. Date.UTC normalizes minute 77
+       into :17 of the following hour. */
+    var now = Date.now();
+    var date = new Date(now);
+    var minute = date.getUTCMinutes();
+    var nextMinute = minute < CRON_MINUTES[0] ? CRON_MINUTES[0] :
+      minute < CRON_MINUTES[1] ? CRON_MINUTES[1] : CRON_MINUTES[0] + 60;
+    var next = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(),
+      date.getUTCHours(), nextMinute, 0, 0);
+    var s = Math.round((next - now) / 1000);
     els.nextEl.textContent = "Next scheduled sync in " + Math.floor(s / 60) + ":" +
       String(s % 60).padStart(2, "0");
   }
@@ -402,7 +408,7 @@
     els.panel.innerHTML =
       '<div class="vs-head">' +
       '<div class="vs-title">Scan for New Songs/Covers</div>' +
-      '<div class="vs-sub">Reads the audio repo and compares it to the vault with the same rules the track-sync pipeline uses, so this list is exactly what the next sync writes into tracks.js. The pipeline runs every 30 minutes when Auto Sync is ON.</div>' +
+      '<div class="vs-sub">Reads the audio repo and compares it to the vault with the same rules the track-sync pipeline uses, so this list is exactly what the next sync writes into tracks.js. The pipeline runs every 30 minutes at :17 and :47 UTC when Auto Sync is ON.</div>' +
       '</div>' +
       '<div class="vs-actions">' +
       '<button type="button" id="vs-scan-btn" class="vs-btn"><i class="fas fa-magnifying-glass"></i> Scan for New Songs/Covers</button>' +
@@ -416,7 +422,7 @@
       '<div class="vs-switchrow">' +
       '<label class="vs-switch"><input type="checkbox" id="vs-master-toggle"><span class="vs-slider"></span></label>' +
       '<div class="vs-switchtext"><span class="vs-switch-title">Auto Sync - the pipeline that writes tracks.js</span>' +
-      '<span class="vs-switch-sub">OFF stops the every-30-minute GitHub workflow from adding songs on its own; a manual "Run workflow" always works</span></div>' +
+      '<span class="vs-switch-sub">OFF stops the scheduled GitHub workflow from adding songs on its own; a manual "Run workflow" always works</span></div>' +
       '<span class="vs-status" id="vs-master-status"></span>' +
       '</div>' +
       '<div class="vs-run" id="vs-lastrun"></div>' +

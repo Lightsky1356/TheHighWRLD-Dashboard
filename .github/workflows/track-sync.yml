@@ -5,8 +5,8 @@ name: Track Sync
 
 on:
   schedule:
-    # every 30 minutes
-    - cron: "*/30 * * * *"
+    # Every 30 minutes, off the busiest top- and half-hour boundaries.
+    - cron: "17,47 * * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -16,6 +16,7 @@ on:
 
 # the script pushes commits itself, so it needs write access
 permissions:
+  actions: write
   contents: write
 
 # never let two runs race on the same files; the latest run supersedes
@@ -74,6 +75,46 @@ jobs:
           # step below reads it back and posts it to the site
           SYNC_REPORT_PATH: ${{ github.workspace }}/sync-report.json
         run: node scripts/auto-sync-tracks.cjs
+
+      # GITHUB_TOKEN pushes do not trigger push workflows. Dispatch the site
+      # deployment explicitly, but only when this run actually changed the catalogue.
+      - name: Deploy synchronized catalogue
+        if: steps.sync.outcome == 'success'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          SYNC_REPORT_PATH: ${{ github.workspace }}/sync-report.json
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const report = JSON.parse(fs.readFileSync(process.env.SYNC_REPORT_PATH, "utf8"));
+          if (report.outcome !== "ok" || report.dry_run ||
+              !(Number(report.added) > 0 || Number(report.backfilled) > 0)) {
+            console.log("No successful catalogue changes; site deployment not dispatched.");
+            process.exit(0);
+          }
+
+          (async () => {
+            const url = `https://api.github.com/repos/${process.env.GITHUB_REPOSITORY}/actions/workflows/deploy-site.yml/dispatches`;
+            const response = await fetch(url, {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${process.env.GITHUB_TOKEN}`,
+                Accept: "application/vnd.github+json",
+                "X-GitHub-Api-Version": "2022-11-28",
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({ ref: "main" }),
+            });
+            if (response.status !== 204) {
+              throw new Error(`Deploy workflow dispatch failed (${response.status}): ${(await response.text()).slice(0, 300)}`);
+            }
+            console.log("Site deployment dispatched for the updated catalogue.");
+          })().catch((error) => {
+            console.error(error);
+            process.exitCode = 1;
+          });
+          NODE
 
       # Tell the site what this run actually did, so the Vault Sync tab can
       # show it without anyone opening Action logs on this private repo.

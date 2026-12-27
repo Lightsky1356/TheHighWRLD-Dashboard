@@ -917,7 +917,7 @@ function refreshForAddedTracks(added, backfilled) {
     const html = fs.readFileSync(files[0], "utf8");
     const re = new RegExp("(" + asset.replace(/\./g, "\\.") + "\\?v=)thw-v(\\d+)");
     const hit = html.match(re);
-    if (!hit) { warn("could not find " + asset + "'s current token in index.html - SW not bumped"); continue; }
+    if (!hit) throw new Error("could not find " + asset + "'s current token in index.html");
     const next = String(Number(hit[2]) + 1);
     for (const file of files) {
       let src = fs.readFileSync(file, "utf8");
@@ -933,11 +933,11 @@ function refreshForAddedTracks(added, backfilled) {
 
   /* SW VERSION is a monotonic number. Raise it as well. */
   const swSrc = fs.readFileSync(files[1], "utf8");
-  const versionRe = /const VERSION = 'thw-v(\d+)';;;;;;;;;/;
+  const versionRe = /const VERSION = 'thw-v(\d+)';[ \t]*/;
   const vMatch = swSrc.match(versionRe);
-  if (!vMatch) { warn("could not read sw.js VERSION - SW needs a manual bump"); return; }
+  if (!vMatch) throw new Error("could not read sw.js VERSION");
   const newVersion = "thw-v" + (Number(vMatch[1]) + 1);
-  const bumpedSw = swSrc.replace(versionRe, "const VERSION = '" + newVersion + "';;;;;;;;;");
+  const bumpedSw = swSrc.replace(versionRe, "const VERSION = '" + newVersion + "';");
   fs.writeFileSync(files[1], bumpedSw, "utf8");
   log("SW VERSION -> " + newVersion);
 }
@@ -1041,7 +1041,7 @@ function ensureGradient(key, gradient) {
 }
 
 function commitAndPush(files) {
-  if (!fs.existsSync(path.join(ROOT, ".git"))) { warn("not a git checkout; leaving the changes uncommitted"); return; }
+  if (!fs.existsSync(path.join(ROOT, ".git"))) throw new Error("not a git checkout; cannot commit or push synced tracks");
   const env = Object.assign({}, process.env);
   if (!env.GIT_AUTHOR_NAME) env.GIT_AUTHOR_NAME = "Track Sync Bot";
   if (!env.GIT_COMMITTER_NAME) env.GIT_COMMITTER_NAME = "Track Sync Bot";
@@ -1053,9 +1053,9 @@ function commitAndPush(files) {
       "commit", "-m", "Track sync: add new song(s) and their cover gradients from " + AUDIO_REPO],
       { cwd: ROOT, stdio: "inherit" });
     log("committed");
-    try { execFileSync("git", ["push"], { cwd: ROOT, stdio: "inherit" }); log("pushed"); }
-    catch (e) { warn("push failed: " + e.message + " - the commit is still in the checkout"); }
+    execFileSync("git", ["push"], { cwd: ROOT, stdio: "inherit" });
+    log("pushed");
   } catch (e) {
-    warn("git step failed: " + e.message + " - the changes are still on the disk");
+    throw new Error("git step failed: " + e.message);
   }
 }
