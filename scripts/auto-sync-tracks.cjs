@@ -23,7 +23,7 @@
    Nothing is changed on the disk in dry-run mode - the default. Three
    states, by environment variable:
       (nothing set)      dry run - only prints what it would do;
-      AUTO_SYNC_WRITE=1  writes tracks.js and script.js, commits nothing;
+      AUTO_SYNC_WRITE=1  writes the catalogue, gradients and cache versions, commits nothing;
       AUTO_SYNC_COMMIT=1 writes, commits and pushes (what the GitHub
                          Action for this sets; a human can set it too).
 
@@ -857,9 +857,11 @@ function coverFor(stem, coverFiles) {
     ref: BRANCH,
   });
 
-  if (COMMIT && (added > 0 || backfilled > 0)) {
+  if (!DRY && (added > 0 || backfilled > 0)) {
     refreshForAddedTracks(added, backfilled);
-    commitAndPush(["tracks.js", "script.js", "wrldlog-data.js", "index.html", "sw.js"]);
+    if (COMMIT) {
+      commitAndPush(["tracks.js", "script.js", "wrldlog-data.js", "index.html", "sw.js"]);
+    }
   }
 })().catch(function (err) {
   warn("fatal: " + (err && err.message ? err.message : err));
@@ -911,10 +913,17 @@ function writeRunReport(r) {
 function refreshForAddedTracks(added, backfilled) {
   const files = [path.join(ROOT, "index.html"), path.join(ROOT, "sw.js")];
   const assets = ["tracks.js", "script.js"];
-  const touched = [];
+  const total = readTrackList().list.length;
+  let html = fs.readFileSync(files[0], "utf8");
+
+  for (const id of ["abp-hero-tracks", "wrldlog-track-count"]) {
+    const countRe = new RegExp('(id="' + id + '"[^>]*>)\\d+(<)');
+    if (!countRe.test(html)) throw new Error("could not find published track count #" + id);
+    html = html.replace(countRe, "$1" + total + "$2");
+  }
+  fs.writeFileSync(files[0], html, "utf8");
 
   for (const asset of assets) {
-    const html = fs.readFileSync(files[0], "utf8");
     const re = new RegExp("(" + asset.replace(/\./g, "\\.") + "\\?v=)thw-v(\\d+)");
     const hit = html.match(re);
     if (!hit) throw new Error("could not find " + asset + "'s current token in index.html");
@@ -928,7 +937,6 @@ function refreshForAddedTracks(added, backfilled) {
         log("cache token " + asset + " -> thw-v" + next);
       }
     }
-    touched.push(next);
   }
 
   /* SW VERSION is a monotonic number. Raise it as well. */
@@ -1007,27 +1015,22 @@ function appendEntry(src, entry) {
   return head + "\n" + entry + "\n" + src.slice(closeIdx);
 }
 
-/* script.js holds the gradient table as one long object literal: keys are
-   "Covers/<file>" and values "linear-gradient(...)" - neither kind of string
-   ever contains a brace, so the object's own closing brace is simply the
-   first "}" after the opening one. A quote-state walk is NOT safe here: the
-   map shares a physical line with 100k+ chars of minified code where
-   template literals and regexes make quote tracking drift, and a misplaced
-   insert broke the whole file once. The shape is also verified before the
-   edit; any surprise means "don't touch script.js" and a hand edit. */
+/* script.js holds the gradient table as one long object literal. Cover keys
+   are "Covers/<file>"; other asset keys share the map. The strings contain
+   no braces, so the object's close is the first "}" after its opening brace.
+   A quote-state walk is unsafe because the map shares a line with minified
+   code, so validate the literal's shape before inserting. */
 function ensureGradient(key, gradient) {
   let src = fs.readFileSync(SCRIPT_JS, "utf8");
   const idx = src.indexOf("var coverGradientMap={");
-  if (idx < 0) { warn("coverGradientMap not found in script.js"); return false; }
+  if (idx < 0) throw new Error("coverGradientMap not found in script.js");
   const start = idx + "var coverGradientMap=".length;
-  if (src[start] !== "{") { warn("coverGradientMap is missing its opening brace"); return false; }
+  if (src[start] !== "{") throw new Error("coverGradientMap is missing its opening brace");
   const insert = src.indexOf("}", start);
-  if (insert < 0) { warn("coverGradientMap seems unbalanced"); return false; }
+  if (insert < 0) throw new Error("coverGradientMap seems unbalanced");
   const seg = src.slice(start, insert);
-  if (!/^\{"Covers\//.test(seg) || !/:"linear-gradient\(135deg,/.test(seg)) {
-    warn("coverGradientMap does not look like the expected literal; not editing script.js");
-    return false;
-  }
+  if (!/^\{"[^"]+":"linear-gradient\(135deg,/.test(seg) ||
+      !/"Covers\//.test(seg)) throw new Error("coverGradientMap does not look like the expected literal");
   if (seg.includes("\"" + key + "\"")) return false;
   /* The last existing entry carries no trailing comma, so the addition
      leads with one instead - whatever runs, first or tenth, the literal
