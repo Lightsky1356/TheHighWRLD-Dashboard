@@ -1,7 +1,7 @@
 {
   "name": "thehighwrld-2",
   "private": true,
-  "version": "2.0.1",
+  "version": "2.0.2",
   "type": "module",
   "description": "TheHighWRLD 2.0 — Rust/Tauri desktop application",
   "scripts": {

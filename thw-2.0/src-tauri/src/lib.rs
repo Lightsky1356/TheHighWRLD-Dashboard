@@ -44,6 +44,7 @@ pub fn run() {
                 .join("audio-cache");
             let audio_port = audio::start_audio_proxy(cache_dir)?;
             log::info!("audio cache proxy on port {audio_port}");
+            rpc::initialize(app.handle().clone());
 
             if let Some(window) = app.get_webview_window("main") {
                 // The shell shows the exact live THW site, as the Electron app did.
@@ -171,11 +172,7 @@ pub fn run() {
             settings::get_settings,
             settings::set_setting,
             audio::scan_music_folder,
-            notifications::notify,
-            rpc::drp_status,
-            rpc::drp_set_enabled,
-            rpc::drp_set_activity,
-            rpc::drp_clear
+            notifications::notify
         ])
         .run(tauri::generate_context!())
         .expect("failed to run TheHighWRLD Dashboard");
