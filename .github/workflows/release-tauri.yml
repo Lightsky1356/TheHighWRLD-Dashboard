@@ -44,6 +44,26 @@ jobs:
         working-directory: thw-2.0
         run: npm install
 
+      - name: Validate updater signing credentials
+        working-directory: thw-2.0
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $probe = Join-Path $env:RUNNER_TEMP "tauri-updater-signing-check.txt"
+          try {
+            Set-Content -Path $probe -Value "TheHighWRLD updater signing validation" -NoNewline
+            npm run tauri -- signer sign $probe
+            if ($LASTEXITCODE -ne 0) {
+              throw "Tauri could not sign a validation file. Verify the TAURI_SIGNING_PRIVATE_KEY and TAURI_SIGNING_PRIVATE_KEY_PASSWORD repository secrets."
+            }
+            Write-Host "Updater signing credentials are valid."
+          } finally {
+            Remove-Item $probe, "$probe.sig" -Force -ErrorAction SilentlyContinue
+          }
+
       - name: Build app, installer and updater artifacts
         working-directory: thw-2.0
         run: npx tauri build
@@ -72,8 +92,7 @@ jobs:
           $artifact = $sig.Name.Substring(0, $sig.Name.Length - 4)
           if (-not (Test-Path (Join-Path $out $artifact))) { throw "Signature $($sig.Name) has no matching artifact $artifact" }
 
-          $downloadName = $artifact.Replace(" ", ".")
-          $encodedArtifact = [uri]::EscapeDataString($downloadName)
+          $encodedArtifact = [uri]::EscapeDataString($artifact)
           $url = "https://github.com/${{ github.repository }}/releases/download/$tag/$encodedArtifact"
           $manifest = [ordered]@{
             version   = $version
