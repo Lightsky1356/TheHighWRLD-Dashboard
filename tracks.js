@@ -3278,5 +3278,16 @@ const trackList=[
     cover: "",
     producer: "Dez Wright & Nick Mira",
     year: "2018"
+  },
+  {
+    title: "Together (v1)",
+    tag: "Together",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Together.mp3",
+    duration: 169,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Together.png",
+    producer: "Hit-Boy & No I.D.",
+    year: "2019"
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});
