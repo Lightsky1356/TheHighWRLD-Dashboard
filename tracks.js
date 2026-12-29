@@ -3267,5 +3267,16 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Will.png",
     producer: "Zaytoven",
     year: "2018"
+  },
+  {
+    title: "Western",
+    tag: "Western",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Western.mp3",
+    duration: 197,
+    cover: "",
+    producer: "Dez Wright & Nick Mira",
+    year: "2018"
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});

@@ -40,6 +40,11 @@
 window.THW_WRLDLOG = [
 
   {
+    version: "v5.3",
+    title: "6 new tracks, added by the vault auto-sync",
+    notes: "6 new tracks: Keep Save, Murder Scene (v1), Orange (Sessions), Run That Shit, Together (v1), Western - added by the vault auto-sync, each with its own cover & gradient",
+  },
+  {
     version: "v5.2",
     title: "7 new tracks, added by the vault auto-sync",
     notes: "7 new tracks: Keep Save, Murder Scene (v1), Orange (Sessions), Run That Shit, Together (v1), Western, Dismissed - added by the vault auto-sync, each with its own cover & gradient",
