@@ -38,7 +38,12 @@
 */
 
 window.THW_WRLDLOG = [
+
   {
+    version: "v5.2",
+    title: "7 new tracks, added by the vault auto-sync",
+    notes: "7 new tracks: Keep Save, Murder Scene (v1), Orange (Sessions), Run That Shit, Together (v1), Western, Dismissed - added by the vault auto-sync, each with its own cover & gradient",
+  },  {
     version: "v5.1",
     title: "Player, Trending & Queue overhaul",
     chips: ["Trending in the WRLD rebuilt from real listen counts — 24h / 7d / 30d / All filters, Play all, Queue all, archive shuffle, live updates while you play, and a compact mode showing 12 with a 30-card option", "WRLD Player and playlist restyled — deep glass panels, squared cover art, a hidden playlist header label, and the track info panel kept at its original size with a fresh finish", "Queue panel upgraded — drag a whole row to reorder, a selection-mode toggle, add selected tracks to a playlist when signed in, and a bin button that removes the selection in one pass", "Housekeeping — the credits wall got a live title/artist filter, the footer glass now continues behind the deck and returns to normal when it is hidden, and the footer date follows the deploy day"],
