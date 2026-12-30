@@ -3300,5 +3300,16 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Run%20That%20Shit.png",
     producer: "Joey88",
     year: "2018"
+  },
+  {
+    title: "Orange (Sessions)",
+    tag: "Orange (Sessions)",
+    artist: "Juice WRLD",
+    category: "sessions",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Orange%20(Sessions).mp3",
+    duration: 350,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Orange.png",
+    producer: "Nick Mira",
+    year: "2018"
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});
