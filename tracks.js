@@ -3311,5 +3311,16 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Orange.png",
     producer: "Nick Mira",
     year: "2018"
+  },
+  {
+    title: "Murder Scene (v1)",
+    tag: "Murder Scene",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Murder%20Scene.mp3",
+    duration: 231,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Murder%20Scene.png",
+    producer: "Max Lord, Southside & Thank You Fizzle",
+    year: "2019"
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});
