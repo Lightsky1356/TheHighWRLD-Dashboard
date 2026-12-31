@@ -3322,5 +3322,16 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Murder%20Scene.png",
     producer: "Max Lord, Southside & Thank You Fizzle",
     year: "2019"
+  },
+  {
+    title: "Keep Save",
+    tag: "Murder Rate",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Murder%20Rate.mp3",
+    duration: 208,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Murder%20Rate.png",
+    producer: "Wheezy",
+    year: "2019"
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});
