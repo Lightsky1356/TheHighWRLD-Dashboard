@@ -4177,6 +4177,10 @@ window.profileSectionShown = function () {
         if (mEraRoute && window.openEraPage) {
           try { window.openEraPage(decodeURIComponent(mEraRoute[1])); return; } catch (e) {}
         }
+        var mPeopleRoute = ppath.match(/^\/people\/([^\/]+)\/?$/i);
+        if (mPeopleRoute && typeof window.thwOpenProducer === "function") {
+          try { window.thwOpenProducer(decodeURIComponent(mPeopleRoute[1]), true); return; } catch (e) {}
+        }
         if (window.switchAppPage) window.switchAppPage(bootPage || "home");
       }
     }
@@ -4196,7 +4200,7 @@ window.profileSectionShown = function () {
    meant two sources of truth for the same job. _navPillFor already resolves both
    to their real nav buttons (page-nav-about, page-nav-partner), so nothing else
    needed changing to highlight them. */
-var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", desktop: "/desktop", "delete-request": "/delete-request", failed: "/failed", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography", lyrics: "/lyrics" };
+var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "/vault", wanted: "/wanted", suggestions: "/suggestions", roadmap: "/roadmap", account: "/settings", owner: "/owner", tos: "/TOS", pp: "/PP", dmca: "/DMCA", copyright: "/Copyright", about: "/about", partner: "/partner", gallery: "/gallery", credits: "/credits", desktop: "/desktop", "delete-request": "/delete-request", failed: "/failed", people: "/people", login: "/login", register: "/register", era: "/era", leaderboard: "/leaderboard", stats: "/stats", updates: "/updates", tracker: "/tracker", messages: "/messages", discography: "/discography", lyrics: "/lyrics" };
   var NAV_URL_REV = {};
   Object.keys(NAV_URL).forEach(function (k) { NAV_URL_REV[NAV_URL[k]] = k; });
   /* The router, for a link that has to be a link but must not reload the
@@ -4252,7 +4256,7 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
        returning null for a button that was never there. */
     if (page === "gallery") return "page-nav-gallery";
     if (page === "credits") return "page-nav-credits";
-    if (page === "desktop" || page === "failed" || page === "login" || page === "register" || page === "lyrics" || page === "tracker" || page === "developers") return "";
+    if (page === "desktop" || page === "failed" || page === "people" || page === "login" || page === "register" || page === "lyrics" || page === "tracker" || page === "developers") return "";
     if (page === "tos" || page === "pp" || page === "dmca" || page === "copyright") return "page-nav-home";
     return "page-nav-" + page;
   }
@@ -4363,7 +4367,11 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
       base(page);
       _applyNavState(page);
       var url = NAV_URL[page];
-      if (url && (location.pathname || "").replace(/\/+$/, "") !== url) {
+      var curPath = (location.pathname || "").replace(/\/+$/, "") || "/";
+      /* A producer profile lives at /people/<slug>; the people view is already
+         on its final URL, so do not rewrite it back to /people. */
+      var keepPeopleProfile = page === "people" && window.__thwPeopleProfilePath === true;
+      if (url && !keepPeopleProfile && curPath !== url) {
         try { history.pushState({ page: page }, "", url); } catch (e) {}
       }
       if (wasRegister) {
@@ -4376,6 +4384,10 @@ var NAV_URL = { home: "/",  developers: "/developers", player: "/player", hub: "
     if (parseProfilePath(p)) return;
     var song = parseSongPath(p);
     if (song && window.openSongPage) { window.openSongPage(song.slug, true); return; }
+    var people = p.match(/^\/people\/([^\/]+)\/?$/i);
+    if (people && typeof window.thwOpenProducer === "function") {
+      try { window.thwOpenProducer(decodeURIComponent(people[1]), true); return; } catch (e) {}
+    }
     var page = NAV_URL_REV[p];
     if (page && window.switchAppPage) window.switchAppPage(page);
   });

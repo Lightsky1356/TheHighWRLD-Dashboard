@@ -1041,6 +1041,7 @@ sections.sort((a, b) => a.at - b.at);
 const ALWAYS_NESTED = new Set([
   "page-section-home",
   "page-section-gallery",
+  "page-section-people",
   "page-section-failed",
   "page-section-player",
 ]);

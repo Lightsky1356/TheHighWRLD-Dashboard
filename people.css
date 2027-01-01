@@ -1,0 +1,377 @@
+/* ============================================================================
+   THEHIGHWRLD - PEOPLE & PRODUCERS
+   Styles for #page-section-people (producer index + producer profile).
+   Namespaced (.people-*) and self-contained on purpose: this page must never
+   depend on the compiled Tailwind subset embedded in index.html, which does
+   not include p-5, lg:grid-cols-3, xl:grid-cols-4, text-4xl and friends.
+   ========================================================================== */
+
+#page-section-people {
+  --pp-line: rgba(255, 255, 255, 0.1);
+  --pp-line-strong: rgba(167, 139, 250, 0.34);
+  --pp-card: linear-gradient(150deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.018));
+  --pp-card-hover: linear-gradient(150deg, rgba(167, 139, 250, 0.13), rgba(34, 211, 238, 0.05));
+  --pp-muted: rgba(203, 213, 225, 0.62);
+  --pp-dim: rgba(148, 163, 184, 0.82);
+  --pp-accent: #c4b5fd;
+  --pp-cyan: #67e8f9;
+}
+
+/* --------------------------------------------------------------- page frame */
+.people-page,
+.people-profile {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0 auto;
+  padding: 96px 16px 48px;
+}
+
+.people-page { max-width: 1360px; }
+.people-profile { max-width: 1040px; padding-bottom: 56px; }
+
+@media (min-width: 768px) {
+  .people-page,
+  .people-profile { padding: 140px 28px 60px; }
+}
+
+@media (min-width: 1024px) {
+  .people-page { padding: 104px 36px 72px; }
+  .people-profile { padding: 112px 36px 72px; }
+}
+
+/* Clear the fixed mobile bottom bar so the last card stays reachable. */
+@media (max-width: 767px) {
+  .people-page,
+  .people-profile {
+    padding-top: 84px;
+    padding-bottom: calc(var(--mbn-h, 55px) + 32px);
+  }
+}
+
+/* ------------------------------------------------------------------ header */
+.people-head {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.people-eyebrow {
+  display: inline-block;
+  padding: 5px 12px;
+  border: 1px solid rgba(167, 139, 250, 0.25);
+  border-radius: 999px;
+  background: rgba(139, 92, 246, 0.09);
+  color: #ddd6fe;
+  font-family: "Sora", system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.people-title {
+  margin: 12px 0 0;
+  font-family: "Sora", system-ui, sans-serif;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+
+.people-sub {
+  max-width: 56ch;
+  margin: 12px auto 0;
+  color: var(--pp-muted);
+  font-size: 14px;
+  font-style: italic;
+  line-height: 1.65;
+}
+
+/* -------------------------------------------------------------------- grid */
+.people-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+}
+
+@media (min-width: 640px) {
+  .people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (min-width: 1024px) {
+  .people-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+}
+
+@media (min-width: 1360px) {
+  .people-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* -------------------------------------------------------------- index card */
+.people-card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  min-height: 152px;
+  padding: 18px 18px 16px;
+  border: 1px solid var(--pp-line);
+  border-radius: 16px;
+  background: var(--pp-card);
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.people-card:hover,
+.people-card:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--pp-line-strong);
+  background: var(--pp-card-hover);
+  color: #fff;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+}
+
+.people-card:focus-visible {
+  outline: 2px solid var(--pp-cyan);
+  outline-offset: 2px;
+}
+
+.people-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.people-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-family: "Sora", system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.people-count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  height: 22px;
+  padding: 0 8px;
+  border: 1px solid rgba(103, 232, 249, 0.24);
+  border-radius: 999px;
+  background: rgba(34, 211, 238, 0.09);
+  color: var(--pp-cyan);
+  font-family: "Sora", system-ui, sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.people-years {
+  margin: 0;
+  color: var(--pp-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.people-tracks {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  margin: auto 0 0;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  color: rgba(203, 213, 225, 0.64);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: 0.02em;
+}
+
+.people-track-sep {
+  padding: 0 4px;
+  opacity: 0.45;
+}
+
+.people-foot {
+  margin: 28px 0 0;
+  text-align: center;
+  color: rgba(148, 163, 184, 0.74);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------------------------------------------------------- producer profile */
+.people-profile-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 18px;
+  margin-bottom: 26px;
+}
+
+.people-profile-title {
+  margin-top: 10px;
+  font-size: clamp(2.1rem, 6vw, 3.6rem);
+}
+
+.people-profile-meta {
+  margin: 8px 0 0;
+  color: var(--pp-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.people-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 16px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.86);
+  font-family: "Sora", system-ui, sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.people-back:hover {
+  border-color: var(--pp-line-strong);
+  background: rgba(167, 139, 250, 0.14);
+  color: #fff;
+}
+
+.people-profile-tracks {
+  display: grid;
+  gap: 10px;
+}
+
+.people-track {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 1px solid var(--pp-line);
+  border-radius: 14px;
+  background: var(--pp-card);
+  color: #fff;
+  text-decoration: none;
+  transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+.people-track:hover,
+.people-track:focus-visible {
+  transform: translateY(-1px);
+  border-color: var(--pp-line-strong);
+  background: var(--pp-card-hover);
+  color: #fff;
+}
+
+.people-track-main {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.people-track-title {
+  overflow: hidden;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.people-track-meta {
+  overflow: hidden;
+  color: var(--pp-dim);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.people-track i {
+  flex: none;
+  color: rgba(255, 255, 255, 0.35);
+  font-size: 11px;
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+.people-track:hover i,
+.people-track:focus-visible i {
+  color: var(--pp-cyan);
+  transform: translateX(3px);
+}
+
+/* -------------------------------------------------------------- empty state */
+.people-empty {
+  max-width: 460px;
+  margin: 0 auto;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+.people-empty-title {
+  margin: 14px 0 0;
+  color: #fff;
+  font-family: "Sora", system-ui, sans-serif;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.people-empty-text {
+  margin: 8px 0 20px;
+  color: var(--pp-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .people-card,
+  .people-track,
+  .people-track i,
+  .people-back {
+    transition: none !important;
+  }
+}

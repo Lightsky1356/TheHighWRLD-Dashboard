@@ -115,8 +115,8 @@
     var st = document.createElement("style");
     st.id = "queue-side-style";
     st.textContent =
-      "#queue-side{position:fixed;top:0;right:0;bottom:0;z-index:10400;width:min(380px,94vw);display:flex;flex-direction:column;background-image:linear-gradient(157deg, rgba(31,27,49,.97) 0%, rgba(16,14,30,.98) 42%, rgba(24,20,39,.97) 100%);background-color:#151225;border-left:1px solid rgba(255,255,255,.17);box-shadow:-24px 0 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.13), inset 0 0 60px rgba(120,110,255,.05);color:#fff;font-family:inherit;transform:translateX(103%);transition:transform .3s cubic-bezier(.25,.8,.3,1)}" +
-      "#queue-side.is-open{transform:translateX(0)}" +
+      "#queue-side{position:fixed;top:0;right:0;bottom:0;z-index:10400;width:min(380px,94vw);display:flex;flex-direction:column;background-image:linear-gradient(157deg, rgba(31,27,49,.97) 0%, rgba(16,14,30,.98) 42%, rgba(24,20,39,.97) 100%);background-color:#151225;border-left:1px solid rgba(255,255,255,.17);box-shadow:-24px 0 70px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.13), inset 0 0 60px rgba(120,110,255,.05);color:#fff;font-family:inherit;transform:translateX(103%);opacity:0;transition:transform .3s cubic-bezier(.25,.8,.3,1),opacity .2s ease,width .24s ease}" +
+      "#queue-side.is-open{transform:translateX(0);opacity:1}" +
 
       /* the header */
       ".qs-top{display:flex;align-items:center;justify-content:space-between;padding:18px 18px 14px;border-bottom:1px solid rgba(255,255,255,.07);flex-shrink:0}" +
@@ -195,12 +195,36 @@
       /* short windows lose the footer */
       "@media (max-height:640px){.qs-foot{display:none}.qs-np-cover{width:48px;height:48px}}" +
 
-      /* combined Queue + Lyrics panel */
-      ".qs-tabs{display:flex;gap:4px}" +
-      ".qs-tab{background:none;border:none;border-radius:9px;padding:8px 12px;color:rgba(255,255,255,.5);font:700 12px inherit;cursor:pointer}" +
-      ".qs-tab.is-active{background:rgba(232,121,249,.14);color:#e879f9}" +
-      ".qs-queue-view,.qs-lyrics-view{display:flex;flex-direction:column;flex:1;min-height:0}" +
-      ".qs-queue-view[hidden],.qs-lyrics-view[hidden]{display:none!important}" +
+      /* icon tabs and track details */
+      "#queue-side nav.qs-tabs{display:flex;align-items:center;gap:4px;min-width:0;height:34px;padding:0!important}" +
+      ".qs-tab{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:1px solid transparent;border-radius:10px;background:transparent;color:rgba(255,255,255,.54);font:700 12px/1 \"Sora\",system-ui,sans-serif;cursor:pointer;transition:background .15s ease,border-color .15s ease,color .15s ease}" +
+      ".qs-tab>i{font-size:13px}" +
+      ".qs-tab:hover{background:rgba(255,255,255,.07);color:#fff}" +
+      ".qs-tab.is-active{border-color:rgba(196,181,253,.16);background:rgba(167,139,250,.16);color:#e9ddff}" +
+      ".qs-tab:focus-visible{outline:2px solid rgba(125,211,252,.8);outline-offset:2px}" +
+      ".qs-tab-count{position:absolute;top:-3px;right:-4px;display:grid;place-items:center;min-width:15px;height:15px;padding:0 3px;border:1px solid #191426;border-radius:99px;background:#e879f9;color:#1a1021;font:800 8px/1 \"Sora\",system-ui,sans-serif}" +
+      ".qs-tab-count[hidden]{display:none!important}" +
+      ".qs-queue-view,.qs-lyrics-view,.qs-now-playing-view{display:flex;flex-direction:column;flex:1;min-height:0}" +
+      ".qs-queue-view[hidden],.qs-lyrics-view[hidden],.qs-now-playing-view[hidden]{display:none!important}" +
+      ".qs-now-playing-view{gap:15px;overflow-y:auto;overscroll-behavior:contain;padding:14px 20px 20px}" +
+      ".qs-detail-cover{display:block;width:min(100%,320px);aspect-ratio:1/1;margin:0 auto 2px;overflow:hidden;border:1px solid rgba(255,255,255,.09);border-radius:14px;background:#1c1530;box-shadow:0 16px 38px rgba(0,0,0,.28)}" +
+      ".qs-detail-cover img{display:block;width:100%;height:100%;object-fit:cover}" +
+      ".qs-detail-heading{display:flex;align-items:center;gap:10px;min-width:0}" +
+      ".qs-detail-copy{flex:1;min-width:0}" +
+      ".qs-detail-title{margin:0;overflow:hidden;color:#fff;font-size:19px;font-weight:850;letter-spacing:-.03em;text-overflow:ellipsis;white-space:nowrap}" +
+      ".qs-detail-artist{margin:5px 0 0;overflow:hidden;color:rgba(255,255,255,.54);font-size:12px;text-overflow:ellipsis;white-space:nowrap}" +
+      ".qs-detail-fav{display:grid;place-items:center;flex:none;width:38px;height:38px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.04);color:rgba(255,255,255,.62);cursor:pointer}" +
+      ".qs-detail-fav.on{color:#fb7185}" +
+      ".qs-detail-tags{display:flex;flex-wrap:wrap;gap:7px}" +
+      ".qs-detail-tags span{padding:5px 9px;border:1px solid rgba(255,255,255,.08);border-radius:99px;background:rgba(255,255,255,.035);color:rgba(255,255,255,.55);font-size:9px;font-weight:700}" +
+      ".qs-detail-info{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}" +
+      ".qs-detail-info div{min-width:0;padding:10px 11px;border:1px solid rgba(255,255,255,.07);border-radius:11px;background:rgba(255,255,255,.025)}" +
+      ".qs-detail-info dt{margin-bottom:5px;color:rgba(255,255,255,.4);font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.08em}" +
+      ".qs-detail-info dd{margin:0;overflow:hidden;color:rgba(255,255,255,.84);font-size:11px;font-weight:700;text-overflow:ellipsis;white-space:nowrap}" +
+      ".qs-detail-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}" +
+      ".qs-detail-actions button{min-height:38px;padding:0 10px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:rgba(255,255,255,.045);color:rgba(255,255,255,.78);font:700 10px/1.2 \"Sora\",system-ui,sans-serif;cursor:pointer}" +
+      ".qs-detail-actions button:hover:not(:disabled){border-color:rgba(167,139,250,.32);background:rgba(167,139,250,.1);color:#fff}" +
+      ".qs-detail-actions button:disabled{opacity:.42;cursor:default}" +
       ".qs-lyrics-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none;padding:10px 12px}" +
       ".qs-comments-view{display:flex;flex-direction:column;flex:1;min-height:0}" +
       ".qs-comments-view[hidden]{display:none!important}" +
@@ -220,13 +244,14 @@
     pane.id = "queue-side";
     pane.setAttribute("role", "dialog");
     pane.setAttribute("aria-modal", "false");
-    pane.setAttribute("aria-label", "Queue");
+    pane.setAttribute("aria-label", "Music side panel");
     pane.innerHTML =
       '<header class="qs-top">' +
         '<nav class="qs-tabs" role="tablist" aria-label="Side panel">' +
-          '<button type="button" class="qs-tab is-active" data-tab="queue" role="tab" aria-selected="true">Queue</button>' +
-          '<button type="button" class="qs-tab" data-tab="lyrics" role="tab" aria-selected="false">Lyrics</button>' +
-          '<button type="button" class="qs-tab" data-tab="comments" role="tab" aria-selected="false">Comments</button>' +
+        '<button type="button" class="qs-tab" data-tab="now-playing" role="tab" aria-label="Now playing" title="Now playing" aria-selected="false"><i class="fas fa-compact-disc" aria-hidden="true"></i></button>' +
+        '<button type="button" class="qs-tab" data-tab="lyrics" role="tab" aria-label="Lyrics" title="Lyrics" aria-selected="false"><i class="fas fa-microphone-lines" aria-hidden="true"></i></button>' +
+        '<button type="button" class="qs-tab is-active" data-tab="queue" role="tab" aria-label="Queue" title="Queue" aria-selected="true"><i class="fas fa-list-ul" aria-hidden="true"></i></button>' +
+        '<button type="button" class="qs-tab" data-tab="comments" role="tab" aria-label="Comments" title="Comments" aria-selected="false"><i class="fas fa-comment-dots" aria-hidden="true"></i><span class="qs-tab-count" data-qs="comments-count" hidden></span></button>' +
         '</nav>' +
         '<div class="qs-top-icons">' +
           '<button type="button" class="qs-icon" data-qs="shuffle" title="Shuffle" aria-label="Shuffle" aria-pressed="false"><i class="fas fa-shuffle" aria-hidden="true"></i></button>' +
@@ -266,6 +291,14 @@
       '<div class="qs-list" data-qs="list" role="list"></div>' +
       '<footer class="qs-foot"><p class="qs-foot-line" data-qs="foot"></p></footer>' +
       '</div>' +
+      '<section class="qs-now-playing-view" role="tabpanel" aria-label="Now playing" hidden>' +
+        '<div class="qs-detail-cover"><img decoding="async" data-qs="detail-cover" src="Juice-WRLD.png" alt="" onerror="this.onerror=null;this.src=\'Juice-WRLD.png\'"></div>' +
+        '<div class="qs-detail-heading"><div class="qs-detail-copy"><h2 class="qs-detail-title" data-qs="detail-title">Nothing playing</h2><p class="qs-detail-artist" data-qs="detail-artist">Juice WRLD</p></div>' +
+          '<button type="button" class="qs-detail-fav" data-qs="detail-fav" aria-label="Favourite current track" aria-pressed="false" disabled><i class="far fa-heart" aria-hidden="true"></i></button></div>' +
+        '<div class="qs-detail-tags"><span data-qs="detail-era">Ready when you are</span><span data-qs="detail-album" hidden></span></div>' +
+        '<dl class="qs-detail-info"><div><dt>Duration</dt><dd data-qs="detail-duration">-</dd></div><div><dt>Producer</dt><dd data-qs="detail-producer">-</dd></div></dl>' +
+        '<div class="qs-detail-actions"><button type="button" data-qs="detail-info" disabled>Track details</button><button type="button" data-qs="detail-player" disabled>Open player</button></div>' +
+      '</section>' +
       '<div class="qs-lyrics-view" hidden><div id="qs-lyrics-list" class="qs-lyrics-list"></div></div>' +
       '<div class="qs-comments-view" hidden></div>';
 
@@ -295,6 +328,17 @@
       Array.from(selected).forEach(function (idx) { if (!present.has(idx)) selected.delete(idx); });
       updateSelectedTools();
     }
+    var commentSource = document.getElementById("song-comments-tab-count") ||
+      document.getElementById("song-comments-count");
+    var commentBadge = q(el, "[data-qs='comments-count']");
+    if (commentBadge) {
+      var parsedCommentCount = commentSource
+        ? parseInt(commentSource.textContent.replace(/[^\d]/g, ""), 10)
+        : 0;
+      var commentCount = Number.isFinite(parsedCommentCount) ? parsedCommentCount : 0;
+      commentBadge.textContent = commentCount > 99 ? "99+" : String(commentCount);
+      commentBadge.hidden = commentCount < 1;
+    }
     var sig = signature();
     if (sig === lastSignature) return;
     lastSignature = sig;
@@ -310,25 +354,53 @@
     var npTitle = q(el, "[data-qs='np-title']");
     if (npTitle) npTitle.textContent = t && t.title ? String(t.title) : "Nothing playing";
     var npSub = q(el, "[data-qs='np-sub']");
+    var albumTag = "";
     if (npSub) {
-      var albumTag = "";
       try { if (t && typeof getTrackAlbum === "function") albumTag = String(getTrackAlbum(t) || ""); } catch (e) {}
       npSub.textContent = albumTag || (t ? eraLine(t) : "");
     }
+    var detailCover = q(el, "[data-qs='detail-cover']");
+    if (detailCover && detailCover.getAttribute("src") !== cover) detailCover.src = cover;
+    var detailTitle = q(el, "[data-qs='detail-title']");
+    if (detailTitle) detailTitle.textContent = t && t.title ? String(t.title) : "Nothing playing";
+    var deckArtist = document.getElementById("deck-artist");
+    var detailArtist = q(el, "[data-qs='detail-artist']");
+    if (detailArtist) detailArtist.textContent = t && t.artist
+      ? String(t.artist)
+      : (deckArtist && deckArtist.textContent.trim()) || "Juice WRLD";
+    var detailEra = q(el, "[data-qs='detail-era']");
+    if (detailEra) detailEra.textContent = t ? eraLine(t) : "Ready when you are";
+    var detailAlbum = q(el, "[data-qs='detail-album']");
+    if (detailAlbum) {
+      detailAlbum.textContent = albumTag;
+      detailAlbum.hidden = !albumTag;
+    }
+    var producerValue = t && (t.producer || t.producers);
+    if (Array.isArray(producerValue)) producerValue = producerValue.join(", ");
+    var detailProducer = q(el, "[data-qs='detail-producer']");
+    if (detailProducer) detailProducer.textContent = String(producerValue || "-");
     var npDur = q(el, "[data-qs='np-duration']");
     var au = audioEl();
+    var durationValue = (au && isFinite(au.duration)) ? au.duration : (t && Number(t.duration)) || 0;
     if (npDur) {
-      var dv = (au && isFinite(au.duration)) ? au.duration : (t && Number(t.duration)) || 0;
-      npDur.textContent = dv > 0 ? fmt(dv) : "";
+      npDur.textContent = durationValue > 0 ? fmt(durationValue) : "";
     }
-    var npFav = q(el, "[data-qs='np-fav']");
-    if (npFav) {
-      var on = false;
-      try { if (currentIndex() >= 0 && typeof isFavorite === "function") on = !!isFavorite(currentIndex()); } catch (e) {}
-      npFav.classList.toggle("on", on);
-      npFav.setAttribute("aria-pressed", on ? "true" : "false");
-      npFav.innerHTML = '<i class="' + (on ? "fas" : "far") + ' fa-heart" aria-hidden="true"></i>';
-    }
+    var detailDuration = q(el, "[data-qs='detail-duration']");
+    if (detailDuration) detailDuration.textContent = durationValue > 0 ? fmt(durationValue) : "-";
+    var hasCurrentTrack = currentIndex() >= 0 && !!t;
+    qa(el, "[data-qs='np-fav'],[data-qs='detail-fav']").forEach(function (favoriteButton) {
+      var isFavoriteTrack = false;
+      try { if (hasCurrentTrack && typeof isFavorite === "function") isFavoriteTrack = !!isFavorite(currentIndex()); } catch (e) {}
+      favoriteButton.classList.toggle("on", isFavoriteTrack);
+      favoriteButton.setAttribute("aria-pressed", isFavoriteTrack ? "true" : "false");
+      favoriteButton.innerHTML = '<i class="' + (isFavoriteTrack ? "fas" : "far") + ' fa-heart" aria-hidden="true"></i>';
+    });
+    var detailFav = q(el, "[data-qs='detail-fav']");
+    var detailInfo = q(el, "[data-qs='detail-info']");
+    var detailPlayer = q(el, "[data-qs='detail-player']");
+    if (detailFav) detailFav.disabled = !hasCurrentTrack;
+    if (detailInfo) detailInfo.disabled = !hasCurrentTrack;
+    if (detailPlayer) detailPlayer.disabled = !hasCurrentTrack;
     var eq = q(el, "[data-qs='np-eq']");
     if (eq) {
       var playing = false;
@@ -587,11 +659,24 @@
         try { if (typeof showToast === "function") showToast("Queue shuffled", "success", 1800); } catch (err) {}
         return;
       }
-      if (a === "np-fav") {
+      if (a === "np-fav" || a === "detail-fav") {
         try { if (typeof toggleFavorite === "function" && currentIndex() >= 0) toggleFavorite(currentIndex()); } catch (err) {}
         if (typeof updateFavBtn === "function") { try { updateFavBtn(); } catch (err) {} }
         lastSignature = "";
         render();
+        return;
+      }
+      if (a === "detail-info") {
+        closePanel();
+        if (typeof window.showTrackInfo === "function") window.showTrackInfo(currentIndex());
+        else if (typeof window.showInfoPanel === "function") window.showInfoPanel();
+        else console.error("The track details panel is unavailable.");
+        return;
+      }
+      if (a === "detail-player") {
+        closePanel();
+        if (typeof window.switchAppPage === "function") window.switchAppPage("player");
+        else console.error("The WRLD Player page is unavailable.");
         return;
       }
       if (a === "shuffle") {
@@ -667,14 +752,16 @@
     });
   }
 
-  /* ---- combined panel tabs ---- */
+  /* ---- side panel tabs ---- */
   function setTab(name) {
     var pane = el;
     if (!pane) return;
     var queueView = pane.querySelector(".qs-queue-view");
+    var nowPlayingView = pane.querySelector(".qs-now-playing-view");
     var lyricsView = pane.querySelector(".qs-lyrics-view");
     var commentsView = pane.querySelector(".qs-comments-view");
     if (queueView) queueView.hidden = name !== "queue";
+    if (nowPlayingView) nowPlayingView.hidden = name !== "now-playing";
     if (lyricsView) lyricsView.hidden = name !== "lyrics";
     if (commentsView) commentsView.hidden = name !== "comments";
     pane.querySelectorAll(".qs-tab").forEach(function (button) {
@@ -724,6 +811,7 @@
     var opened = !pane.classList.contains("is-open");
     var dd = document.getElementById("queue-dropdown");
     if (dd) dd.classList.add("hidden");
+    if (opened) pane.getBoundingClientRect();
     pane.classList.toggle("is-open", opened);
     if (opened) {
       lastSignature = "";

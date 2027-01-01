@@ -14,7 +14,7 @@
  */
 'use strict';
 
-const VERSION = 'thw-v885';
+const VERSION = 'thw-v908';
 
 /* The shell cache is NOT versioned, and that stays deliberate (the site hit
  * the plan's daily request limit once already; precaching the whole shell on
@@ -40,7 +40,7 @@ const PRECACHE = [
   './tracks.js?v=thw-v34',
   './browser-id3-writer.js?v=thw-v3',
   './bootstrap-client.js?v=thw-v3',
-  './account.js?v=thw-v141',
+  './account.js?v=thw-v142',
   './stats-page.js?v=thw-v1',
   './effects.js?v=thw-v2',
   './theme-drift.js?v=thw-v20',
@@ -50,7 +50,7 @@ const PRECACHE = [
   './thw-lyrics.wasm?v=thw-v1',
   './synced-lyrics.js?v=thw-v15',
   './i18n.js?v=11',
-  './script.js?v=thw-v188',
+  './script.js?v=thw-v189',
   './palette-picker.js?v=thw-v11',
   './favorites-layout.js?v=thw-v5',
   './desktop-mobile-notifications.js?v=thw-v10',
@@ -70,7 +70,7 @@ const PRECACHE = [
   './context-menu.js?v=thw-v4',
   './leaderboard.js?v=thw-v3',
   './desktop-player.js?v=thw-v42',
-  './queue-side.js?v=thw-v13',
+  './queue-side.js?v=thw-v17',
   './comment-markers.js?v=thw-v1',
   './vault-pull.js?v=thw-v1',
   './deck.js?v=thw-v22',
@@ -95,8 +95,8 @@ const PRECACHE = [
   './thw-drp-paused.png?v=thw-v1',
   './tailwind.css?v=thw-v3',
   './themes.css?v=thw-v26',
-  './perf-lite.css?v=thw-v9',
-  './nav-layout.css?v=thw-v7',
+  './perf-lite.css?v=thw-v10',
+  './nav-layout.css?v=thw-v27',
   './progress-perf.css?v=thw-v1',
   './lyrics.css?v=thw-v13',
   './css2.css?v=thw-v2',
@@ -209,7 +209,9 @@ const PRECACHE = [
   './holiday-art/christmas.jpg',
   './presets.js?v=thw-v3',
   './mobile-player.js?v=thw-v77',
-  './nav-layout.js?v=thw-v4',
+  './nav-layout.js?v=thw-v14',
+  './people.css?v=thw-v1',
+  './people.js?v=thw-v2',
   './follows.js?v=thw-v3',
   './privacy.js?v=thw-v4',
   './playlists-ui.js?v=thw-v17',
