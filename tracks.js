@@ -3245,5 +3245,93 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Star%20Of%20The%20Show.png",
     producer: "Nick Mira",
     year: "2018"
+  },
+  {
+    title: "Burn (Sessions)",
+    tag: "Burn (Sessions)",
+    artist: "Juice WRLD",
+    category: "sessions",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Burn%20(Sessions).mp3",
+    duration: 418,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Burn.png",
+    producer: "Joël Fajerman & Metro Boomin'",
+    year: "2019"
+  },
+  {
+    title: "Dismissed",
+    tag: "Willing To Die",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Willing%20To%20Die.mp3",
+    duration: 208,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Will.png",
+    producer: "Zaytoven",
+    year: "2018"
+  },
+  {
+    title: "Western",
+    tag: "Western",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Western.mp3",
+    duration: 197,
+    cover: "",
+    producer: "Dez Wright & Nick Mira",
+    year: "2018"
+  },
+  {
+    title: "Together (v1)",
+    tag: "Together",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Together.mp3",
+    duration: 169,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Together.png",
+    producer: "Hit-Boy & No I.D.",
+    year: "2019"
+  },
+  {
+    title: "Run That Shit",
+    tag: "Run That Shit",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Run%20That%20Shit.mp3",
+    duration: 220,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Run%20That%20Shit.png",
+    producer: "Joey88",
+    year: "2018"
+  },
+  {
+    title: "Orange (Sessions)",
+    tag: "Orange (Sessions)",
+    artist: "Juice WRLD",
+    category: "sessions",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Orange%20(Sessions).mp3",
+    duration: 350,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Orange.png",
+    producer: "Nick Mira",
+    year: "2018"
+  },
+  {
+    title: "Murder Scene (v1)",
+    tag: "Murder Scene",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Murder%20Scene.mp3",
+    duration: 231,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Murder%20Scene.png",
+    producer: "Max Lord, Southside & Thank You Fizzle",
+    year: "2019"
+  },
+  {
+    title: "Keep Save",
+    tag: "Murder Rate",
+    artist: "Juice WRLD",
+    category: "leaks",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Murder%20Rate.mp3",
+    duration: 208,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Murder%20Rate.png",
+    producer: "Wheezy",
+    year: "2019"
   }
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});
