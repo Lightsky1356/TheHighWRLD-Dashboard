@@ -95,11 +95,13 @@ async function sharedParts(env) {
   let trending = [];
   let totalListens = 0;
   try {
+    /* Plays include guests; listeners are distinct authenticated account UIDs. */
     const rows = await db.prepare(
       /* The index is named outright - see the trending endpoint for why. */
-      "SELECT track_id AS title, COUNT(*) AS plays, COUNT(DISTINCT uid) AS listeners, MAX(ts) AS last_play " +
-      "FROM listens INDEXED BY idx_listens_ts_track " +
-      "WHERE ts >= datetime('now', '-7 days') GROUP BY track_id ORDER BY plays DESC LIMIT 12"
+      "SELECT l.track_id AS title, COUNT(*) AS plays, " +
+      "COUNT(DISTINCT u.uid) AS listeners, MAX(l.ts) AS last_play " +
+      "FROM listens AS l INDEXED BY idx_listens_ts_track LEFT JOIN users AS u ON u.uid = l.uid " +
+      "WHERE l.ts >= datetime('now', '-7 days') GROUP BY l.track_id ORDER BY plays DESC LIMIT 12"
     ).all();
     trending = (rows.results || []).map((r, i) => ({
       rank: i + 1,

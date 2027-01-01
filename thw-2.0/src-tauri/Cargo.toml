@@ -1,6 +1,6 @@
 [package]
 name = "thehighwrld-2"
-version = "2.0.3"
+version = "2.0.9"
 description = "TheHighWRLD 2.0 desktop application"
 authors = ["TheHighWRLD"]
 edition = "2021"
@@ -28,3 +28,6 @@ winreg = "0.52"
 tauri-plugin-opener = "2"
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+windows = { version = "0.62", features = ["Win32_UI_Shell"] }

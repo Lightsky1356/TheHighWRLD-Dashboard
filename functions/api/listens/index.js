@@ -1,7 +1,7 @@
 // POST /api/listens - public play recording for visitors who are not signed in.
 // Signed-in members go through /api/account; everyone else uses a stable
-// anonymous id kept on the device, so a play from any visitor counts toward
-// the real listening totals and Trending.
+// anonymous id kept on the device. Guest plays remain in play totals, but only
+// account-backed listens contribute to Trending's listener count.
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -29,7 +29,12 @@ export async function onRequestPost(context) {
     const seconds = Math.max(1, Math.min(86400, Number(body.seconds) || 45));
     const db = context.env.wanted_vault;
 
-    /* One play per listener per track per 90 seconds. The same guard the
+    /* A public request must not be able to record plays as a registered
+       account; those identities are reserved for the authenticated endpoint. */
+    const account = await db.prepare("SELECT uid FROM users WHERE uid = ?").bind(uid).first();
+    if (account) return json({ ok: false, error: "signed-in listens must use the account endpoint" }, 403);
+
+    /* One play per device per track per 90 seconds. The same guard the
        signed-in path uses, so a visitor refreshing the page cannot inflate
        the chart by tapping play repeatedly. */
     const recent = await db.prepare(

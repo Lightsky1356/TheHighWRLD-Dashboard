@@ -3275,7 +3275,7 @@ const trackList=[
     category: "leaks",
     url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Western.mp3",
     duration: 197,
-    cover: "",
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Western.png",
     producer: "Dez Wright & Nick Mira",
     year: "2018"
   },
@@ -3333,5 +3333,16 @@ const trackList=[
     cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Murder%20Rate.png",
     producer: "Wheezy",
     year: "2019"
-  }
+  },
+  {
+    title: "Together",
+    tag: "Together (Hypnotic) (GB&GR)",
+    artist: "Juice WRLD",
+    category: "sessions",
+    url: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Audio/Together%20(Sessions)%20(GB%26GR).mp3",
+    duration: 169,
+    cover: "https://raw.githubusercontent.com/Lightsky1356/TheHighWRLD/main/Covers/Together.png",
+    producer: "FKi 1st",
+    year: "2018"
+  },
 ];trackList.sort(function(e,t){var s={sessions:1,leaks:2,halloween:3};return(s[e.category]||99)-(s[t.category]||99)});

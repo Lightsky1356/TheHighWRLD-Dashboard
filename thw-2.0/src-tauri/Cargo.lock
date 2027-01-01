@@ -3827,7 +3827,7 @@ dependencies = [
 
 [[package]]
 name = "thehighwrld-2"
-version = "2.0.3"
+version = "2.0.9"
 dependencies = [
  "discord-rich-presence",
  "env_logger",
@@ -3840,6 +3840,7 @@ dependencies = [
  "tauri-plugin-process",
  "tauri-plugin-updater",
  "ureq",
+ "windows",
  "winreg 0.52.0",
 ]
 

@@ -26,3 +26,19 @@ thw-2.0/
 tests/
 Audio/
 *.exe
+
+# Local tooling, build traces, and temporary catalogue snapshots are not site assets.
+/*.cjs
+/*.mjs
+/*.log
+/*.tmp
+/*.original
+/*.restored
+/build*.txt
+/check*.txt
+/count*.txt
+/debug*.txt
+/verify*.txt
+/test_output.txt
+/tracks_list.txt
+/staging

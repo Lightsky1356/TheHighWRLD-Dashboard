@@ -41,6 +41,18 @@ async function call(token, path, method = "GET", body) {
   return { status: res.status, json };
 }
 
+async function callGuest(path, method = "POST", body) {
+  const res = await fetch(BASE + path, {
+    method,
+    headers: { "Content-Type": "application/json" },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const text = await res.text();
+  let json = null;
+  try { json = JSON.parse(text); } catch (_) {}
+  return { status: res.status, json };
+}
+
 /* The plays are given titles of their own, because the account API will not
    record the same track twice inside ninety seconds. */
 const stamp = Date.now();
@@ -71,6 +83,22 @@ for (const title of TITLES) {
   const r = await call(MEMBER.token, "/api/account", "POST", { action: "listen", title, seconds: 45 });
   check(`the play of "${title}" is accepted`, r.status === 200 && r.json?.ok !== false, `status ${r.status}`);
 }
+
+/* Anonymous plays still count as plays, but only authenticated account IDs
+   count as listeners. The public route also must not accept a member's UID. */
+const guestTitle = TITLES[0];
+const guestUids = [`guest-${stamp}-1`, `guest-${stamp}-2`];
+const guestResults = await Promise.all(guestUids.map((uid) =>
+  callGuest("/api/listens", "POST", { uid, title: guestTitle, seconds: 45 })
+));
+const spoofResult = await callGuest("/api/listens", "POST", {
+  uid: MEMBER.uid, title: guestTitle, seconds: 45,
+});
+check("guest plays are accepted", guestResults.every((r) => r.status === 200 && r.json?.ok),
+  guestResults.map((r) => `status ${r.status}`).join(", "));
+check("the public play route rejects registered account IDs",
+  spoofResult.status === 403 && spoofResult.json?.ok === false,
+  `status ${spoofResult.status}`);
 
 // ---- after ----------------------------------------------------------------
 const profileAfter = await call(MEMBER.token, "/api/profile?user=" + encodeURIComponent(MEMBER.uid));
@@ -127,9 +155,8 @@ check("reading the profile again gives the same number of plays",
   playsAgain === playsAfter,
   `${playsAgain} against ${playsAfter}`);
 
-/* The trending page keeps its own count of the plays - the number of them
-   in total, which used to mean counting every row of the history. */
-const trendingAfter = await call(MEMBER.token, "/api/trending?days=7&limit=10");
+/* The trending page's all-time total is kept by the account recording path. */
+const trendingAfter = await call(MEMBER.token, "/api/trending?days=7&limit=30");
 const totalAfter = Number(trendingAfter.json?.total_listens ?? 0);
 check("the trending page counts the plays that were made",
   totalAfter === totalBefore + TITLES.length,
@@ -137,6 +164,15 @@ check("the trending page counts the plays that were made",
 check("the trending page still lists tracks",
   Array.isArray(trendingAfter.json?.trending),
   String(trendingAfter.json?.trending?.length));
+const guestTrending = trendingAfter.json?.trending?.find((row) => row.title === guestTitle);
+check("listener totals count registered accounts, not guest IDs",
+  !!guestTrending && Number(guestTrending.plays) === 1 + guestUids.length && Number(guestTrending.listeners) === 1,
+  guestTrending ? `${guestTrending.plays} plays, ${guestTrending.listeners} listeners` : "test track missing from top 30");
+const bootstrapAfter = await callGuest("/api/bootstrap", "GET");
+const bootstrapTrending = bootstrapAfter.json?.trending?.trending?.find((row) => row.title === guestTitle);
+check("bootstrap listener totals use the same registered-account rule",
+  !!bootstrapTrending && Number(bootstrapTrending.plays) === 1 + guestUids.length && Number(bootstrapTrending.listeners) === 1,
+  bootstrapTrending ? `${bootstrapTrending.plays} plays, ${bootstrapTrending.listeners} listeners` : "test track missing from bootstrap");
 
 console.log(out.join("\n"));
 const failed = out.filter((l) => l.startsWith("FAIL")).length;

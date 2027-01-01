@@ -477,7 +477,6 @@ footer .hub-panel select{border-color:var(--th-border2)}
 .mbn-item:active{transform:scale(.92)}
 @media(max-width:767px){
 .mobile-bottom-nav{display:grid;grid-template-columns:repeat(5,1fr)}
-#mobile-bottom-nav .mbn-item > span:not(.mbn-avatar){display:none}
 }
 /* Mobile Popup */
 .mobile-popup{position:fixed;bottom:60px;left:0;right:0;z-index:101;padding:0 16px 16px;display:flex;justify-content:center}
@@ -1796,8 +1795,7 @@ html.wrldlog-scrolllock,html.wrldlog-scrolllock body{overflow:hidden!important}
 .psp-row:has(#ps-keyboard-toggle){display:none!important}
 }
 
-/* Keyboard Shortcuts toggle: disabled on Web and Mobile, and on the EXE
-   when signed out. The slider dims and ignores pointer events. */
+/* Disabled appearance for the keyboard-shortcuts toggle on mobile layouts. */
 .psp-toggle.is-disabled .slider{opacity:.4;cursor:not-allowed;pointer-events:none}
 .psp-toggle.is-disabled input{cursor:not-allowed}
 .psp-toggle.is-disabled input:checked + .slider{background:rgba(255,255,255,.12)}
@@ -2315,7 +2313,9 @@ footer .hub-panel{display:none}
     padding:12px 20px 14px;
     border-radius:22px !important;
     border:1px solid rgba(255,255,255,.09);
-    background:rgba(11,8,22,.95);backdrop-filter:none;-webkit-backdrop-filter:none;
+    background:rgba(11,8,22,.72);
+    backdrop-filter:blur(18px) saturate(1.35);
+    -webkit-backdrop-filter:blur(18px) saturate(1.35);
     box-shadow:0 20px 60px rgba(0,0,0,.62),inset 0 1px 0 rgba(255,255,255,.06);
     overflow:visible;
   }
@@ -2498,7 +2498,7 @@ footer .hub-panel{display:none}
     transform:translate(-50%,3px);
     transition:opacity .12s ease,transform .12s ease,visibility .12s ease;
   }
-  #deck-player .deck-volume-slider:hover::after,
+  #deck-player .deck-volume:hover .deck-volume-slider::after,
   #deck-player .deck-volume-slider:focus-visible::after{
     opacity:1;
     visibility:visible;
@@ -2512,6 +2512,37 @@ footer .hub-panel{display:none}
     width:75%;
     border-radius:4px;
     background:linear-gradient(90deg,#0891b2,#22d3ee);
+  }
+
+  #volume-container{position:relative;z-index:1}
+  #volume-container::after{
+    content:attr(data-volume);
+    position:absolute;
+    left:50%;
+    bottom:calc(100% + 8px);
+    z-index:20;
+    min-width:36px;
+    padding:4px 7px;
+    border:1px solid rgba(255,255,255,.18);
+    border-radius:7px;
+    background:rgba(13,10,24,.96);
+    box-shadow:0 4px 14px rgba(0,0,0,.35);
+    color:#fff;
+    font-size:10px;
+    font-weight:700;
+    line-height:1;
+    text-align:center;
+    white-space:nowrap;
+    opacity:0;
+    visibility:hidden;
+    pointer-events:none;
+    transform:translate(-50%,3px);
+    transition:opacity .12s ease,transform .12s ease,visibility .12s ease;
+  }
+  #volume-container:hover::after{
+    opacity:1;
+    visibility:visible;
+    transform:translate(-50%,0);
   }
   /* Cover Gradients off means no cover colour anywhere - the deck's fills go
      plain white like the rest of the flat controls. */
@@ -3860,7 +3891,6 @@ html.foot-in-view #scrollTopBtn{
   #deck-player .deck-tag{display:block;font-size:7px;line-height:1.1;color:rgba(255,255,255,.38);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(78vw,240px)}
   #deck-player .deck-artist{font-size:9px;line-height:1.15}
   #deck-player .deck-fav{width:26px;height:26px;font-size:9.5px;flex:0 0 26px}
-  #deck-player .deck-tag{display:none !important}
 
   /* The transport: shuffle, previous, play, next, repeat, then the progress
      row wrapped onto its own tight full-width line. */

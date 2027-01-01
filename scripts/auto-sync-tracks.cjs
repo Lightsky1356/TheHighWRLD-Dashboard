@@ -1,3 +1,17 @@
+// === auto-sync-tracks.cjs FORMAT NOTE ===
+// tracks.js MUST maintain quoted JSON format:  "key": "value"
+// New entries tag format: "Name (Alt1, Alt2) (Era)"
+// Producer/Year: pulled from juicewrldapi.com (juicewrldapi.com/juicewrld/songs/?search=)
+// Era codes: DRFL (WOD), GB&GR (LGR), OUT, WOD, JW3, DEMO, etc.
+// v1/v2/v3/v4/v5/v6 version markers kept in tag
+// Do NOT change the format or the dashboard will break
+// -----------------------------------------------------
+// SYNC MODES (set before running):
+//   nothing set   = dry run - prints what it would do, nothing written
+//   AUTO_SYNC_WRITE=1  = writes tracks.js, script.js gradients, cache, commits nothing
+//   AUTO_SYNC_COMMIT=1 = writes + git commit + git push
+// -----------------------------------------------------
+
 /* ==========================================================================
    auto-sync-tracks.cjs
    --------------------------------------------------------------------------
@@ -10,8 +24,8 @@
      1. it looks up the Producer(s) and Year from juicewrld.io's
         tracker (NEW, /api/index - cached for a day) - juicewrldapi.com is
         tried next, and JuiceVault (juicevault.xyz) when both answer nothing. The tag keeps the file's own
-         name - "Normal name (Alt name) (Sessions) (Era)" - and no
-         separate alt-names field is written;
+        name - "Normal name (Alt name) (Sessions) (Era)" - and no
+        separate alt-names field is written;
      2. it downloads the mp3 and reads its real duration straight from the
         frame headers (no dependencies - the parser is about a page of code);
      3. it finds the cover png for it in Covers/; when there is one, it decodes
@@ -25,11 +39,11 @@
       (nothing set)      dry run - only prints what it would do;
       AUTO_SYNC_WRITE=1  writes the catalogue, gradients and cache versions, commits nothing;
       AUTO_SYNC_COMMIT=1 writes, commits and pushes (what the GitHub
-                         Action for this sets; a human can set it too).
+                       Action for this sets; a human can set it too).
 
-   Usage:  node scripts/auto-sync-tracks.cjs
-           AUTO_SYNC_WRITE=1  node scripts/auto-sync-tracks.cjs
-           AUTO_SYNC_COMMIT=1 node scripts/auto-sync-tracks.cjs
+   Usage:  node scripts/auto-sync-tracks.cjs                (dry run)
+           AUTO_SYNC_WRITE=1  node scripts/auto-sync-tracks.cjs   (write mode)
+           AUTO_SYNC_COMMIT=1 node scripts/auto-sync-tracks.cjs   (write + push)
    ========================================================================== */
 "use strict";
 
@@ -44,23 +58,23 @@ const ROOT = path.join(__dirname, "..");
 const TRACKS_JS = path.join(ROOT, "tracks.js");
 const SCRIPT_JS = path.join(ROOT, "script.js");
 const WRLDLOG_JS = path.join(ROOT, "wrldlog-data.js");
-/* The songs and the covers live in a repo of their own - the dashboard repo
-   only references them by raw.githubusercontent URL. */
+// The songs and the covers live in a repo of their own - the dashboard repo
+// only references them by raw.githubusercontent URL.
 const AUDIO_REPO = process.env.SYNC_AUDIO_REPO || "Lightsky1356/TheHighWRLD";
 const GITHUB_TOKEN = process.env.GITHUB_TOKEN || "";
 /* dry run (default): nothing is written. AUTO_SYNC_WRITE=1 writes the files
    and stops there. AUTO_SYNC_COMMIT=1 writes, commits and pushes. */
 const COMMIT = process.env.AUTO_SYNC_COMMIT === "1";
 const DRY = !COMMIT && process.env.AUTO_SYNC_WRITE !== "1";
-/* The owner's off-switch also exists as an env flag, for whoever sets the sync
-   up by hand: AUTO_SYNC_DISABLED=1 turns any run - cron or manual - into a
-   no-op that touches nothing. The scheduled workflow instead reads the
-   switch from the site itself (/api/autosync) and skips this script entirely. */
+// The owner's off-switch also exists as an env flag, for whoever sets the sync
+// up by hand: AUTO_SYNC_DISABLED=1 turns any run - cron or manual - into a
+// no-op that touches nothing. The scheduled workflow instead reads the
+// switch from the site itself (/api/autosync) and skips this script entirely.
 const DISABLED = process.env.AUTO_SYNC_DISABLED === "1";
 const BRANCH = process.env.SYNC_BRANCH || "main";
-/* How many new songs in one run turn into a WRLD LOG release note. One quiet
-   addition ships silently; a batch gets its own version entry (set it to 0 to
-   log every single addition). */
+// How many new songs in one run turn into a WRLD LOG release note. One quiet
+// addition ships silently; a batch gets its own version entry (set it to 0 to
+// log every single addition).
 const LOG_MIN = Math.max(0, parseInt(process.env.AUTO_SYNC_LOG_MIN || "2", 10) || 0);
 
 const RAW = "https://raw.githubusercontent.com/" + AUDIO_REPO + "/" + BRANCH + "/";
@@ -88,8 +102,7 @@ function get(url, opts, attempt) {
     const headers = Object.assign({ "User-Agent": USER_AGENT }, opts.headers || {});
     if (opts.json) headers.Accept = "application/json";
     https.get({
-      host: u.host, path: u.pathname + u.search, headers: headers,
-      timeout: opts.timeout || 30000,
+      host: u.host, path: u.pathname + u.search, headers: headers, timeout: opts.timeout || 30000,
     }, function (res) {
       if (res.statusCode >= 300 && res.statusCode < 400 && res.headers.location) {
         return resolve(get(res.headers.location, opts, attempt));
@@ -167,11 +180,6 @@ function firstYear(text) {
 
 /* --------------------------------------------------- juicewrld.io (NEW) */
 
-/* juicewrld.io publishes the whole tracker as one JSON document at /api/index:
-   every entry carries the producer (pr), the aka/alt title (alt), the recorded
-   and released dates (rec / pv / out) and the era. 2,853 entries / ~1.8 MB, so
-   it is fetched once and cached for a day in the OS temp dir - the 30-minute
-   cron then never re-downloads it between runs. */
 const JIO_URL = "https://juicewrld.io/api/index";
 const JIO_CACHE = path.join(os.tmpdir(), "juicewrld-io-index.json");
 const JIO_TTL = 24 * 60 * 60 * 1000;
@@ -181,8 +189,6 @@ function jioBuildIndex(songs) {
   const map = new Map();
   const put = (key, entry) => {
     if (!key) return;
-    /* prefer entries that actually know their producer when a title key is
-       shared by several versions */
     const existing = map.get(key);
     if (existing && existing.pr && !entry.pr) return;
     map.set(key, entry);
@@ -206,7 +212,6 @@ function jioIndex() {
         return resolve(jioBuildIndex(cached.songs));
       }
     } catch (_) { /* no cache yet */ }
-    resolve(null);
   }).then(function (fromCache) {
     if (fromCache) return fromCache;
     return get(JIO_URL, { timeout: 60000 }).then(function (r) {
@@ -224,30 +229,20 @@ function jioIndex() {
 function metadataFromJuiceIO(core, bare) {
   return jioIndex().then(function (map) {
     if (!map) return null;
-    /* the tracker indexes songs both by their main title and their aka; the
-       searchless lookup tries every shape the filename can produce. */
-    const keys = [
-      norm(bare), norm(core),
-      norm((core || "").replace(VERSION_RE, " ")),
-      bareKey(core), bareKey(bare),
-    ];
+    const keys = [norm(bare), norm(core),
+      norm((core || "").replace(VERSION_RE, " ")), bareKey(core), bareKey(bare)];
     let entry = null;
     for (const k of keys) {
       if (k && map.has(k)) { entry = map.get(k); break; }
     }
     if (!entry) {
-      /* containment: the filename is (almost) the tracker's title, or the
-         reverse. A loose word-prefix match is not a match at all - "fuck"
-         drives "fuckedup", and the entire point of this branch is to refuse
-         that. Require the shorter side to be at least 3/4 of the longer, or
-         nothing is attached. */
       const bareTarget = bareKey(core);
       let bestLen = 0;
       for (const [key, e] of map) {
         if (!key || key.length < 4) continue;
         const shorter = Math.min(key.length, bareTarget.length);
         const longer = Math.max(key.length, bareTarget.length);
-        if (shorter / longer < 0.75) continue;   /* unrelated-song noise */
+        if (shorter / longer < 0.75) continue;
         if (!bareTarget.startsWith(key) && !key.startsWith(bareTarget)) continue;
         if (key.length > bestLen && e.pr) { bestLen = key.length; entry = e; }
       }
@@ -267,8 +262,6 @@ function metadataFromJuiceIO(core, bare) {
 }
 
 function metadataFromJuiceAPI(core, bare) {
-  /* The vault indexes songs by their bare title; searching with the alias
-     parens on ("Eye Contact (Mind Control)") finds nothing. */
   const q = bare || core;
   return get("https://juicewrldapi.com/juicewrld/songs/?search=" + encodeURIComponent(q), { json: true })
     .then(function (r) {
@@ -276,12 +269,6 @@ function metadataFromJuiceAPI(core, bare) {
       let data;
       try { data = JSON.parse(r.body.toString("utf8")); } catch (_) { return null; }
       const results = data && data.results ? data.results : [];
-      /* Score against the readable title this search carried for, not the
-         filename's core - otherwise the live answer ("Fucked Up" vs
-         "fuckedupburningmeout") is 0.4 short of exact and gets discarded,
-         while a same-word prefix 0.4 was enough before. Same rule for every
-         source: the shorter side must be at least 3/4 of the longer and
-         anchored, otherwise the record is a different song. */
       const target = norm(bare || core);
       let best = null, bestScore = -1;
       for (const song of results) {
@@ -353,8 +340,6 @@ function bareKey(s) {
    every entry the site ships ("Name (Alt Name) (Sessions) (Era)") comes from
    the file name, and no separate altnames field is written. */
 
-/* The bare title as a human would read it - parens stripped, spaces kept -
-   which is what the vault's search answers to. */
 function bareTitle(s) {
   return (s || "").replace(/\([^()]*\)/g, " ").replace(/\s+/g, " ").trim();
 }
@@ -387,12 +372,12 @@ function mp3Duration(buf) {
     for (; p < buf.length - 128; p++) {
       if (buf[p] !== 0xff || (buf[p + 1] & 0xe0) !== 0xe0) continue;
       const frame = (buf[p + 1] << 8) | buf[p + 2];
-      const ver = (buf[p + 1] >> 3) & 3;     // 0 = MPEG2.5, 1 = reserved, 2 = MPEG2, 3 = MPEG1
-      const layer = (buf[p + 1] >> 1) & 3;   // 1 = Layer III
+      const ver = (buf[p + 1] >> 3) & 3;
+      const layer = (buf[p + 1] >> 1) & 3;
       if (ver === 1 || layer !== 1) continue;
       const bindex = (buf[p + 2] >> 4) & 15, sindex = (buf[p + 2] >> 2) & 3;
       const BR_WIDTHS = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320];
-      const V2_BR = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160];
+      const V2_BR = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 144, 160];
       const SR1 = [44100, 48000, 32000];
       const SR2 = [22050, 24000, 16000];
       const SR25 = [11025, 12000, 8000];
@@ -446,8 +431,7 @@ function rgbToHsl(r, g, b) {
 
 function decodePng(buf) {
   if (buf.slice(1, 4).toString("latin1") !== "PNG") return null;
-  let p = 8, w = 0, h = 0, depth = 8, color = 0, interlace = 0, palette = null;
-  const idats = [];
+  let p = 8, w = 0, h = 0, depth = 8, color = 0, interlace = 0, palette = null, idats = [];
   while (p + 8 <= buf.length) {
     const len = (buf[p] << 24) | (buf[p + 1] << 16) | (buf[p + 2] << 8) | buf[p + 3];
     const type = buf.slice(p + 4, p + 8).toString("latin1");
@@ -512,18 +496,14 @@ function decodePng(buf) {
         if (color === 3 && palette) { const e = palette[out[i]] || [0, 0, 0]; r += e[0]; g += e[1]; b += e[2]; }
         else if (color === 2) { r += out[i]; g += out[i + 1]; b += out[i + 2]; }
         else if (color === 6) { r += out[i]; g += out[i + 1]; b += out[i + 2]; }
-        else { r += out[i]; g += out[i]; b += out[i]; } // gray channels
-        n++;
-        break; /* one pixel per row: keeps it cheap and still representative */
+        else { r += out[i]; g += out[i]; b += out[i]; }
+        n++; break;
       }
     }
     if (!n) return { h: 0, s: 0, l: 40 };
     return rgbToHsl(r / n, g / n, b / n);
   };
-  return {
-    top: bandAvg(0, h / 5), bottom: bandAvg(h * 4 / 5, h),
-    width: w, height: h,
-  };
+  return { top: bandAvg(0, h / 5), bottom: bandAvg(h * 4 / 5, h), width: w, height: h };
 }
 
 function gradientFromPng(buf) {
@@ -532,10 +512,6 @@ function gradientFromPng(buf) {
   return gradientFromBands(png.top, png.bottom);
 }
 
-/* The gradient from a jpeg cover and the odd-but-real case of a .png that is
-   actually a jpeg: jimp decodes both, when it is installed - it is a
-   devDependency exactly for this script. Without it, only real pngs decode.
-   Returns "linear-gradient(135deg,hsl(...),hsl(...))". */
 async function gradientFromImage(buf) {
   let bands = null;
   try {
@@ -548,7 +524,7 @@ async function gradientFromImage(buf) {
         let r = 0, g = 0, b = 0, n = 0;
         const yS = Math.max(0, Math.floor(y0)), yE = Math.min(h, Math.max(yS + 1, Math.floor(y1)));
         for (let y = yS; y < yE; y++) {
-          const i = (y * w + Math.floor(w / 2)) * 4; /* the middle column */
+          const i = (y * w + Math.floor(w / 2)) * 4;
           r += d[i]; g += d[i + 1]; b += d[i + 2]; n++;
         }
         return n ? rgbToHsl(r / n, g / n, b / n) : { h: 0, s: 0, l: 40 };
@@ -674,7 +650,6 @@ function coverFor(stem, coverFiles) {
       ambiguous.push({ file: n, stem: stem, bare: bk, core: ck });
     }
   }
-
   const cachedDurations = new Map();
   if (ambiguous.length) {
     log("same-title candidates to check by duration: " + ambiguous.length);
@@ -741,7 +716,7 @@ function coverFor(stem, coverFiles) {
       audioRes = await get(audioUrl, { timeout: 120000 });
       duration = audioRes.status === 200 ? mp3Duration(audioRes.body) : 0;
       if (!duration && audioRes.status === 200) {
-        duration = Math.max(30, Math.round(audioRes.body.length / (40000))); // 320kbps fallback
+        duration = Math.max(30, Math.round(audioRes.body.length / (40000)));
         warn("could not read the mp3 frames precisely; approximating " + duration + "s from the file size");
       }
       log("   audio: " + (audioRes.status === 200 ? (audioRes.body.length / 1048576).toFixed(1) + " MB in " + ((Date.now() - t0) / 1000).toFixed(1) + "s" : "HTTP " + audioRes.status) + " -> " + duration + "s");
@@ -762,16 +737,10 @@ function coverFor(stem, coverFiles) {
       if (covRes.status === 200) {
         const gradient = await gradientFromImage(covRes.body);
         log("   cover: " + coverFile + (gradient ? " -> gradient " + gradient : " -> could not decode the image"));
-        if (!gradient) {
-          warn("no gradient could be read from \"" + coverFile + "\" -- the cover still work, the fallback white gradient just shows");
-        } else if (DRY) {
-          log("   gradient table: (dry run) would add Covers/" + coverFile);
-        } else if (ensureGradient("Covers/" + coverFile, gradient)) {
-          log("   gradient table: +" + ("Covers/" + coverFile));
-        }
-      } else {
-        warn("cover is unreachable (" + covRes.status + ")");
-      }
+        if (!gradient) { warn("no gradient could be read from \"" + coverFile + "\" -- the cover still work, the fallback white gradient just shows"); }
+        else if (DRY) { log("   gradient table: (dry run) would add Covers/" + coverFile); }
+        else if (ensureGradient("Covers/" + coverFile, gradient)) { log("   gradient table: +" + ("Covers/" + coverFile)); }
+      } else { warn("cover is unreachable (" + covRes.status + ")"); }
     } else {
       missingCover++;
       warn("no cover png found in Covers/ - the entry keeps an empty cover; add one by hand");
@@ -779,24 +748,19 @@ function coverFor(stem, coverFiles) {
 
     /* the entry itself, in the same shape as its neighbours. */
     const entry = "  {" +
-      "\n    title: " + JSON.stringify(title) + "," +
-      "\n    tag: " + JSON.stringify(stem) + "," +
+      "\n    title: " + JSON.stringify(title) +
+      "\n    tag: " + JSON.stringify(stem) +
       "\n    artist: \"Juice WRLD\"," +
-      "\n    category: " + JSON.stringify(isSessions ? "sessions" : "leaks") + "," +
-      "\n    url: " + JSON.stringify(RAW.replace(/\/$/, "") + "/Audio/" + file.split("/").map(encodeURIComponent).join("/")) + "," +
-      "\n    duration: " + duration + "," +
-      (coverUrl ? "\n    cover: " + JSON.stringify(RAW.replace(/\/$/, "") + "/Covers/" + coverFile.split("/").map(encodeURIComponent).join("/")) + ","
-        : "\n    cover: \"\",") +
-      "\n    producer: " + JSON.stringify(producer) + "," +
+      "\n    category: " + JSON.stringify(isSessions ? "sessions" : "leaks") +
+      "\n    url: " + JSON.stringify(RAW.replace(/\/$/, "") + "/Audio/" + file.split("/").map(encodeURIComponent).join("/")) +
+      "\n    duration: " + duration +
+      (coverUrl ? "\n    cover: " + JSON.stringify(RAW.replace(/\/$/, "") + "/Covers/" + coverFile.split("/").map(encodeURIComponent).join("/")) : "\n    cover: \"\"") +
+      "\n    producer: " + JSON.stringify(producer) +
       "\n    year: " + JSON.stringify(year) +
       "\n  }";
 
-    if (!DRY) {
-      fs.writeFileSync(TRACKS_JS, appendEntry(tracksSrc, entry));
-    } else {
-      log("   (dry run: entry not written)");
-      log(entry.split("\n").map((l) => "     " + l.trim()).join("\n"));
-    }
+    if (!DRY) { fs.writeFileSync(TRACKS_JS, appendEntry(tracksSrc, entry)); }
+    else { log("   (dry run: entry not written)"); log(entry.split("\n").map((l) => "     " + l.trim()).join("\n")); }
     added++;
     addedTitles.push(title);
   }
@@ -804,9 +768,7 @@ function coverFor(stem, coverFiles) {
   /* a batch of new songs is a release: add its WRLD LOG entry, in the same
      notes style as earlier "N new tracks" notes (see v3.0 / v4.5). */
   let loggedEntryVersion = "";
-  if (addedTitles.length >= LOG_MIN) {
-    loggedEntryVersion = ensureLogEntry(addedTitles);
-  }
+  if (addedTitles.length >= LOG_MIN) { loggedEntryVersion = ensureLogEntry(addedTitles); }
 
   /* self-heal: an existing track can still be missing its gradient key - a
      lost edit, or an entry added before this script existed. Blind cron runs
@@ -840,23 +802,14 @@ function coverFor(stem, coverFiles) {
   log("");
   log("summary: " + added + " new song(s) processed (" + missingMeta + " without metadata, " + missingCover + " without a cover)" + (backfilled ? "; " + backfilled + " gradient key(s) backfilled" : ""));
 
+  writeRunReport({ outcome: "ok", note: added + " new song(s) processed (" + missingMeta + " without metadata, " + missingCover + " without a cover)" + (backfilled ? "; " + backfilled + " gradient key(s) backfilled" : ""),
+    added: added, missing_meta: missingMeta, missing_cover: missingCover, backfilled: backfilled, dry_run: DRY, ref: BRANCH });
+
   /* Hand the run's numbers to the workflow, which posts them to the site so
      the Vault Sync tab shows what the pipeline last did. Only when
      SYNC_REPORT_PATH is set - a local run with no workflow around it writes
      nothing. A failed write is a warning, never an abort: the sync itself
      already succeeded, and a lost report is not worth a red Actions cross. */
-  writeRunReport({
-    outcome: "ok",
-    note: added + " new song(s) processed (" + missingMeta + " without metadata, " + missingCover + " without a cover)" +
-      (backfilled ? "; " + backfilled + " gradient key(s) backfilled" : ""),
-    added: added,
-    missing_meta: missingMeta,
-    missing_cover: missingCover,
-    backfilled: backfilled,
-    dry_run: DRY,
-    ref: BRANCH,
-  });
-
   if (!DRY && (added > 0 || backfilled > 0)) {
     refreshForAddedTracks(added, backfilled);
     if (COMMIT) {
@@ -865,51 +818,23 @@ function coverFor(stem, coverFiles) {
   }
 })().catch(function (err) {
   warn("fatal: " + (err && err.message ? err.message : err));
-  writeRunReport({
-    outcome: "error",
-    note: "fatal: " + String(err && err.message ? err.message : err).slice(0, 300),
-  });
-  process.exit(1);
+  writeRunReport({ outcome: "error", note: "fatal: " + String(err && err.message ? err.message : err).slice(0, 300) });
 });
 
 /* ------------------------------------------------------- workflow reporting */
 
-/* The workflow sets SYNC_REPORT_PATH to a workspace file it deletes itself on
-   the next run; this script drops the run's numbers there as JSON. Kept
-   best-effort: the file is only written when the workflow asks for it, and
-   any error is printed without failing the run. */
 function writeRunReport(r) {
   const p = process.env.SYNC_REPORT_PATH;
   if (!p) return;
   try {
-    fs.writeFileSync(
-      p,
-      JSON.stringify(
-        Object.assign(
-          { event: process.env.GITHUB_EVENT_NAME || "", outcome: "ok", note: "", added: 0, missing_meta: 0, missing_cover: 0, backfilled: 0, dry_run: false, ref: "" },
-          r
-        )
-      )
-    );
-  } catch (e) {
-    warn("run report not written: " + (e && e.message ? e.message : e));
-  }
+    fs.writeFileSync(p, JSON.stringify(
+      Object.assign({ event: process.env.GITHUB_EVENT_NAME || "", outcome: "ok", note: "", added: 0, missing_meta: 0, missing_cover: 0, backfilled: 0, dry_run: false, ref: "" }, r)
+    ));
+  } catch (e) { warn("run report not written: " + (e && e.message ? e.message : e)); }
 }
 
 /* ----------------------------------------------------------- file surgery */
 
-/* New songs reach an open browser through two files: tracks.js and script.js
-   (the cover gradient table). The monitor's cache holds them by ?v= token,
-   so without a bump the worker that is live on the page keeps serving the
-   OLD catalogue even after the new one deploys. Hence this routine runs on
-   the same push as the tracks: bump index.html's ?v= and sw.js's precache
-   for both, and bump the SW VERSION so returning browsers pick up a fresh
-   worker - and a fresh catalogue - on the next page load.
-
-   The token rule is the same one scripts/bump-token.mjs uses: every changed
-   asset's exact current reference gets its number raised by one. If a
-   reference is not found the routine refuses to guess rather than corrupt
-   the shell. */
 function refreshForAddedTracks(added, backfilled) {
   const files = [path.join(ROOT, "index.html"), path.join(ROOT, "sw.js")];
   const assets = ["tracks.js", "script.js"];
@@ -962,26 +887,15 @@ function refreshForAddedTracks(added, backfilled) {
    wrldlog-data.js that someone has since renumbered unexpectedly). */
 function ensureLogEntry(titles) {
   var src;
-  try {
-    src = fs.readFileSync(WRLDLOG_JS, "utf8");
-  } catch (e) {
-    warn("wrldlog-data.js is unreadable; no release noted");
-    return "";
-  }
+  try { src = fs.readFileSync(WRLDLOG_JS, "utf8"); } catch (e) { warn("wrldlog-data.js is unreadable; no release noted"); return ""; }
   var start = src.indexOf("window.THW_WRLDLOG = [");
   if (start < 0) { warn("no window.THW_WRLDLOG array; no release noted"); return ""; }
   var bracket = start + "window.THW_WRLDLOG = [".length;
   var newest = /^\s+version: "(v\d+\.\d)"/m.exec(src.slice(bracket));
   if (!newest) { warn("could not read the newest WRLD LOG version; no release noted"); return ""; }
   var next = nextLogVersion(newest[1]);
-  if (next === "" || src.indexOf('version: "' + next + '"') >= 0) {
-    warn("WRLD LOG version " + next + " is unavailable; skipping the release note");
-    return "";
-  }
-  if (DRY) {
-    log("(dry run) would note release " + next + ": " + titles.length + " new track(s)");
-    return "";
-  }
+  if (next === "" || src.indexOf('version: "' + next + '"') >= 0) { warn("WRLD LOG version " + next + " is unavailable; skipping the release note"); return ""; }
+  if (DRY) { log("(dry run) would note release " + next + ": " + titles.length + " new track(s)"); return ""; }
   var names = titles.join(", ");
   var notes = titles.length + " new tracks: " + names +
     " - added by the vault auto-sync, each with its own cover & gradient";
@@ -989,10 +903,10 @@ function ensureLogEntry(titles) {
     "    version: " + JSON.stringify(next) + ",\n" +
     "    title: \"" + titles.length + " new tracks, added by the vault auto-sync\",\n" +
     "    notes: " + JSON.stringify(notes) + ",\n" +
-    "  },";
+    "  }";
   src = src.slice(0, bracket + 1) + "\n" + entry + src.slice(bracket + 1);
   fs.writeFileSync(WRLDLOG_JS, src);
-  log("wrldlog: added release note " + next + " (" + titles.length + " new track(s))");
+  log("wrldlog: added release note " + next + " (titles.length + " new track(s))");
   return next;
 }
 
@@ -1011,11 +925,8 @@ function appendEntry(src, entry) {
   const closeIdx = src.lastIndexOf("];");
   if (closeIdx < 0) throw new Error("tracks.js has no ];");
   let head = src.slice(0, closeIdx).replace(/\s+$/, "");
-  if (head.endsWith("[") || head.endsWith("[")) {
-    /* an empty list: nothing to comma */
-  } else if (!head.endsWith(",")) {
-    head += ",";
-  }
+  if (head.endsWith("[") || head.endsWith("[")) { /* an empty list: nothing to comma */ }
+  else if (!head.endsWith(",")) { head += ","; }
   return head + "\n" + entry + "\n" + src.slice(closeIdx);
 }
 
@@ -1033,14 +944,13 @@ function ensureGradient(key, gradient) {
   const insert = src.indexOf("}", start);
   if (insert < 0) throw new Error("coverGradientMap seems unbalanced");
   const seg = src.slice(start, insert);
-  if (!/^\{"[^"]+":"linear-gradient\(135deg,/.test(seg) ||
-      !/"Covers\//.test(seg)) throw new Error("coverGradientMap does not look like the expected literal");
+  if (!/^\{"[^"]+":"linear-gradient\(135deg,/.test(seg) || !/"Covers\//.test(seg)) throw new Error("coverGradientMap does not look like the expected literal");
   if (seg.includes("\"" + key + "\"")) return false;
   /* The last existing entry carries no trailing comma, so the addition
      leads with one instead - whatever runs, first or tenth, the literal
      stays "value","key":"value" ...,"key":"value". */
-  /* single-quoted on purpose: a double-quoted "\"," resolves to the two
-     characters '",', which corrupts the map instead of extending it */
+   /* single-quoted on purpose: a double-quoted "\," resolves to the two
+      characters '",', which corrupts the map instead of extending it */
   const addition = ',"' + key + '":"' + gradient + '"';
   src = src.slice(0, insert) + addition + src.slice(insert);
   fs.writeFileSync(SCRIPT_JS, src);
@@ -1057,12 +967,9 @@ function commitAndPush(files) {
     const status = execFileSync("git", ["status", "--porcelain", "--"].concat(files), { cwd: ROOT, encoding: "utf8" });
     if (!status.trim()) { log("nothing to commit"); return; }
     execFileSync("git", ["-c", "user.name=Track Sync Bot", "-c", "user.email=track-sync@thehighwrld",
-      "commit", "-m", "Track sync: add new song(s) and their cover gradients from " + AUDIO_REPO],
-      { cwd: ROOT, stdio: "inherit" });
+      "commit", "-m", "Track sync: add new song(s) and their cover gradients from " + AUDIO_REPO], { cwd: ROOT, stdio: "inherit" });
     log("committed");
     execFileSync("git", ["push"], { cwd: ROOT, stdio: "inherit" });
     log("pushed");
-  } catch (e) {
-    throw new Error("git step failed: " + e.message);
-  }
+  } catch (e) { throw new Error("git step failed: " + e.message); }
 }

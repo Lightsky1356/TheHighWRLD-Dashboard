@@ -17,6 +17,19 @@ use tauri::{Emitter, Manager, WindowEvent};
 
 const APP_URL: &str = "https://thehighwrlddashboard.pages.dev/";
 
+#[cfg(target_os = "windows")]
+fn set_taskbar_app_id() {
+    use windows::core::w;
+
+    if let Err(error) = unsafe {
+        windows::Win32::UI::Shell::SetCurrentProcessExplicitAppUserModelID(w!(
+            "com.thehighwrld.dashboard.v2"
+        ))
+    } {
+        log::warn!("could not set Windows taskbar identity: {error}");
+    }
+}
+
 /// Bring the single window back from a minimise or a tray hide.
 fn open_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
     if let Some(window) = app.get_webview_window("main") {
@@ -29,6 +42,8 @@ fn open_window<R: tauri::Runtime>(app: &tauri::AppHandle<R>) {
 
 pub fn run() {
     logging::init();
+    #[cfg(target_os = "windows")]
+    set_taskbar_app_id();
 
     tauri::Builder::default()
         .plugin(tauri_plugin_opener::init())
@@ -47,6 +62,11 @@ pub fn run() {
             rpc::initialize(app.handle().clone());
 
             if let Some(window) = app.get_webview_window("main") {
+                if let Some(icon) = app.default_window_icon() {
+                    if let Err(error) = window.set_icon(icon.clone()) {
+                        log::warn!("could not apply the configured window icon: {error}");
+                    }
+                }
                 // The shell shows the exact live THW site, as the Electron app did.
                 if let Ok(url) = tauri::Url::parse(APP_URL) {
                     if let Err(error) = window.navigate(url) {

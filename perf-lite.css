@@ -1,8 +1,9 @@
 /* Automatic lightweight rendering for slow devices. Engaged by perf-guard.js
    only when the browser reports a weak device or drops frames. It removes the
    expensive per-element blurs and ambient motion, not layout or the bottom
-   nav's look. Search-panel glass and NSFW cover masking are deliberately kept. */
-html.perf-lite *:not(.cov-mature):not(.lyrics-modal-card):not(.gs-panel){
+   nav's look. Search, player-settings and deck glass, plus NSFW cover masking,
+   are deliberately kept. */
+html.perf-lite *:not(.cov-mature):not(.lyrics-modal-card):not(.gs-panel):not(.player-settings-panel):not(.deck-player):not(#nav-pill):not(#thw-layout-rail):not(nav.nav-home):not(footer.foot.foot-glass){
   backdrop-filter:none !important;
   -webkit-backdrop-filter:none !important;
 }

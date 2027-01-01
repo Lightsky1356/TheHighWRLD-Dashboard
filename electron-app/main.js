@@ -97,9 +97,7 @@ function buildActivity(a) {
   /* Discord rejects a payload with no details, so only send what we really have */
   /* Discord requires `state` and `details` to be plain strings. Sending an
      object as `details` (as this did) is rejected, so nothing ever appeared. */
-  const state = a.album
-    ? (a.artist ? a.artist + " - " + a.album : a.album)
-    : (a.artist || "Juice WRLD");
+  const state = a.artist || "Juice WRLD";
   const act = {
     details: String(a.title),
     state: String(state),
@@ -110,7 +108,8 @@ function buildActivity(a) {
   /* Discord accepts an https cover URL as large_image, so the art on the
      profile is the art of the track actually playing. Fall back to an
      uploaded asset key only when the page could not supply a URL. */
-  const assets = { large_text: a.title };
+  const assets = {};
+  if (a.album) assets.large_text = String(a.album);
   if (a.cover && /^https:\/\//i.test(a.cover)) assets.large_image = String(a.cover);
   else if (CONFIG.defaultCoverKey) assets.large_image = CONFIG.defaultCoverKey;
   act.assets = assets;

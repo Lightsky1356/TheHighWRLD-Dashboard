@@ -291,25 +291,22 @@ fn build_activity(payload: &Value) -> Option<Activity<'static>> {
         .get("album")
         .and_then(Value::as_str)
         .filter(|value| !value.trim().is_empty());
-    let state = match album {
-        Some(album) => format!("{artist} - {album}"),
-        None => artist.to_string(),
-    };
     let paused = payload
         .get("paused")
         .and_then(Value::as_bool)
         .unwrap_or(false);
 
-    let mut assets = Assets::new()
-        .large_image(
-            payload
-                .get("cover")
-                .and_then(Value::as_str)
-                .filter(|cover| cover.starts_with("https://"))
-                .unwrap_or("fenty")
-                .to_string(),
-        )
-        .large_text(title.to_string());
+    let mut assets = Assets::new().large_image(
+        payload
+            .get("cover")
+            .and_then(Value::as_str)
+            .filter(|cover| cover.starts_with("https://"))
+            .unwrap_or("fenty")
+            .to_string(),
+    );
+    if let Some(album) = album {
+        assets = assets.large_text(album.to_string());
+    }
     if paused {
         assets = assets.small_image("pause").small_text("Paused");
     }
@@ -318,7 +315,7 @@ fn build_activity(payload: &Value) -> Option<Activity<'static>> {
         .name("TheHighWRLD Dashboard")
         .activity_type(ActivityType::Listening)
         .details(title.to_string())
-        .state(state)
+        .state(artist.to_string())
         .assets(assets);
 
     if let Some(started_at) = payload
@@ -403,7 +400,8 @@ mod tests {
         let value = serde_json::to_value(activity).expect("activity should serialize");
 
         assert_eq!(value["details"], "Lucid Dreams");
-        assert_eq!(value["state"], "Juice WRLD - Goodbye & Good Riddance");
+        assert_eq!(value["state"], "Juice WRLD");
+        assert_eq!(value["assets"]["large_text"], "Goodbye & Good Riddance");
         assert_eq!(value["timestamps"]["start"], 1_700_000_000_000i64);
         assert_eq!(value["timestamps"]["end"], 1_700_000_240_000i64);
         assert_eq!(
@@ -423,6 +421,9 @@ mod tests {
         .expect("valid paused track should produce an activity");
         let value = serde_json::to_value(activity).expect("activity should serialize");
 
+        assert_eq!(value["details"], "Lucid Dreams");
+        assert_eq!(value["state"], "Juice WRLD");
+        assert!(value["assets"].get("large_text").is_none());
         assert_eq!(value["assets"]["small_image"], "pause");
         assert!(value["timestamps"].get("end").is_none());
         assert!(build_activity(&json!({ "title": " " })).is_none());

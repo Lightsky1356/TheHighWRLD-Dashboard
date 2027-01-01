@@ -362,12 +362,13 @@
       ".dpl-titlerow .dpl-act{width:44px;height:44px;min-width:44px;border-radius:12px;flex-shrink:0;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.07)}" +
       ".dpl-titlerow .dpl-act:hover{background:rgba(255,255,255,.12);color:#fff}" +
       ".dpl-title{margin:0;font-size:clamp(22px,2vw,30px);line-height:1.12;font-weight:900;letter-spacing:-.02em;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}" +
-      ".dpl-meta{display:flex;align-items:baseline;gap:12px;margin:8px 0 0;min-width:0}" +
+      ".dpl-meta{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;margin:8px 0 0;min-width:0}" +
       ".dpl-albumline{display:flex;align-items:center;gap:8px;margin:10px 0 0;min-width:0;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.45);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
       ".dpl-albumline i{font-size:11px;color:rgba(255,255,255,.32);flex-shrink:0}" +
-      ".dpl-meta-tag{display:inline-flex;align-items:center;gap:7px;flex-shrink:0;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.5)}" +
+      ".dpl-meta-tag{display:inline-flex;align-items:center;gap:7px;max-width:100%;font-size:12.5px;font-weight:700;color:rgba(255,255,255,.5);white-space:nowrap}" +
       ".dpl-meta-tag i{font-size:11px;color:rgba(255,255,255,.4)}" +
-      ".dpl-meta-artists{font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}" +
+      ".dpl-meta-tag>span{min-width:0;overflow:hidden;text-overflow:ellipsis}" +
+      ".dpl-meta-artists{display:block;width:100%;font-size:12.5px;font-weight:600;color:rgba(255,255,255,.62);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}" +
       /* the search pill in the top bar */
       ".dpl-searchwrap{position:relative;width:100%;height:38px;z-index:6}" +
       ".dpl-search-ic{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.42);font-size:12px;pointer-events:none}" +
@@ -445,6 +446,8 @@
       ".dpl-vol-ic:hover{color:#fff}" +
       ".dpl-vol{position:relative;width:170px;height:5px;border-radius:99px;background:rgba(255,255,255,.14);cursor:pointer}" +
       ".dpl-vol-fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:rgba(255,255,255,.7);width:75%}" +
+      ".dpl-vol::after{content:attr(data-volume);position:absolute;left:50%;bottom:calc(100% + 8px);z-index:20;min-width:36px;padding:4px 7px;border:1px solid rgba(255,255,255,.18);border-radius:7px;background:rgba(13,10,24,.96);box-shadow:0 4px 14px rgba(0,0,0,.35);color:#fff;font-size:10px;font-weight:700;line-height:1;text-align:center;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;transform:translate(-50%,3px);transition:opacity .12s ease,transform .12s ease,visibility .12s ease}" +
+      ".dpl-volume:hover .dpl-vol::after,.dpl-volume:focus-within .dpl-vol::after{opacity:1;visibility:visible;transform:translate(-50%,0)}" +
 
       /* right: the tabbed panel */
       ".dpl-right{position:relative;display:flex;flex-direction:column;min-height:0;background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:22px;overflow:hidden;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);transition:transform .3s ease,opacity .3s ease,visibility .3s ease}" +
@@ -619,7 +622,7 @@
             '<button type="button" class="dpl-act" data-dpl="lyrics" aria-label="Synced lyrics" title="Synced lyrics"><i class="fas fa-quote-left" aria-hidden="true"></i></button>' +
             '<button type="button" class="dpl-act" data-dpl="songpage" aria-label="Open the song page" title="Open the song page"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i></button>' +
           '</div>' +
-          '<p class="dpl-meta"><span class="dpl-meta-tag"><i class="fas fa-asterisk" aria-hidden="true"></i><span data-dpl="album">' + esc(tag || "") + '</span></span><span class="dpl-meta-artists" data-dpl="artist">' + esc(artist) + '</span></p>' +
+          '<p class="dpl-meta"><span class="dpl-meta-artists" data-dpl="artist">' + esc(artist) + '</span><span class="dpl-meta-tag"><i class="fas fa-asterisk" aria-hidden="true"></i><span data-dpl="album">' + esc(tag || "") + '</span></span></p>' +
           '<div class="dpl-chips">' +
             '<span class="dpl-chip ' + chipClass + '" data-dpl="chip-cat">' + esc(catLabel(t) || "") + '</span>' +
             '<span class="dpl-chip chip-era" data-dpl="chip-era">' + esc(eraName(t)) + '</span>' +
@@ -1588,6 +1591,9 @@
 
     /* volume fill — read the element's own volume: keyboard shortcuts and the
        deck's slider both land on the audio element, not on any global */
+    if (typeof window.__thwPaintVolumeReadouts === "function") {
+      window.__thwPaintVolumeReadouts();
+    }
     var volFill = q(ov, "[data-dpl='vol-fill']");
     if (volFill) {
       var au = audioEl();

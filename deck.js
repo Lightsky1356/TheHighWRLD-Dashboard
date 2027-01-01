@@ -189,10 +189,31 @@
   }
 
   /* ---- the volume ---- */
+  function paintVolumeReadouts(volume) {
+    var v = Math.max(0, Math.min(1, Number(volume) || 0));
+    var percent = Math.round(v * 100);
+    var value = percent + "%";
+    var playerVolume = el("volume-container");
+    var playerSlider = el("volume-slider");
+    if (playerVolume) playerVolume.setAttribute("data-volume", value);
+    if (playerSlider) playerSlider.setAttribute("data-volume", value);
+    document.querySelectorAll(".dpl-vol").forEach(function (slider) {
+      slider.setAttribute("data-volume", value);
+      slider.setAttribute("aria-valuenow", String(percent));
+      slider.setAttribute("aria-valuetext", value);
+    });
+  }
+
+  window.__thwPaintVolumeReadouts = function () {
+    var a = audio();
+    if (a) paintVolumeReadouts(a.volume);
+  };
+
   function paintVolume() {
     var a = audio();
     if (!a) return;
     var v = Math.max(0, Math.min(1, Number(a.volume) || 0));
+    paintVolumeReadouts(v);
     var fill = el("deck-volume-fill");
     var thumb = el("deck-volume-thumb");
     var icon = el("deck-volume-icon");

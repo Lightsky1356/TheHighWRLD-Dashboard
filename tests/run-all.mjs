@@ -53,6 +53,7 @@ const GROUPS = [
   { name: "cover-colors", file: "./cover-colors.test.mjs", needsServer: false },
   { name: "era-covers", file: "./era-covers.test.mjs", needsServer: false },
   { name: "desktop-shell", file: "./desktop-shell.test.mjs", needsServer: false },
+  { name: "navigation-layout", file: "./navigation-layout.test.mjs", needsServer: false },
   { name: "footer-lang", file: "./footer-lang.test.mjs", needsServer: false },
   { name: "download-link", file: "./download-link.test.mjs", needsServer: false },
   { name: "cover-gradient-sheets", file: "./cover-gradient-sheets.test.mjs", needsServer: false },

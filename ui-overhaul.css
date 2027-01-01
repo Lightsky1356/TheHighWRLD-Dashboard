@@ -24,7 +24,15 @@ footer.foot .foot-bar{border-top:none!important}
 footer.foot{padding-bottom:8px!important}
 body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot{padding-bottom:120px!important}
 body:has(#deck-player.hidden),body.deck-no-track{padding-bottom:0!important}
-@media (max-width:767px){footer.foot{padding-bottom:clamp(160px,calc(14vh + 120px),240px)!important}}
+@media (max-width:767px){
+  footer.foot{padding-bottom:8px!important}
+  body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) footer.foot{padding-bottom:clamp(160px,calc(14vh + 120px),240px)!important}
+  #thwSuggestCard{display:none!important}
+  body.deck-hidden:has(#deck-player) #scrollTopBtn{bottom:calc(var(--mbn-h,54px) + 4px)!important;z-index:10000!important}
+  body.deck-hidden:has(#deck-player) #nightLightToggle{bottom:calc(var(--mbn-h,54px) + 52px)!important;z-index:10001!important}
+  body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) #scrollTopBtn{bottom:calc(var(--mbn-h,54px) + 96px)!important;z-index:10000!important}
+  body:not(.deck-no-track):has(#deck-player:not(.hidden):not(.deck-away)) #nightLightToggle{bottom:calc(var(--mbn-h,54px) + 142px)!important;z-index:10001!important}
+}
 @media (min-width:768px){#deck-player{top:auto!important;bottom:8px!important}}
 
 /* The More menu shows every group at once - no inner scrollbar. */
@@ -309,6 +317,12 @@ body:has(#deck-player.hidden),body.deck-no-track{padding-bottom:0!important}
 #queue-side .qs-row-cover{border-radius:10px!important}
 #queue-side .qs-row-title{font-weight:800!important}
 #queue-side .qs-foot{border-top:1px solid rgba(255,255,255,.07)!important;background:rgba(255,255,255,.03)!important}
+
+@keyframes fav-heart-pop{0%{transform:scale(.62)}55%{transform:scale(1.35)}100%{transform:scale(1)}}
+.playlist-item .fav-btn{transform-origin:center;transition:opacity .18s ease,color .18s ease,transform .18s ease}
+.playlist-item .fav-btn:active{transform:scale(.82)}
+.playlist-item .fav-btn.on i{animation:fav-heart-pop .32s cubic-bezier(.2,.8,.2,1) both}
+@media(prefers-reduced-motion:reduce){.playlist-item .fav-btn,.playlist-item .fav-btn.on i{animation:none;transition:none}}
 
 /* ---------- Player cover art is square, not a circle ---------- */
 .vinyl-container{border-radius:18px!important}

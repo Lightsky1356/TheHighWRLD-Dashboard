@@ -7,6 +7,8 @@ const ROOT = join(fileURLToPath(new URL(".", import.meta.url)), "..");
 const read = (f) => readFileSync(join(ROOT, f), "utf8");
 const script = read("script.js");
 const notes = read("desktop-mobile-notifications.js");
+const html = read("index.html");
+const playerSettings = read("player-settings.css");
 const out = [];
 const check = (name, pass) => out.push(`${pass ? "PASS" : "FAIL"}  ${name}`);
 
@@ -38,7 +40,8 @@ check("song-page and lyrics buttons have tooltips", dpl.includes('aria-label="Op
 check("deck comments button opens the combined panel", read("song-comments.js").includes("window.SongComments.open()"));
 check("full player lyrics action reveals panel and opens Lyrics tab", dpl.includes('if (a === "lyrics") { setCollapsed(ov, false); switchTab(ov, "lyrics"); return; }'));
 check("full player has an Info tab", dpl.includes('data-dpl="tab-info"') && dpl.includes('a === "tab-info"') && dpl.includes('data-dpl="pane-info"'));
-check("full player has no album line and a gray meta tag", !dpl.includes('data-dpl="albumline"') && dpl.includes('.dpl-meta-tag{display:inline-flex') && dpl.includes('color:rgba(255,255,255,.5)'));
+check("full player stacks title, artist, and album tag in order", !dpl.includes('data-dpl="albumline"') && dpl.includes('.dpl-meta{display:flex;flex-direction:column') && dpl.includes('<p class="dpl-meta"><span class="dpl-meta-artists" data-dpl="artist">') && dpl.includes('<span class="dpl-meta-tag"><i class="fas fa-asterisk"') && dpl.includes('color:rgba(255,255,255,.5)'));
+check("WRLD Deck shows title, artist, and album tag on separate lines", html.includes('<p id="deck-title"') && html.indexOf('<p id="deck-title"') < html.indexOf('<p id="deck-artist"') && html.indexOf('<p id="deck-artist"') < html.indexOf('<p id="deck-tag"') && !/#deck-player \\.deck-tag\\{display:none/.test(playerSettings));
 check("Info tab shows Era and Alt names", dpl.includes('row("Era"') && dpl.includes('row("Alt names"'));
 check("Info Era value links to its era and closes player", dpl.includes('window.openEraPage(eraCode)') && dpl.includes('close();\n          window.openEraPage(eraCode);'));
 check("Info Title opens the song page", dpl.includes('row("Title", t.title, "", t.title)') && dpl.includes('window.openSongPage(songTitle)'));
@@ -60,7 +63,7 @@ check("delete-request pitch list cleaned", !delPage.includes('Unreleased Session
 const gs = read("global-search.js");
 check("search panel has real trending searches", gs.includes('/api/trending?days=7&limit=5') && gs.includes('Trending searches') && gs.includes('loadTrending()'));
 check("search panel has refreshed UI", gs.includes('.gs-panel{position:fixed') && gs.includes('backdrop-filter:blur(24px)') && gs.includes('.gs-section-title') && gs.includes('.gs-chip-trend'));
-check("play buttons show a loading ring", read("design-system.css").includes('#deck-play.is-loading::after') && read("design-system.css").includes('.dpl-play.is-loading::after') && script.includes('a.addEventListener("waiting"') && script.includes('document.querySelector(".dpl-play")'));
+check("play buttons show the current song's cover gradient in the loading ring", read("design-system.css").includes('#deck-play.is-loading::after') && read("design-system.css").includes('.dpl-play.is-loading::after') && read("design-system.css").includes('var(--thw-play-gradient') && !read("design-system.css").includes('var(--thw-play-cover') && read("design-system.css").includes('-webkit-mask:radial-gradient') && script.includes('coverGradientRaw(cover)') && script.includes('window.wrldCoverFor(track)') && script.includes('a.addEventListener("waiting"') && script.includes('document.querySelector(".dpl-play")'));
 check("short full player fits cover and bottom area", read("desktop-player.js").includes('@media (max-height:760px)') && read("desktop-player.js").includes('.dpl-cover{width:min(28vh,240px);flex-shrink:0}'));
 const trend = read("trending.js");
 check("trending has real time-range filters", trend.includes('data-trending-days=') && trend.includes('/api/trending?days=') && trend.includes('function loadRange'));

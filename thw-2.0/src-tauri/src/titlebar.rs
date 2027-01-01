@@ -358,8 +358,18 @@ pub fn script() -> &'static str {
   st.textContent =
     ':root{--thw-titlebar:39px;--nav-offset:calc(72px + 39px)}' +
     '@media(max-width:767px){:root{--nav-offset:calc(128px + 39px)}}' +
-    'body{padding-top:39px!important}' +
+    'html.is-desktop{height:100%;overflow:hidden!important}' +
+    'html.is-desktop body{height:calc(100dvh - var(--thw-titlebar));min-height:0;margin:var(--thw-titlebar) 0 0!important;padding-top:0!important;overflow-x:hidden!important;overflow-y:auto!important;overscroll-behavior-y:contain}' +
     'html.is-desktop nav{top:39px!important}' +
+    'html.is-desktop:not(.thw-layout-rail) body>nav>#nav-pill{position:fixed!important;left:50vw!important;top:66px!important;margin:0!important;transform:translate(-50%,-50%)!important;width:max-content!important;max-width:calc(100vw - 80px)!important;flex-wrap:nowrap!important;white-space:nowrap!important;overflow:visible!important}' +
+    'html.is-desktop body>nav>#nav-pill>button,html.is-desktop body>nav>#nav-pill>a{flex-shrink:0!important;white-space:nowrap!important;padding-left:12px!important;padding-right:12px!important}' +
+    'html.is-desktop body>nav>#nav-pill>.nav-comm-wrap,html.is-desktop body>nav>#nav-pill>.nav-more-wrap,html.is-desktop body>nav>#nav-pill>#nav-auth-control-slot,html.is-desktop body>nav>#nav-pill>#site-online-badge{flex-shrink:0!important}' +
+    'html.is-desktop.thw-window-expanded:not(.thw-layout-rail) body>nav>#nav-pill{top:78px!important}' +
+    '@media(min-width:768px) and (max-width:1220px){html.is-desktop:not(.thw-window-expanded):not(.thw-layout-rail) body>nav>#nav-pill{top:58px!important;transform:translate(-50%,-50%) scale(.80)!important}html.is-desktop.thw-window-expanded:not(.thw-layout-rail) body>nav>#nav-pill{top:70px!important;transform:translate(-50%,-50%) scale(.80)!important}html.is-desktop #ps-nav-drp{max-width:36px!important;padding-left:6px!important;padding-right:6px!important}html.is-desktop #ps-nav-drp .drp-txt{display:none!important}}' +
+    'html.is-desktop body>nav>div:first-child{position:relative!important}' +
+    'html.is-desktop #ps-nav-drp{display:inline-flex!important;position:absolute!important;left:calc(100% + 12px)!important;top:50%!important;max-width:180px!important;overflow:hidden!important;text-overflow:ellipsis!important;transform:translateY(-50%)!important}' +
+    'html.is-desktop #ps-nav-drp .drp-txt{flex:1 1 auto!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}' +
+    '@media(min-width:1221px) and (max-width:1500px){html.is-desktop #ps-nav-drp{max-width:max(30px,calc(50vw - 521px))!important}}' +
     '#app-breadcrumb{top:84px!important}' +
     '.online-now{top:79px!important}' +
     '.thw-live-banner{top:95px!important}' +
@@ -390,6 +400,7 @@ pub fn script() -> &'static str {
 
   document.head.appendChild(st);
   document.documentElement.classList.add('is-desktop');
+  document.documentElement.classList.remove('thw-window-expanded');
   /* The site already hides its bookmark hint for Electron-style shells. */
   document.documentElement.classList.add('is-electron');
   (document.body || document.documentElement).appendChild(bar);
@@ -455,6 +466,7 @@ pub fn script() -> &'static str {
          commands are not, so the bar never invokes app-defined commands. */
       if (action === 'win-maximize') {
         bar._fullscreen = !bar._fullscreen;
+        document.documentElement.classList.toggle('thw-window-expanded', bar._fullscreen);
         try { window.__TAURI_INTERNALS__.invoke('plugin:window|set_fullscreen', { value: bar._fullscreen }); } catch (e) {}
         return;
       }

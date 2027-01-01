@@ -2,7 +2,6 @@
 node_modules/
 npm-debug.log*
 package-lock.json
-*.log
 
 # Python bytecode
 __pycache__/
@@ -39,3 +38,12 @@ Covers/
 # Desktop app (keep the lockfile for reproducible builds)
 electron-app/release/
 !electron-app/package-lock.json
+
+# Tauri build outputs (exclude from repo)
+thw-2.0/src-tauri/target/
+
+# Wrangler specific ignore files
+.wranglerignore
+deploy_site.cjs
+staging
+thw-2.0/src-tauri/tauri.conf.key
